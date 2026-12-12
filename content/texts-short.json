@@ -613,10 +613,10 @@
    "en": "Request:"
   },
   {
-   "orig": "Заявка придёт менеджеру в Telegram и на почту.",
-   "ru": "Заявка придёт менеджеру в Telegram и на почту.",
-   "hy": "Հայտը կհասնի մենեջերին Telegram-ով և էլ. փոստով։",
-   "en": "Your request goes to a manager via Telegram and email."
+   "orig": "Заявка сразу попадёт к менеджеру.",
+   "ru": "Заявка сразу попадёт к менеджеру.",
+   "hy": "Հայտն անմիջապես կհասնի մենեջերին։",
+   "en": "Your request goes straight to a manager."
   },
   {
    "orig": "Здесь будут показываться отзывы из Google и Яндекс Карт.",
@@ -3211,10 +3211,10 @@
    "en": "Pellini — Italian classic"
   },
   {
-   "orig": "Pellini TOP — 100% арабика в зёрнах, 16 000 ֏ за упаковку",
-   "ru": "Pellini TOP — 100% арабика в зёрнах, 16 000 ֏ за упаковку",
-   "hy": "Pellini TOP — 100% արաբիկա հատիկներով, 16 000 ֏ մեկ փաթեթը",
-   "en": "Pellini TOP — 100% Arabica beans, 16,000 ֏ per pack"
+   "orig": "Pellini Assoluto — 100% арабика в зёрнах, от 14 000 ֏/кг",
+   "ru": "Pellini Assoluto — 100% арабика в зёрнах, от 14 000 ֏/кг",
+   "hy": "Pellini Assoluto — 100% արաբիկա հատիկներով, 14 000 ֏/կգ-ից",
+   "en": "Pellini Assoluto — 100% Arabica beans, from 14,000 ֏/kg"
   },
   {
    "orig": "Смотреть Pellini",
@@ -3259,10 +3259,10 @@
    "en": "Kimbo — the taste of Naples"
   },
   {
-   "orig": "Kimbo Extra Cream от 13 000 ֏/кг для кафе и ресторанов",
-   "ru": "Kimbo Extra Cream от 13 000 ֏/кг для кафе и ресторанов",
-   "hy": "Kimbo Extra Cream՝ 13 000 ֏/կգ-ից սրճարանների և ռեստորանների համար",
-   "en": "Kimbo Extra Cream from 13,000 ֏/kg for cafés and restaurants"
+   "orig": "Kimbo Extra Cream от 12 000 ֏/кг для кафе и ресторанов",
+   "ru": "Kimbo Extra Cream от 12 000 ֏/кг для кафе и ресторанов",
+   "hy": "Kimbo Extra Cream՝ 12 000 ֏/կգ-ից սրճարանների և ռեստորանների համար",
+   "en": "Kimbo Extra Cream from 12,000 ֏/kg for cafés and restaurants"
   },
   {
    "orig": "Смотреть Kimbo",
@@ -8351,6 +8351,36 @@
    "ru": "Фото 5",
    "hy": "Լուսանկար 5",
    "en": "Photo 5"
+  },
+  {
+   "orig": "Укажите имя и телефон, чтобы мы могли подтвердить заказ.",
+   "ru": "Укажите имя и телефон, чтобы мы могли подтвердить заказ.",
+   "hy": "Նշեք անունը և հեռախոսը, որպեսզի հաստատենք պատվերը։",
+   "en": "Enter your name and phone so we can confirm the order."
+  },
+  {
+   "orig": "Заказ принят",
+   "ru": "Заказ принят",
+   "hy": "Պատվերն ընդունված է",
+   "en": "Order received"
+  },
+  {
+   "orig": "Менеджер позвонит, подтвердит заказ и пришлёт ссылку на оплату.",
+   "ru": "Менеджер позвонит, подтвердит заказ и пришлёт ссылку на оплату.",
+   "hy": "Մենեջերը կզանգի, կհաստատի պատվերը և կուղարկի վճարման հղումը։",
+   "en": "A manager will call to confirm the order and send a payment link."
+  },
+  {
+   "orig": "Не удалось отправить заказ. Попробуйте ещё раз или позвоните нам.",
+   "ru": "Не удалось отправить заказ. Попробуйте ещё раз или позвоните нам.",
+   "hy": "Չհաջողվեց ուղարկել պատվերը։ Փորձեք կրկին կամ զանգահարեք մեզ։",
+   "en": "Could not send the order. Try again or call us."
+  },
+  {
+   "orig": "Нужно ваше согласие на обработку данных.",
+   "ru": "Нужно ваше согласие на обработку данных.",
+   "hy": "Անհրաժեշտ է ձեր համաձայնությունը տվյալների մշակման համար։",
+   "en": "We need your consent to process your data."
   }
  ]
 }
