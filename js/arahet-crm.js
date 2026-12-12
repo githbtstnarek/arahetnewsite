@@ -9,6 +9,7 @@
   // Only send from the real site, never from previews, local files or the claude.ai artifact.
   var LIVE = /^https?:$/.test(location.protocol) && !/claude|localhost|127\.0\.0\.1/.test(location.hostname);
   if (window.ARAHET_CRM_FORCE) LIVE = true;
+  try { if (window.parent !== window && window.parent.__ARAHET_DRAFT) LIVE = false; } catch (e) {} // preview inside the visual editor: never send
 
   function rid() { return (Date.now().toString(36) + Math.random().toString(36).slice(2, 10)).slice(0, 24); }
   function store(s, k) { try { var v = s.getItem(k); if (!v) { v = rid(); s.setItem(k, v); } return v; } catch (e) { return rid(); } }
