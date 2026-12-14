@@ -92,7 +92,7 @@ const kpi=(n,l,s)=>`<div class="kpi"><b>${n}</b><span>${l}</span>${s?`<small>${s
 const PAGES={
 async dash(){
  const since=new Date(Date.now()-29*864e5).toISOString().slice(0,10);
- const [d,leads,up,prod]=await Promise.all([safe(`crm_daily?day=gte.${since}&order=day`),safe('crm_leads?select=id,status,created_at&order=created_at.desc&limit=1000'),safe('crm_uptime?select=ok,ms,checked_at&order=checked_at.desc&limit=288'),safe('crm_products?select=item_name,views&order=views.desc&limit=5')]);
+ const [d,leads,up,prod,votes]=await Promise.all([safe(`crm_daily?day=gte.${since}&order=day`),safe('crm_leads?select=id,status,created_at&order=created_at.desc&limit=1000'),safe('crm_uptime?select=ok,ms,checked_at&order=checked_at.desc&limit=288'),safe('crm_products?select=item_name,views&order=views.desc&limit=5'),safe('crm_events?select=visitor_id,props,created_at&event=eq.variant_vote&order=created_at.desc&limit=2000')]);
  const sum=k=>(d||[]).reduce((a,r)=>a+(r[k]||0),0),today=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Yerevan'}),td=(d||[]).find(r=>r.day===today)||{};
  const nw=(leads||[]).filter(l=>l.status==='new').length,won=(leads||[]).filter(l=>l.status==='won').length;
  const upPct=up&&up.length?Math.round(up.filter(u=>u.ok).length/up.length*1000)/10:null,last=up&&up[0];
@@ -101,6 +101,7 @@ async dash(){
  const mx=Math.max(1,...days.map(r=>r.sessions||0));
  $('#m').innerHTML=`<h1>Дашборд</h1><p class="mu">За последние 30 дней, время ереванское</p>
  <div class="kpis">${kpi(fmtN(td.sessions),'Визитов сегодня',fmtN(td.visitors)+' посетителей')}${kpi(fmtN(sess),'Визитов за 30 дней',fmtN(sum('visitors'))+' посетителей')}${kpi(fmtN(lds),'Заявок за 30 дней',sess?'Конверсия '+(lds/sess*100).toFixed(1)+'%':'')}${kpi(fmtN(nw),'Новых заявок','ждут ответа')}${kpi(fmtN(sum('item_views')),'Просмотров товаров',fmtN(sum('add_to_cart'))+' добавлений в корзину')}${kpi(fmtN(sum('contact_clicks')),'Кликов по контактам','телефон и мессенджеры')}${kpi(upPct===null?'—':upPct+'%','Сайт доступен',last?(last.ok?'<span class="ok">● работает</span>':'<span class="err">● не отвечает</span>')+' · '+dt(last.checked_at):'проверка каждые 5 минут')}${kpi(fmtN(won),'Договоров','статус «Договор»')}</div>
+ ${voteBlock(votes)}
  <h2>Визиты по дням</h2><div class="card"><div class="chart">${days.map(r=>`<div style="height:${(r.sessions||0)/mx*100}%" data-t="${r.day.slice(5)}: ${r.sessions||0} визитов, ${r.leads||0} заявок"></div>`).join('')}</div><div class="row sm mu" style="justify-content:space-between;margin-top:6px"><span>${days[0].day.slice(5)}</span><span>${days[29].day.slice(5)}</span></div></div>
  <div class="g2"><div><h2>Популярные товары</h2>${tbl([{h:'Товар',k:'item_name'},{h:'Просмотров',k:'views',n:1}],prod)}</div><div><h2>Последние заявки</h2>${tbl([{h:'Когда',f:r=>dt(r.created_at)},{h:'Статус',f:r=>`<span class="pill st-${r.status}">${ST[r.status]}</span>`}],(leads||[]).slice(0,5),{empty:'Заявок пока нет'})}</div></div>`},
 
@@ -155,6 +156,8 @@ async log(){
  const FN={status:'Статус',manager:'Менеджер',notes:'Заметки'};
  $('#m').innerHTML=`<h1>Журнал</h1><p class="mu">Кто и что менял в CRM. Изменения сайта через админку видны в <a href="https://github.com/githbtstnarek/arahetnewsite/commits" target="_blank" rel="noopener">истории репозитория</a></p><div style="margin-top:14px">${tbl([{h:'Когда',f:r=>dt(r.at)},{h:'Кто',k:'actor'},{h:'Что',f:r=>r.action==='delete'?'Удалил заявку #'+esc(r.row_id):'Заявка #'+esc(r.row_id)+': '+Object.entries(r.changes||{}).map(([k,v])=>esc(FN[k]||k)+' '+(k==='status'?esc(ST[v.from]||v.from)+' → '+esc(ST[v.to]||v.to):'изменено')).join(', ')}],rows,{empty:'Изменений пока не было.'})}</div>`}
 };
+function voteBlock(v){if(!v||!v.length)return'';const VN={A:'Спокойный, в стиле Apple',B:'Итоговый сайт, первая версия',C:'Строгие прямоугольные кнопки'};const last={};v.forEach(e=>{const p=e.props||{},k=((p.name||'').trim().toLowerCase())||e.visitor_id||Math.random();if(!last[k])last[k]={v:p.variant,n:(p.name||'').trim(),t:e.created_at}});const L=Object.values(last).filter(x=>VN[x.v]),c={};L.forEach(x=>{(c[x.v]=c[x.v]||[]).push(x)});const mx=Math.max(1,...Object.values(c).map(a=>a.length));
+ return `<h2>Голосование за вариант сайта</h2><p class="mu sm">Учитывается последний голос каждого человека. Всего проголосовало: ${L.length}</p>${tbl([{h:'Вариант',f:r=>'<b>'+r[0]+'</b> · '+esc(VN[r[0]])},{h:'Голосов',n:1,f:r=>r[1].length},{h:'',f:r=>bar(r[1].length,mx)},{h:'Кто',f:r=>esc(r[1].map(x=>x.n||'без имени').join(', '))}],Object.entries(c).sort((a,b)=>b[1].length-a[1].length))}`}
 function src(r){const u=r.utm||{};if(u.utm_source)return u.utm_source+(u.utm_medium?' / '+u.utm_medium:'');if(u.gclid)return'google / cpc';if(u.fbclid)return'facebook / social';if(!r.referrer)return'Прямой заход';try{return new URL(r.referrer).hostname.replace(/^www\./,'')}catch(e){return r.referrer}}
 async function lead(r){
  const evs=r.session_id?await safe(`crm_events?select=event,created_at,item_name,page&visitor_id=eq.${encodeURIComponent(r.visitor_id||'-')}&order=created_at.desc&limit=60`):null;
