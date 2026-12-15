@@ -903,3 +903,22 @@ html[lang=hy]:not(.mlm) .hd .nav>a:not(.ncta)::after,html[lang=hy]:not(.mlm) .hd
 .dft .nlf .nlm .nlok{color:#86efac}.dft .nlf .nlm .nlerr{color:#fca5a5}
 html .ft.dft .nlf .nlt b{color:#fff!important}
 @media (max-width:760px){.dft .nlf{grid-template-columns:1fr}.dft .nlf .nlc,.dft .nlf .nlm{grid-column:1}}
+
+/* 2026-12-15 journal */
+.jgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:20px;margin-top:28px}
+.jcard{display:flex;flex-direction:column;border:1px solid var(--line,#e7e1da);border-radius:18px;overflow:hidden;background:#fff;color:inherit;text-decoration:none;transition:box-shadow .2s,transform .2s}
+.jcard:hover{box-shadow:0 10px 30px rgba(27,18,13,.1);transform:translateY(-2px)}
+.jcard .jim{aspect-ratio:16/10;background:#f4efe9;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.jcard .jim img{width:100%;height:100%;object-fit:cover}
+.jcard .jtx{display:flex;flex-direction:column;gap:8px;padding:18px 20px 20px}
+.jcard small{color:#C2410C;font-weight:600;font-size:13px}
+.jcard b{font-size:19px;line-height:1.3}
+.jcard .mu{font-size:15px;line-height:1.5}
+.jcard .jr{margin-top:auto;padding-top:6px;font-weight:600;color:#C2410C}
+.jart .jmeta{color:#C2410C;font-weight:600;font-size:14px;margin:14px 0 6px}
+.jart .jhero{width:100%;max-height:420px;object-fit:cover;border-radius:18px;margin:22px 0 8px;background:#f4efe9}
+.jart h2{font-size:24px;margin:28px 0 10px}
+.jart p{font-size:17px;line-height:1.65;margin:0 0 12px}
+html[data-theme=dark] .jcard{background:#231a14;border-color:#3a2e26}
+.jcard .jim img:not([src*="/nb/"]){object-fit:contain;padding:16px}
+.jart .jhero:not([src*="/nb/"]){object-fit:contain;max-height:300px;padding:20px}

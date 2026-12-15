@@ -8,7 +8,7 @@ const esc=s=>String(s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(
 (async()=>{const tpl=fs.readFileSync('index.html','utf8');const b=await chromium.launch();
 const ctx=await b.newContext({viewport:{width:1366,height:900}});await ctx.route(/supabase\.co|clarity|yandex|googletag|facebook|sentry/,r=>r.abort());
 const pg=await ctx.newPage();await pg.goto('http://localhost:8765/index.html#home',{waitUntil:'networkidle'});await pg.waitForFunction(()=>window.__URL);
-const routes=await pg.evaluate(()=>{const r=['home','catalog','equipment','solutions','sub','install','service','smart','pick','contacts','brands','privacy'];
+const routes=await pg.evaluate(()=>{const r=['home','catalog','equipment','solutions','sub','install','service','smart','pick','contacts','brands','privacy','journal','faq'];
  document.querySelectorAll('#nav a[href^="#c-"], .ft a[href^="#c-"]').forEach(a=>r.push(a.getAttribute('href').slice(1)));
  return r});
 const extra=await pg.evaluate(()=>{const out=[];location.hash='#brands';return out});
@@ -16,11 +16,12 @@ await pg.waitForTimeout(300);const brands=await pg.evaluate(()=>[...document.que
 const prods=await pg.evaluate(()=>{location.hash='#catalog';return 1});await pg.waitForTimeout(200);
 // products: collect ids from all category pages
 let pids=new Set();for(const r of ['catalog',...routes.filter(x=>x.startsWith('c-'))]){await pg.evaluate(h=>{location.hash='#'+h},r);await pg.waitForTimeout(250);(await pg.evaluate(()=>[...document.querySelectorAll('#app a[href^="#p-"]')].map(a=>a.getAttribute('href').slice(1)))).forEach(x=>pids.add(x))}
-const all=[...new Set([...routes,...brands,...pids])];console.log('routes',all.length);
+await pg.evaluate(()=>{location.hash='#journal'});await pg.waitForTimeout(300);const arts=await pg.evaluate(()=>[...document.querySelectorAll('#app a[href^="#j-"]')].map(a=>a.getAttribute('href').slice(1)));
+const all=[...new Set([...routes,...brands,...arts,...pids])];console.log('routes',all.length);
 const pages={};// route -> {lang:{path,title,desc,html,ld}}
 for(const L of LANGS){await pg.evaluate(l=>{localStorage.setItem('arahet-lang',l)},L);await pg.goto('http://localhost:8765/index.html?l='+L+'#home',{waitUntil:'networkidle'});await pg.waitForFunction(()=>window.__URL);
  for(const r of all){await pg.evaluate(h=>{location.hash='#'+h},r);await pg.waitForFunction(h=>window.__URL&&document.querySelector('#app').innerHTML.length>50&&(location.hash==='#'+h),r);await pg.waitForTimeout(60);
-  const d=await pg.evaluate(()=>{const it=null;return {url:window.__URL,title:document.title,desc:(document.querySelector('meta[name=description]')||{}).content||'',html:document.querySelector('#app').innerHTML,h1:(document.querySelector('#app h1')||{}).textContent||'',crumbs:[...document.querySelectorAll('#app .crumb a')].map(a=>[a.textContent.trim(),a.getAttribute('href')]),img:(document.querySelector('#app .pp img, #app .gal img')||{}).src||''}});
+  const d=await pg.evaluate(()=>{const it=null;return {url:window.__URL,title:document.title,desc:(document.querySelector('meta[name=description]')||{}).content||'',html:document.querySelector('#app').innerHTML,h1:(document.querySelector('#app h1')||{}).textContent||'',crumbs:[...document.querySelectorAll('#app .crumb a')].map(a=>[a.textContent.trim(),a.getAttribute('href')]),img:(document.querySelector('#app .pp img, #app .gal img, #app .jhero')||{}).src||'',faq:[...document.querySelectorAll('#app .faqp details')].map(x=>[x.querySelector('summary').textContent.trim(),x.querySelector('p').textContent.trim()])}});
   const p=d.url.replace(/^arahet\.com\/ru\/?/,'').replace(/ .*/,'');(pages[r]=pages[r]||{})[L]={...d,path:p}}}
 await b.close();
 // clean old output
@@ -32,11 +33,13 @@ let n=0;for(const r of all)for(const L of LANGS){const d=pages[r][L];const url=S
  const ld=[];if(r!=='home'){const items=[{n:HOME[L],u:SITE+L+'/'}];d.crumbs.slice(1).forEach(([t,h])=>{const rr=h.slice(1);if(pages[rr])items.push({n:t,u:SITE+L+'/'+pages[rr][L].path})});items.push({n:d.h1.trim(),u:url});
   ld.push({'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:items.map((x,i)=>({'@type':'ListItem',position:i+1,name:x.n,item:x.u}))})}
  if(r.startsWith('p-')){const p=byId[r.slice(2)];const o={'@context':'https://schema.org','@type':'Product',name:d.h1.trim(),description:d.desc,url};if(p){if(p.brand&&p.brand!=='Под модель')o.brand={'@type':'Brand',name:p.brand};if(p.img)o.image=SITE+p.img;o.sku=p.id;if(p.price)o.offers={'@type':'Offer',price:p.price,priceCurrency:'AMD',url,seller:{'@id':SITE+'#org'}}}ld.push(o)}
+ if(r==='faq'&&d.faq.length)ld.push({'@context':'https://schema.org','@type':'FAQPage',mainEntity:d.faq.map(([q,a])=>({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}}))});
+ if(r.startsWith('j-'))ld.push({'@context':'https://schema.org','@type':'Article',headline:d.h1.trim(),description:d.desc,inLanguage:L,url,image:d.img?SITE+d.img.replace(/^https?:\/\/[^/]+\//,''):undefined,datePublished:'2026-12-15',author:{'@id':SITE+'#org'},publisher:{'@id':SITE+'#org'}});
  let h=tpl.replace('<html lang="ru">',`<html lang="${L}">`).replace('<head>',`<head>\n<base href="${BASE}">\n<script>window.__ROUTE=${JSON.stringify(r)};window.__LANG0=${JSON.stringify(L)}</script>`);
  h=h.replace(/<title>[^<]*<\/title>/,`<title>${esc(d.title)}</title>`).replace(/<meta name="description" content="[^"]*">/,`<meta name="description" content="${esc(d.desc)}">`).replace(/<meta name="claude:search"[^>]*>\n?/,'');
  h=h.replace(/<link rel="canonical"[^>]*>/,`<link rel="canonical" href="${url}">`).replace(/(<link rel="alternate" hreflang="[^"]+" href="[^"]*">)+/,alt(r));
  h=h.replace(/<meta property="og:locale" content="[^"]*">/,`<meta property="og:locale" content="${LOC[L]}"><meta property="og:url" content="${url}">`).replace(/<meta property="og:title" content="[^"]*">/,`<meta property="og:title" content="${esc(d.title)}">`).replace(/<meta property="og:description" content="[^"]*">/,`<meta property="og:description" content="${esc(d.desc)}">`);
- if(d.img&&r.startsWith('p-'))h=h.replace(/<meta property="og:image" content="[^"]*">/,`<meta property="og:image" content="${SITE}${d.img.replace(/^https?:\/\/[^/]+\//,'').replace(/^index\.html/,'')}">`);
+ if(d.img&&(r.startsWith('p-')||r.startsWith('j-')))h=h.replace(/<meta property="og:image" content="[^"]*">/,`<meta property="og:image" content="${SITE}${d.img.replace(/^https?:\/\/[^/]+\//,'').replace(/^index\.html/,'')}">`);
  if(ld.length)h=h.replace('</head>',ld.map(x=>`<script type="application/ld+json">${JSON.stringify(x)}</script>`).join('')+'\n</head>');
  h=h.replace('<main id="app"></main>',`<main id="app">${d.html}</main>`);
  const f=path.join(L,d.path,'index.html');fs.mkdirSync(path.dirname(f),{recursive:true});fs.writeFileSync(f,h);n++;
