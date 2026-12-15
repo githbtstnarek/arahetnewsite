@@ -1,0 +1,44 @@
+// Prerender: writes a static HTML page per route and language (<lang>/<path>/index.html) with the page content,
+// title, description, canonical, hreflang, Open Graph and JSON-LD, plus sitemap.xml. The app then takes over in the browser.
+// Run from the repo root: python3 -m http.server 8765 & node tools/prerender.js   (needs playwright)
+const {chromium}=require('playwright');const fs=require('fs'),path=require('path');
+const SITE='https://githbtstnarek.github.io/arahetnewsite/';const BASE=new URL(SITE).pathname;const LANGS=['ru','hy','en'];
+const LOC={ru:'ru_RU',hy:'hy_AM',en:'en_US'};const HOME={ru:'Главная',hy:'Գլխավոր',en:'Home'};
+const esc=s=>String(s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+(async()=>{const tpl=fs.readFileSync('index.html','utf8');const b=await chromium.launch();
+const ctx=await b.newContext({viewport:{width:1366,height:900}});await ctx.route(/supabase\.co|clarity|yandex|googletag|facebook|sentry/,r=>r.abort());
+const pg=await ctx.newPage();await pg.goto('http://localhost:8765/index.html#home',{waitUntil:'networkidle'});await pg.waitForFunction(()=>window.__URL);
+const routes=await pg.evaluate(()=>{const r=['home','catalog','equipment','solutions','sub','install','service','smart','pick','contacts','brands','privacy'];
+ document.querySelectorAll('#nav a[href^="#c-"], .ft a[href^="#c-"]').forEach(a=>r.push(a.getAttribute('href').slice(1)));
+ return r});
+const extra=await pg.evaluate(()=>{const out=[];location.hash='#brands';return out});
+await pg.waitForTimeout(300);const brands=await pg.evaluate(()=>[...document.querySelectorAll('#app a[href^="#brand-"]')].map(a=>a.getAttribute('href').slice(1)));
+const prods=await pg.evaluate(()=>{location.hash='#catalog';return 1});await pg.waitForTimeout(200);
+// products: collect ids from all category pages
+let pids=new Set();for(const r of ['catalog',...routes.filter(x=>x.startsWith('c-'))]){await pg.evaluate(h=>{location.hash='#'+h},r);await pg.waitForTimeout(250);(await pg.evaluate(()=>[...document.querySelectorAll('#app a[href^="#p-"]')].map(a=>a.getAttribute('href').slice(1)))).forEach(x=>pids.add(x))}
+const all=[...new Set([...routes,...brands,...pids])];console.log('routes',all.length);
+const pages={};// route -> {lang:{path,title,desc,html,ld}}
+for(const L of LANGS){await pg.evaluate(l=>{localStorage.setItem('arahet-lang',l)},L);await pg.goto('http://localhost:8765/index.html?l='+L+'#home',{waitUntil:'networkidle'});await pg.waitForFunction(()=>window.__URL);
+ for(const r of all){await pg.evaluate(h=>{location.hash='#'+h},r);await pg.waitForFunction(h=>window.__URL&&document.querySelector('#app').innerHTML.length>50&&(location.hash==='#'+h),r);await pg.waitForTimeout(60);
+  const d=await pg.evaluate(()=>{const it=null;return {url:window.__URL,title:document.title,desc:(document.querySelector('meta[name=description]')||{}).content||'',html:document.querySelector('#app').innerHTML,h1:(document.querySelector('#app h1')||{}).textContent||'',crumbs:[...document.querySelectorAll('#app .crumb a')].map(a=>[a.textContent.trim(),a.getAttribute('href')]),img:(document.querySelector('#app .pp img, #app .gal img')||{}).src||''}});
+  const p=d.url.replace(/^arahet\.com\/ru\/?/,'').replace(/ .*/,'');(pages[r]=pages[r]||{})[L]={...d,path:p}}}
+await b.close();
+// clean old output
+for(const L of LANGS)fs.rmSync(L,{recursive:true,force:true});
+const prodData=JSON.parse(fs.readFileSync('content/catalog.json','utf8')).products;const byId=Object.fromEntries(prodData.map(p=>[p.id,p]));
+let sm=['<?xml version="1.0" encoding="UTF-8"?>','<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">'];
+const alt=r=>LANGS.map(l=>`<link rel="alternate" hreflang="${l}" href="${SITE}${l}/${pages[r][l].path}">`).join('')+`<link rel="alternate" hreflang="x-default" href="${SITE}hy/${pages[r].hy.path}">`;
+let n=0;for(const r of all)for(const L of LANGS){const d=pages[r][L];const url=SITE+L+'/'+d.path;
+ const ld=[];if(r!=='home'){const items=[{n:HOME[L],u:SITE+L+'/'}];d.crumbs.slice(1).forEach(([t,h])=>{const rr=h.slice(1);if(pages[rr])items.push({n:t,u:SITE+L+'/'+pages[rr][L].path})});items.push({n:d.h1.trim(),u:url});
+  ld.push({'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:items.map((x,i)=>({'@type':'ListItem',position:i+1,name:x.n,item:x.u}))})}
+ if(r.startsWith('p-')){const p=byId[r.slice(2)];const o={'@context':'https://schema.org','@type':'Product',name:d.h1.trim(),description:d.desc,url};if(p){if(p.brand&&p.brand!=='Под модель')o.brand={'@type':'Brand',name:p.brand};if(p.img)o.image=SITE+p.img;o.sku=p.id;if(p.price)o.offers={'@type':'Offer',price:p.price,priceCurrency:'AMD',url,seller:{'@id':SITE+'#org'}}}ld.push(o)}
+ let h=tpl.replace('<html lang="ru">',`<html lang="${L}">`).replace('<head>',`<head>\n<base href="${BASE}">\n<script>window.__ROUTE=${JSON.stringify(r)};window.__LANG0=${JSON.stringify(L)}</script>`);
+ h=h.replace(/<title>[^<]*<\/title>/,`<title>${esc(d.title)}</title>`).replace(/<meta name="description" content="[^"]*">/,`<meta name="description" content="${esc(d.desc)}">`).replace(/<meta name="claude:search"[^>]*>\n?/,'');
+ h=h.replace(/<link rel="canonical"[^>]*>/,`<link rel="canonical" href="${url}">`).replace(/(<link rel="alternate" hreflang="[^"]+" href="[^"]*">)+/,alt(r));
+ h=h.replace(/<meta property="og:locale" content="[^"]*">/,`<meta property="og:locale" content="${LOC[L]}"><meta property="og:url" content="${url}">`).replace(/<meta property="og:title" content="[^"]*">/,`<meta property="og:title" content="${esc(d.title)}">`).replace(/<meta property="og:description" content="[^"]*">/,`<meta property="og:description" content="${esc(d.desc)}">`);
+ if(d.img&&r.startsWith('p-'))h=h.replace(/<meta property="og:image" content="[^"]*">/,`<meta property="og:image" content="${SITE}${d.img.replace(/^https?:\/\/[^/]+\//,'').replace(/^index\.html/,'')}">`);
+ if(ld.length)h=h.replace('</head>',ld.map(x=>`<script type="application/ld+json">${JSON.stringify(x)}</script>`).join('')+'\n</head>');
+ h=h.replace('<main id="app"></main>',`<main id="app">${d.html}</main>`);
+ const f=path.join(L,d.path,'index.html');fs.mkdirSync(path.dirname(f),{recursive:true});fs.writeFileSync(f,h);n++;
+ if(L==='ru'||true){sm.push(`<url><loc>${url}</loc>${LANGS.map(l=>`<xhtml:link rel="alternate" hreflang="${l}" href="${SITE}${l}/${pages[r][l].path}"/>`).join('')}</url>`)}}
+sm.push(`<url><loc>${SITE}</loc></url>`,'</urlset>');fs.writeFileSync('sitemap.xml',sm.join('\n')+'\n');console.log('pages',n);})();
