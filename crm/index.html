@@ -77,7 +77,7 @@ function logout(){S=null;localStorage.removeItem('arahet-crm-s');render()}
 function login(){ $('#root').innerHTML=`<form class="card login" id="lf"><h1>Arahet CRM</h1><p class="mu sm" style="margin-top:-10px">Заявки и аналитика сайта</p><input class="f" name="e" type="email" autocomplete="username" placeholder="Почта" required><input class="f" name="p" type="password" autocomplete="current-password" placeholder="Пароль" required><button class="btn pri" style="width:100%">Войти</button><p id="le" class="err sm" role="alert"></p></form>`;
  $('#lf').onsubmit=async e=>{e.preventDefault();const f=e.target;$('#le').textContent='';try{await auth({email:f.e.value.trim(),password:f.p.value},'password');render()}catch(x){$('#le').textContent=x.message==='Invalid login credentials'?'Неверная почта или пароль':x.message}}}
 
-const TABS=[['dash','Дашборд'],['leads','Заявки'],['products','Товары'],['sources','Источники'],['ux','Поведение'],['tech','Техника'],['log','Журнал']];
+const TABS=[['dash','Дашборд'],['leads','Заявки'],['products','Товары'],['sources','Источники'],['subs','Подписчики'],['ux','Поведение'],['tech','Техника'],['log','Журнал']];
 let TAB=(location.hash.slice(1)||'dash');
 function render(){ if(!S)return login();
  if(!TABS.some(t=>t[0]===TAB))TAB='dash';
@@ -128,6 +128,18 @@ async sources(){
  $('#m').innerHTML=`<h1>Источники</h1><p class="mu">Откуда приходят посетители: поисковики, соцсети, реклама (UTM-метки), прямые заходы</p><div style="margin-top:14px">${tbl([{h:'Источник',k:'source'},{h:'Визитов',k:'sessions',n:1},{h:'',f:r=>bar(r.sessions,mx)},{h:'Людей',k:'visitors',n:1},{h:'Заявок',k:'leads',n:1},{h:'Конверсия',n:1,f:r=>r.sessions?(r.leads/r.sessions*100).toFixed(1)+'%':'—'},{h:'Договоров',n:1,f:r=>won[r.source]?won[r.source].w:0}],rows)}</div>
  <div class="g2"><div><h2>Устройства</h2>${tbl([{h:'Устройство',f:r=>DV[r[0]]||esc(r[0])},{h:'Визитов',n:1,f:r=>fmtN(r[1])}],Object.entries(dev).sort((a,b)=>b[1]-a[1]))}</div><div><h2>Языки сайта</h2>${tbl([{h:'Язык',f:r=>({ru:'Русский',hy:'Армянский',en:'Английский'})[r[0]]||esc(r[0])},{h:'Визитов',n:1,f:r=>fmtN(r[1])}],Object.entries(lg).sort((a,b)=>b[1]-a[1]))}</div></div>`},
 
+async subs(){
+ const rows=await api('crm_subscribers?select=*&order=created_at.desc&limit=5000');
+ const act=rows.filter(r=>!r.unsubscribed).length,wk=rows.filter(r=>!r.unsubscribed&&Date.parse(r.created_at)>Date.now()-7*864e5).length;
+ const LN={ru:'Русский',hy:'Армянский',en:'Английский'};
+ $('#m').innerHTML=`<h1>Подписчики</h1><p class="mu">Кто подписался на рассылку в подвале сайта</p><div class="kpis">${kpi(fmtN(act),'Активных подписчиков')}${kpi(fmtN(wk),'Новых за 7 дней')}${kpi(fmtN(rows.length-act),'Отписались')}</div>
+ <div class="row" style="margin:18px 0 14px"><select class="f" id="sf"><option value="act">Активные</option><option value="all">Все</option><option value="off">Отписавшиеся</option></select><input class="f" id="ss" placeholder="Поиск по имени или почте" style="flex:1;min-width:200px"><button class="btn" id="sx">Скачать CSV для рассылки</button></div><div id="st"></div>`;
+ const list=()=>{const f=$('#sf').value,q=$('#ss').value.toLowerCase();return rows.filter(r=>(f==='all'||(f==='act')!==!!r.unsubscribed)&&(!q||((r.name||'')+' '+r.email).toLowerCase().includes(q)))};
+ const draw=()=>{const L=list();$('#st').innerHTML=tbl([{h:'Когда',f:r=>dt(r.created_at)},{h:'Имя',k:'name'},{h:'Почта',f:r=>`<a href="mailto:${esc(r.email)}">${esc(r.email)}</a>`},{h:'Язык',f:r=>esc(LN[r.lang]||r.lang||'—')},{h:'Статус',f:r=>`<button class="btn sm" data-u="${esc(r.id)}">${r.unsubscribed?'Отписан · вернуть':'Подписан · отписать'}</button>`}],L,{empty:'Подписчиков пока нет.'});
+  document.querySelectorAll('[data-u]').forEach(b=>b.onclick=async()=>{const r=rows.find(x=>x.id===b.dataset.u);b.disabled=true;try{await api('crm_subscribers?id=eq.'+encodeURIComponent(r.id),{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({unsubscribed:!r.unsubscribed})});r.unsubscribed=!r.unsubscribed;draw()}catch(e){b.disabled=false;b.textContent='Не сохранилось'}})};
+ $('#sf').onchange=draw;$('#ss').oninput=draw;draw();
+ $('#sx').onclick=()=>{const L=rows.filter(r=>!r.unsubscribed);const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const csv='\ufeff'+['email,name,language,subscribed_at',...L.map(r=>[r.email,r.name,r.lang,r.created_at].map(q).join(','))].join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='arahet-subscribers.csv';a.click()}},
+
 async ux(){
  const [pages,drop,evs]=await Promise.all([safe('crm_pages?select=*&order=views.desc.nullslast&limit=60'),safe('crm_form_dropoff?select=*&order=abandons.desc'),safe('crm_events_summary?select=*&order=total.desc')]);
  $('#m').innerHTML=`<h1>Поведение</h1><p class="mu">Что делают посетители, где бросают формы и куда кликают</p>
@@ -153,8 +165,8 @@ async tech(){
 
 async log(){
  const rows=await safe('crm_audit?select=*&order=at.desc&limit=200');
- const FN={status:'Статус',manager:'Менеджер',notes:'Заметки'};
- $('#m').innerHTML=`<h1>Журнал</h1><p class="mu">Кто и что менял в CRM. Изменения сайта через админку видны в <a href="https://github.com/githbtstnarek/arahetnewsite/commits" target="_blank" rel="noopener">истории репозитория</a></p><div style="margin-top:14px">${tbl([{h:'Когда',f:r=>dt(r.at)},{h:'Кто',k:'actor'},{h:'Что',f:r=>r.action==='delete'?'Удалил заявку #'+esc(r.row_id):'Заявка #'+esc(r.row_id)+': '+Object.entries(r.changes||{}).map(([k,v])=>esc(FN[k]||k)+' '+(k==='status'?esc(ST[v.from]||v.from)+' → '+esc(ST[v.to]||v.to):'изменено')).join(', ')}],rows,{empty:'Изменений пока не было.'})}</div>`}
+ const FN={status:'Статус',manager:'Менеджер',notes:'Заметки',unsubscribed:'Отписка'};
+ $('#m').innerHTML=`<h1>Журнал</h1><p class="mu">Кто и что менял в CRM. Изменения сайта через админку видны в <a href="https://github.com/githbtstnarek/arahetnewsite/commits" target="_blank" rel="noopener">истории репозитория</a></p><div style="margin-top:14px">${tbl([{h:'Когда',f:r=>dt(r.at)},{h:'Кто',k:'actor'},{h:'Что',f:r=>r.action==='delete'?'Удалил '+(r.table_name==='crm_subscribers'?'подписчика':'заявку #'+esc(r.row_id)):(r.table_name==='crm_subscribers'?'Подписчик':'Заявка #'+esc(r.row_id))+': '+Object.entries(r.changes||{}).map(([k,v])=>esc(FN[k]||k)+' '+(k==='status'?esc(ST[v.from]||v.from)+' → '+esc(ST[v.to]||v.to):k==='unsubscribed'?(v.to?'отписан':'подписан снова'):'изменено')).join(', ')}],rows,{empty:'Изменений пока не было.'})}</div>`}
 };
 function voteBlock(v){if(!v||!v.length)return'';const VN={A:'Спокойный, в стиле Apple',B:'Итоговый сайт, первая версия',C:'Строгие прямоугольные кнопки',B1:'1 · Белая витрина',B3:'3 · Эспрессо',B4:'4 · Сетка',B11:'11 · Монохром',B12:'12 · Чёрная витрина',B20:'20 · Ночной офис',NC:'New Concept (EN)',NB:'New Build (EN)'};const last={};v.forEach(e=>{const p=e.props||{},k=((p.name||'').trim().toLowerCase())||e.visitor_id||Math.random();if(!last[k])last[k]={v:p.variant,n:(p.name||'').trim(),t:e.created_at}});const L=Object.values(last).filter(x=>VN[x.v]),c={};L.forEach(x=>{(c[x.v]=c[x.v]||[]).push(x)});const mx=Math.max(1,...Object.values(c).map(a=>a.length));
  return `<h2>Голосование за вариант сайта</h2><p class="mu sm">Учитывается последний голос каждого человека. Всего проголосовало: ${L.length}</p>${tbl([{h:'Вариант',f:r=>'<b>'+r[0]+'</b> · '+esc(VN[r[0]])},{h:'Голосов',n:1,f:r=>r[1].length},{h:'',f:r=>bar(r[1].length,mx)},{h:'Кто',f:r=>esc(r[1].map(x=>x.n||'без имени').join(', '))}],Object.entries(c).sort((a,b)=>b[1].length-a[1].length))}`}
