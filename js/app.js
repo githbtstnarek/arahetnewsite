@@ -557,3 +557,38 @@ document.addEventListener('click',e=>{const g=e.target.closest('.gal');if(!g)ret
 document.addEventListener('keydown',e=>{if(!L||!L.classList.contains('on'))return;if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();close()}else if(e.key==='ArrowLeft'&&z===1)go(-1);else if(e.key==='ArrowRight'&&z===1)go(1);else if(e.key==='+'||e.key==='=')zoom(Math.min(4,z+1));else if(e.key==='-')zoom(Math.max(1,z-1));else if(e.key==='Tab'){const f=[...L.querySelectorAll('button:not([hidden]):not([disabled])')];const a=f.indexOf(document.activeElement);if(e.shiftKey&&a<=0){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&a===f.length-1){e.preventDefault();f[0].focus()}}},true);
 window.__lbx=()=>L;
 })();
+
+;/* 2026-12-15 ТЕСТ: шапка в стиле Meetlab — поведение меню */
+(function(){const R=document.documentElement,nav=document.getElementById('nav'),hd=document.querySelector('.hd'),bg=document.getElementById('burger');if(!nav||!hd)return;
+const L=s=>s;
+const CARDS={catalog:[['#sub','img/nb/sec-offices.webp',0,'Кофе по подписке|Սուրճ բաժանորդագրությամբ|Coffee subscription','Кофе и кофемашина за ежемесячный платёж|Սուրճ և սրճեքենա՝ ամսական վճարով|Coffee and a machine for a monthly fee'],['#contacts','img/c-milano-gold.webp',1,'Купить в шоуруме|Գնել ցուցասրահում|Buy in the showroom','Грачья Кочара 13, Пн–Пт 09:00–18:00|Հրաչյա Քոչարի 13, Երկ–Ուրբ 09:00–18:00|13 Hrachya Kochar St, Mon–Fri 09:00–18:00'],['#pick','img/nb/sec-cafes.webp',0,'Подбор решения|Ընտրել լուծում|Find a solution','Подскажем кофе и технику под вашу задачу|Կօգնենք ընտրել սուրճ և սարքավորում|Coffee and equipment matched to your needs']],
+equipment:[['#pick','img/w-5000sp.webp',1,'Подбор кофемашины|Սրճեքենայի ընտրություն|Find a coffee machine','Шесть вопросов — и готовая рекомендация|Վեց հարց և պատրաստ առաջարկ|Six questions, one clear recommendation'],['#compare','img/lsm-2020.webp',1,'Сравнение моделей|Մոդելների համեմատում|Model comparison','Характеристики рядом, в одной таблице|Բնութագրերը կողք կողքի|Specs side by side'],['#service','img/nb/sec-institutions.webp',0,'Сервис|Սպասարկում|Service','Обслуживаем технику, которую поставили мы|Սպասարկում ենք մեր տրամադրած սարքերը|We service the machines we supply']],
+solutions:[['#sub','img/nb/sec-offices.webp',0,'Кофе по подписке|Սուրճ բաժանորդագրությամբ|Coffee subscription','Для офиса: кофе, машина и сервис|Գրասենյակի համար՝ սուրճ, մեքենա, սպասարկում|For offices: coffee, machine and service'],['#install','img/nb/sec-cafes.webp',0,'Установка у вас|Տեղադրում ձեզ մոտ|Installation at your site','Кафе, отели, АЗС и магазины|Սրճարաններ, հյուրանոցներ, լցակայաններ|Cafés, hotels, fuel stations and shops'],['#c-zones','img/nb/sec-hotels.webp',0,'Кофе-зоны|Սրճի գոտիներ|Coffee zones','Готовые зоны для гостей и сотрудников|Պատրաստ գոտիներ հյուրերի և աշխատակիցների համար|Ready-made zones for guests and staff']]};
+const TIMG={'#c-machines':'img/m-royal.webp','#c-pro':'img/lsm-2020.webp','#c-super':'img/w-1500f.webp','#c-vending':'img/v-concerto.webp','#c-grinders':'img/lsm-sm97a.webp','#c-acc':'img/sc-brita.webp'};
+const li=()=>({ru:0,hy:1,en:2}[R.lang]??0);
+const tl=(el,s)=>{el.dataset.tl=s;el.textContent=s.split('|')[li()]};
+const dds=[...nav.querySelectorAll('.ndd')];
+dds.forEach((dd,i)=>{dd.classList.add('ml'+(i+1));const p=dd.querySelector('.nddp');if(!p)return;const w=document.createElement('div');w.className='mll';while(p.firstChild)w.appendChild(p.firstChild);p.appendChild(w);
+ w.querySelectorAll('a').forEach(a=>{const s=TIMG[a.getAttribute('href')];if(s&&!a.classList.contains('ngh')){const im=new Image();im.src=s;im.alt='';im.loading='lazy';a.prepend(im)}});
+ const key=(dd.querySelector('.nddb').dataset.on||'').split(' ')[0];const cs=CARDS[key];if(cs){const c=document.createElement('div');c.className='mlc';cs.forEach(([h,src,ct,t,d])=>{const a=document.createElement('a');a.className='mlk';a.href=h;a.innerHTML='<span class="mli'+(ct?' ct':'')+'"><img loading="lazy" alt="" src="'+src+'"></span><b></b><small></small>';tl(a.querySelector('b'),t);tl(a.querySelector('small'),d);c.appendChild(a)});p.appendChild(c)}
+ if(i===0){const h=new Image();h.className='mlh';h.src='img/c-pellini-top.webp';h.alt='';dd.prepend(h);const lb='Каталог|Կատալոգ|Catalog';dd.dataset.lbs=lb;dd.dataset.lb=lb.split('|')[li()]}});
+// поиск в мобильном меню
+const sb=document.createElement('button');sb.type='button';sb.className='mls';sb.innerHTML='<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span></span>';tl(sb.querySelector('span'),'Что вы ищете?|Ի՞նչ եք փնտրում|What are you looking for?');nav.appendChild(sb);
+sb.addEventListener('click',e=>{e.stopPropagation();nav.classList.remove('open');bg&&bg.setAttribute('aria-expanded','false');sync();document.getElementById('sbtn').click()});
+// крестик вместо бургера
+if(bg){const sv=bg.querySelector('svg');sv.classList.add('mlb');bg.insertAdjacentHTML('beforeend','<svg class="mlx" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>')}
+// подписи карточек при смене языка
+new MutationObserver(()=>{dds.forEach(d=>{if(d.dataset.lbs)d.dataset.lb=d.dataset.lbs.split('|')[li()]})}).observe(R,{attributes:true,attributeFilter:['lang']});
+// мобильный режим = когда виден бургер
+const mode=()=>{const m=bg&&getComputedStyle(bg).display!=='none';R.classList.toggle('mlm',!!m);sync()};
+const sync=()=>{const o=R.classList.contains('mlm')&&nav.classList.contains('open');R.classList.toggle('mlopen',o);if(o){R.style.setProperty('--mlt',Math.max(0,hd.getBoundingClientRect().bottom)+'px')}};
+new MutationObserver(sync).observe(nav,{attributes:true,attributeFilter:['class']});
+addEventListener('resize',mode);new MutationObserver(mode).observe(hd,{attributes:true,attributeFilter:['class']});mode();setTimeout(mode,300);
+// на компьютере меню открывается при наведении
+const fine=matchMedia('(hover:hover) and (pointer:fine)');let tm;
+const set=(dd,o)=>{dd.classList.toggle('open',o);dd.querySelector('.nddb').setAttribute('aria-expanded',o?'true':'false')};
+dds.forEach(dd=>{dd.addEventListener('mouseenter',()=>{if(!fine.matches||R.classList.contains('mlm'))return;clearTimeout(tm);dds.forEach(x=>x!==dd&&set(x,false));set(dd,true)});
+ dd.addEventListener('mouseleave',()=>{if(!fine.matches||R.classList.contains('mlm'))return;clearTimeout(tm);tm=setTimeout(()=>set(dd,false),180)})});
+nav.addEventListener('click',e=>{const b=e.target.closest('.nddb');if(b&&fine.matches&&!R.classList.contains('mlm')){e.stopPropagation();e.preventDefault();const dd=b.closest('.ndd');dds.forEach(x=>x!==dd&&set(x,false));set(dd,true);return}},true);
+nav.addEventListener('click',e=>{const a=e.target.closest('.nddp a');if(a){dds.forEach(x=>set(x,false))}});
+})();

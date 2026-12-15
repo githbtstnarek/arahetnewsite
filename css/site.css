@@ -795,3 +795,93 @@ html[lang=hy] .nav>a,html[lang=hy] .nav .nddb{font-size:13.5px}
 @media(max-width:600px){.dtiles{grid-template-columns:1fr}.dlogos{grid-template-columns:repeat(2,minmax(0,1fr))}.dbig{grid-template-columns:96px minmax(0,1fr);padding:16px;gap:16px}.topb .tbh{display:none}.dft .cols{grid-template-columns:1fr!important}}
 html .ft.dft .cols b,html .ft.dft .cols>div>b{color:#fff!important}html .ft.dft p,html .ft.dft .bot span{color:#b6a89c!important}
 html .dlg{background:#fff!important}html.th-dark .dlg{background:#1a130f!important}.topb span{color:#d9cdc3}
+
+/* 2026-12-15 Шапка и меню в стиле Meetlab (только строка меню; остальной сайт без изменений) */
+:root{--ml-bg:#fff;--ml-tb:#F4F2EF;--ml-ink:#1B120D;--ml-mu:#6F6660;--ml-ln:#E7E2DC;--ml-tile:#F4F2EF;--ml-card:#4A2C20;--ml-btn:#1B120D;--ml-btnh:#3A2A20}
+html.th-dark{--ml-bg:#16100c;--ml-tb:#0f0b08;--ml-ink:#F3ECE6;--ml-mu:#A99C92;--ml-ln:#2E241D;--ml-tile:#221a14;--ml-card:#4A2C20;--ml-btn:#F3ECE6;--ml-btnh:#fff}
+/* верхняя служебная строка: светло-серая, мелкий текст справа */
+.topb{background:var(--ml-tb)!important;color:var(--ml-mu)!important;font-size:12.5px!important;border-bottom:1px solid var(--ml-ln)!important}
+.topb .w{min-height:34px!important;gap:22px!important}
+.topb a,.topb span,.topb .lsel .lsb{color:var(--ml-ink)!important;opacity:.82}
+.topb a:hover,.topb .lsel .lsb:hover{opacity:1;text-decoration:underline;text-underline-offset:3px}
+.topb .lsel .lsb{font-weight:500!important;font-size:12.5px!important}
+/* основная строка меню: белая, без стекла, тонкая линия снизу */
+html body .hd.hd,html:not(.th-dark) body .hd.hd{background:var(--ml-bg)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-bottom:1px solid var(--ml-ln)!important;box-shadow:none!important}
+.hd>.w{min-height:76px}
+.hd .logo span{color:var(--ml-ink)}
+.hd .ic{background:none!important;color:var(--ml-ink)}
+.hd .ic:hover{background:var(--ml-tile)!important}
+html:not(.mlm) .hd .nav>a:not(.ncta),html:not(.mlm) .hd .nav .nddb{font:400 14px Inter,system-ui,sans-serif!important;letter-spacing:0;color:var(--ml-ink)!important;opacity:1!important;padding:10px 12px!important;border-radius:0!important;background:none!important;position:relative}
+html:not(.mlm) .hd .nav .nddb svg{display:none}
+html:not(.mlm) .hd .nav>a:not(.ncta)::after,html:not(.mlm) .hd .nav .nddb::after{content:"";position:absolute;left:12px;right:12px;bottom:4px;height:1px;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform .22s ease}
+html:not(.mlm) .hd .nav>a:not(.ncta):hover::after,html:not(.mlm) .hd .nav .nddb:hover::after,html:not(.mlm) .hd .ndd.open .nddb::after,html:not(.mlm) .hd .nav>a.on::after,html:not(.mlm) .hd .nav .nddb.on::after{transform:scaleX(1)}
+/* выпадающее меню на всю ширину: колонка ссылок + карточки с фото */
+html:not(.mlm) .hd>.w,html:not(.mlm) .hd .nav,html:not(.mlm) .hd .ndd{position:static!important}
+html:not(.mlm) .hd .nddp{position:absolute!important;left:0!important;right:0!important;top:100%!important;width:auto!important;max-width:none!important;min-width:0!important;margin:0;border:0!important;border-top:1px solid var(--ml-ln)!important;border-bottom:1px solid var(--ml-ln)!important;border-radius:0!important;background:var(--ml-bg)!important;box-shadow:0 30px 40px -30px rgba(27,18,13,.25)!important;padding:30px max(clamp(16px,4vw,56px),calc((100% - 1240px)/2 + clamp(16px,4vw,56px))) 36px!important;grid-template-columns:minmax(230px,300px) 1fr!important;gap:48px!important;z-index:80}
+html:not(.mlm) .hd .ndd.open .nddp{display:grid!important;animation:mlIn .18s ease-out}
+@keyframes mlIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.mll{display:flex;flex-direction:column}
+html:not(.mlm) .hd .nddp a{color:var(--ml-ink)!important;background:none!important;border-radius:0!important;font:400 14px Inter,system-ui,sans-serif!important;padding:7px 0!important;opacity:.86}
+html:not(.mlm) .hd .nddp a:hover{opacity:1;text-decoration:underline;text-underline-offset:4px}
+html:not(.mlm) .hd .nddp .mll a.ngh{font:500 13px Inter,system-ui,sans-serif!important;text-transform:none!important;letter-spacing:0!important;color:var(--ml-ink)!important;opacity:1!important;padding:0 0 12px!important;margin:0 0 10px!important;border-bottom:1px solid var(--ml-ink)}
+html:not(.mlm) .hd .nddp .mll a.ngs{border-top:1px solid var(--ml-ln)!important;margin-top:10px;padding-top:14px!important}
+.mll img{display:none}
+.mlc{display:grid;grid-template-columns:repeat(3,minmax(0,210px));justify-content:end;gap:20px}
+html:not(.mlm) .hd .nddp .mlc a.mlk{display:flex!important;flex-direction:column;gap:4px;padding:0!important;opacity:1;white-space:normal!important}
+.mlk .mli{display:block;aspect-ratio:4/3;border-radius:6px;overflow:hidden;background:var(--ml-tile);margin-bottom:8px}
+.mlk .mli img{width:100%;height:100%;object-fit:cover;transition:transform .4s ease}
+.mlk .mli.ct img{object-fit:contain;padding:10px;mix-blend-mode:multiply}
+html.th-dark .mlk .mli.ct img{mix-blend-mode:normal}
+.mlk:hover .mli img{transform:scale(1.04)}
+html:not(.mlm) .hd .nddp .mlk b{font:600 13.5px Inter,system-ui,sans-serif;color:var(--ml-ink);text-transform:none;letter-spacing:0;margin:0;padding:0}
+.mlk small{font-size:12.5px;line-height:1.4;color:var(--ml-mu)}
+html:not(.mlm) .hd .nddp a.mlk:hover{text-decoration:none}
+.mls,.mlh{display:none}
+/* ===== мобильное меню (как у Meetlab): на весь экран, поиск, карточка «Кофе», плитки с фото ===== */
+html.mlm .hd #burger .mlx{display:none}
+html.mlm .hd #burger[aria-expanded=true] .mlb{display:none}
+html.mlm .hd #burger[aria-expanded=true] .mlx{display:block}
+html.mlm .hd>.w{min-height:64px}
+html.mlm.mlopen{overflow:hidden}
+html.mlm .hd .nav.open{display:flex!important;position:fixed!important;top:var(--mlt,64px)!important;left:0!important;right:0!important;bottom:0!important;flex-direction:column!important;align-items:stretch!important;gap:0!important;overflow-y:auto;overscroll-behavior:contain;background:var(--ml-bg)!important;padding:16px 18px calc(110px + env(safe-area-inset-bottom))!important;border:0!important;z-index:60;text-align:left!important;margin:0!important;animation:mlIn .2s ease-out}
+html.mlm .hd .nav.open .mls{display:flex;order:-1;align-items:center;gap:10px;width:100%;min-height:50px;padding:0 16px;border:0;border-radius:12px;background:var(--ml-tile);color:var(--ml-mu);font:400 16px Inter,system-ui,sans-serif;cursor:pointer;margin-bottom:14px;text-align:left}
+.mls svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;flex:none}
+html.mlm .hd .nav.open .ndd{display:block!important;width:100%!important;min-width:0!important;position:static!important}
+html.mlm .hd .nav.open .nddp{position:static!important;box-shadow:none!important;border:0!important;background:none!important;margin:0!important;width:auto!important;min-width:0!important;max-width:none!important}
+html.mlm .hd .nav.open .mlc{display:none}
+/* 1) Кофе — цветная карточка */
+html.mlm .hd .nav.open .ndd.ml1{position:relative!important;background:var(--ml-card);color:#fff;border-radius:18px;padding:22px 20px 10px;margin-bottom:22px;overflow:hidden}
+html.mlm .hd .nav.open .ndd.ml1::before{content:attr(data-lb);display:block;font:500 12px Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;opacity:.75;margin-bottom:6px}
+html.mlm .hd .nav.open .ml1 .mlh{display:block;position:absolute;right:14px;top:16px;width:96px;height:118px;object-fit:contain;filter:drop-shadow(0 10px 14px rgba(0,0,0,.35))}
+html.mlm .hd .nav.open .ml1 .nddb{font:500 32px var(--hd2,'Inter Tight'),Inter,sans-serif!important;letter-spacing:-.02em;color:#fff!important;opacity:1!important;padding:0!important;min-height:0!important;justify-content:flex-start!important;pointer-events:none;background:none!important}
+html.mlm .hd .nav.open .ml1 .nddb svg,html.mlm .hd .nav.open .ml2 .nddb svg{display:none}
+html.mlm .hd .nav.open .ml1 .nddp{display:block!important;padding:0!important}
+html.mlm .hd .nav.open .ml1 .mll{display:grid;grid-template-columns:1fr 1fr;column-gap:22px}
+html.mlm .hd .nav.open .ml1 .mll a{display:flex!important;align-items:center;justify-content:space-between;gap:8px;color:#fff!important;font:400 15px Inter,system-ui,sans-serif!important;padding:13px 0!important;border-bottom:1px solid rgba(255,255,255,.22);border-radius:0!important;background:none!important;white-space:normal!important;opacity:1!important;text-transform:none!important;letter-spacing:0!important;margin:0!important}
+html.mlm .hd .nav.open .ml1 .mll a::after{content:"›";font-size:20px;line-height:1;opacity:.75}
+html.mlm .hd .nav.open .ml1 .mll a.ngh{grid-column:1/-1;justify-content:flex-start;border-bottom:0;padding:4px 0 26px!important;font-size:15px!important}
+html.mlm .hd .nav.open .ml1 .mll a.ngh::after{content:"→";font-size:16px;margin-left:8px}
+/* 2) Оборудование — плитки с фото */
+html.mlm .hd .nav.open .ml2 .nddb{font:500 12px Inter,system-ui,sans-serif!important;letter-spacing:.14em;text-transform:uppercase;color:var(--ml-mu)!important;opacity:1!important;padding:0 0 10px!important;min-height:0!important;pointer-events:none;background:none!important}
+html.mlm .hd .nav.open .ml2 .nddp{display:block!important;padding:0 0 18px!important}
+html.mlm .hd .nav.open .ml2 .mll{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+html.mlm .hd .nav.open .ml2 .mll a{min-width:0!important;width:auto!important;display:flex!important;flex-direction:column;align-items:center;justify-content:flex-end;gap:8px;min-height:118px;padding:10px 6px 12px!important;border-radius:14px!important;background:var(--ml-tile)!important;color:var(--ml-ink)!important;font:500 11.5px/1.25 Inter,system-ui,sans-serif!important;text-align:center;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere;white-space:normal!important;opacity:1!important;margin:0!important;text-transform:none!important;letter-spacing:0!important;border:0!important}
+html.mlm .hd .nav.open .ml2 .mll a img{display:block;width:100%;height:66px;object-fit:contain;mix-blend-mode:multiply}
+html.th-dark.mlm .hd .nav.open .ml2 .mll a img{mix-blend-mode:normal}
+html.mlm .hd .nav.open .ml2 .mll a.ngh,html.mlm .hd .nav.open .ml2 .mll a.ngs{grid-column:1/-1;min-height:0;flex-direction:row;justify-content:space-between;background:none!important;padding:12px 2px!important;font:500 16px Inter,system-ui,sans-serif!important;border-bottom:1px solid var(--ml-ln)!important;border-radius:0!important}
+html.mlm .hd .nav.open .ml2 .mll a.ngh{order:-1;padding-top:0!important;border-bottom:0!important;font-size:15px!important;justify-content:flex-start}
+html.mlm .hd .nav.open .ml2 .mll a.ngh::after{content:"→";margin-left:8px}
+html.mlm .hd .nav.open .ml2 .mll a.ngs{order:99;border-top:1px solid var(--ml-ln)!important;border-bottom:0!important;margin-top:6px!important}
+html.mlm .hd .nav.open .ml2 .mll a.ngs::after{content:"›";font-size:22px;color:var(--ml-mu)}
+/* 3) Решения — раскрывающийся пункт; 4) простые пункты — строки со стрелкой */
+html.mlm .hd .nav.open .ml3{border-top:1px solid var(--ml-ln)}
+html.mlm .hd .nav.open .ml3 .nddb,html.mlm .hd .nav.open>a:not(.ncta){display:flex!important;align-items:center;justify-content:space-between!important;width:100%;min-height:58px!important;padding:0 2px!important;border-bottom:1px solid var(--ml-ln)!important;border-radius:0!important;background:none!important;color:var(--ml-ink)!important;opacity:1!important;font:500 18px Inter,system-ui,sans-serif!important;text-align:left!important}
+html.mlm .hd .nav.open>a:not(.ncta)::after{content:"›";font-size:24px;font-weight:300;color:var(--ml-mu)}
+html.mlm .hd .nav.open .ml3 .nddb svg{width:20px;height:20px;color:var(--ml-mu)}
+html.mlm .hd .nav.open .ml3 .nddp{padding:6px 0 10px 2px!important;border-bottom:1px solid var(--ml-ln)!important}
+html.mlm .hd .nav.open .ml3.open .nddp{display:block!important}
+html.mlm .hd .nav.open .ml3 .mll a{display:block!important;padding:11px 0!important;font:400 16px Inter,system-ui,sans-serif!important;color:var(--ml-ink)!important;opacity:.85!important;text-transform:none!important;letter-spacing:0!important;margin:0!important;background:none!important}
+html.mlm .hd .nav.open .ml3 .mll a.ngh{font-weight:500!important;opacity:1!important}
+html.mlm .hd .nav.open .ncta{margin:26px 0 0!important;min-height:52px!important;width:100%;justify-content:center}
+html[lang=hy]:not(.mlm) .hd .nav>a:not(.ncta),html[lang=hy]:not(.mlm) .hd .nav .nddb{font-size:13px!important;padding-inline:8px!important}
+html[lang=hy]:not(.mlm) .hd .nav>a:not(.ncta)::after,html[lang=hy]:not(.mlm) .hd .nav .nddb::after{left:8px;right:8px}
