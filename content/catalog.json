@@ -482,7 +482,7 @@
    ],
    "price": null,
    "unit": "упаковка",
-   "img": "",
+   "img": "img/c-kimbo-intenso.webp",
    "pu": [
     "office"
    ]
@@ -516,7 +516,7 @@
    ],
    "price": null,
    "unit": "упаковка",
-   "img": "",
+   "img": "img/c-kimbo-classico.webp",
    "pu": [
     "office"
    ]
@@ -533,7 +533,7 @@
    ],
    "price": null,
    "unit": "упаковка",
-   "img": "",
+   "img": "img/c-kimbo-decaf.webp",
    "pu": [
     "office",
     "hospital"
@@ -3136,7 +3136,7 @@
    "service": "both",
    "card": "check",
    "cash": "check",
-   "img": "",
+   "img": "img/m-aurora.webp",
    "pu": [
     "office",
     "hotel"
@@ -3159,7 +3159,7 @@
    "service": "both",
    "card": "check",
    "cash": "check",
-   "img": "",
+   "img": "img/m-iper.webp",
    "pu": [
     "office",
     "hotel"
@@ -3668,7 +3668,8 @@
     "cafe",
     "gas"
    ],
-   "cupsMax": 250
+   "cupsMax": 250,
+   "img": "img/sch-soul.webp"
   },
   {
    "id": "sch-skye",
@@ -3691,7 +3692,8 @@
     "hotel",
     "cafe"
    ],
-   "cupsMax": 180
+   "cupsMax": 180,
+   "img": "img/sch-skye.webp"
   },
   {
    "id": "hlf-1700",
@@ -3712,7 +3714,8 @@
    "pu": [
     "office",
     "hotel"
-   ]
+   ],
+   "img": "img/hlf-1700.webp"
   },
   {
    "id": "hlf-2700",
@@ -3734,7 +3737,8 @@
     "office",
     "hotel",
     "cafe"
-   ]
+   ],
+   "img": "img/hlf-2700.webp"
   },
   {
    "id": "hlf-3700",
@@ -3757,7 +3761,8 @@
     "hotel",
     "cafe",
     "gas"
-   ]
+   ],
+   "img": "img/hlf-3700.webp"
   },
   {
    "id": "hlf-5700",
@@ -3780,7 +3785,8 @@
     "hotel",
     "cafe",
     "gas"
-   ]
+   ],
+   "img": "img/hlf-5700.webp"
   },
   {
    "id": "ast-st",
@@ -3800,7 +3806,8 @@
    "pu": [
     "cafe",
     "hotel"
-   ]
+   ],
+   "img": "img/ast-st.webp"
   },
   {
    "id": "ast-ab200",
@@ -3840,7 +3847,8 @@
    "pu": [
     "cafe",
     "hotel"
-   ]
+   ],
+   "img": "img/ast-plus4you.webp"
   },
   {
    "id": "ast-hollywood",
@@ -3880,7 +3888,8 @@
    "pu": [
     "cafe",
     "hotel"
-   ]
+   ],
+   "img": "img/ast-core600.webp"
   },
   {
    "id": "ast-sabrina",
@@ -3900,7 +3909,8 @@
    "pu": [
     "cafe",
     "hotel"
-   ]
+   ],
+   "img": "img/ast-sabrina.webp"
   },
   {
    "id": "ast-pratic",
@@ -3920,7 +3930,8 @@
    "pu": [
     "cafe",
     "hotel"
-   ]
+   ],
+   "img": "img/ast-pratic.webp"
   },
   {
    "id": "ast-mira",
@@ -3960,7 +3971,8 @@
    "pu": [
     "cafe",
     "hotel"
-   ]
+   ],
+   "img": "img/ast-tanya.webp"
   },
   {
    "id": "cime-saturno",
@@ -3980,7 +3992,8 @@
    "pu": [
     "cafe",
     "hotel"
-   ]
+   ],
+   "img": "img/cime-saturno.webp"
   },
   {
    "id": "cime-co03",
@@ -4000,7 +4013,8 @@
    "pu": [
     "cafe",
     "hotel"
-   ]
+   ],
+   "img": "img/cime-co03.webp"
   },
   {
    "id": "cime-luna",
@@ -4020,7 +4034,8 @@
    "pu": [
     "cafe",
     "hotel"
-   ]
+   ],
+   "img": "img/cime-luna.webp"
   },
   {
    "id": "rh-tt3pro",
