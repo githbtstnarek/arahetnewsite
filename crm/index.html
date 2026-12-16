@@ -17,7 +17,7 @@ nav.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:0 0 1
 .tab{border:1px solid transparent;background:none;padding:7px 14px;border-radius:999px;white-space:nowrap;cursor:pointer;color:var(--mu)}
 .tab[aria-selected=true]{border-color:var(--ink);color:var(--ink)}
 .btn{border:1px solid var(--line);background:none;border-radius:999px;padding:8px 16px;cursor:pointer;white-space:nowrap}.btn:hover{border-color:var(--ink)}
-.btn.pri{border-color:var(--ink)}.sp{flex:1}
+.btn.pri{border-color:var(--ink)}a.btn{color:inherit;text-decoration:none;display:inline-block}.sp{flex:1}
 main{padding:24px 0 80px}h1{font-size:28px;letter-spacing:-.02em;margin:0 0 4px}h2{font-size:19px;margin:28px 0 12px;letter-spacing:-.01em}
 .mu{color:var(--mu)}.sm{font-size:13px}
 .kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;margin-top:18px}
@@ -100,7 +100,7 @@ async dash(){
  const days=[];for(let i=29;i>=0;i--){const k=new Date(Date.now()-i*864e5).toLocaleDateString('sv-SE',{timeZone:'Asia/Yerevan'});days.push((d||[]).find(r=>r.day===k)||{day:k})}
  const mx=Math.max(1,...days.map(r=>r.sessions||0));
  $('#m').innerHTML=`<h1>Дашборд</h1><p class="mu">За последние 30 дней, время ереванское</p>
- <div class="kpis">${kpi(fmtN(td.sessions),'Визитов сегодня',fmtN(td.visitors)+' посетителей')}${kpi(fmtN(sess),'Визитов за 30 дней',fmtN(sum('visitors'))+' посетителей')}${kpi(fmtN(lds),'Заявок за 30 дней',sess?'Конверсия '+(lds/sess*100).toFixed(1)+'%':'')}${kpi(fmtN(nw),'Новых заявок','ждут ответа')}${kpi(fmtN(sum('item_views')),'Просмотров товаров',fmtN(sum('add_to_cart'))+' добавлений в корзину')}${kpi(fmtN(sum('contact_clicks')),'Кликов по контактам','телефон и мессенджеры')}${kpi(upPct===null?'—':upPct+'%','Сайт доступен',last?(last.ok?'<span class="ok">● работает</span>':'<span class="err">● не отвечает</span>')+' · '+dt(last.checked_at):'проверка каждые 5 минут')}${kpi(fmtN(won),'Договоров','статус «Договор»')}</div>
+ <div class="kpis">${kpi(fmtN(td.sessions),'Визитов сегодня',fmtN(td.visitors)+' посетителей')}${kpi(fmtN(sess),'Визитов за 30 дней',fmtN(sum('visitors'))+' посетителей')}${kpi(fmtN(lds),'Заявок за 30 дней',sess?'Конверсия '+(lds/sess*100).toFixed(1)+'%':'')}${kpi(fmtN(nw),'Новых заявок','ждут ответа')}${kpi(fmtN(sum('item_views')),'Просмотров товаров','за 30 дней')}${kpi(fmtN(sum('contact_clicks')),'Кликов по контактам','телефон и мессенджеры')}${kpi(upPct===null?'—':upPct+'%','Сайт доступен',last?(last.ok?'<span class="ok">● работает</span>':'<span class="err">● не отвечает</span>')+' · '+dt(last.checked_at):'проверка каждые 5 минут')}${kpi(fmtN(won),'Договоров','статус «Договор»')}</div>
  ${voteBlock(votes)}
  <h2>Визиты по дням</h2><div class="card"><div class="chart">${days.map(r=>`<div style="height:${(r.sessions||0)/mx*100}%" data-t="${r.day.slice(5)}: ${r.sessions||0} визитов, ${r.leads||0} заявок"></div>`).join('')}</div><div class="row sm mu" style="justify-content:space-between;margin-top:6px"><span>${days[0].day.slice(5)}</span><span>${days[29].day.slice(5)}</span></div></div>
  <div class="g2"><div><h2>Популярные товары</h2>${tbl([{h:'Товар',k:'item_name'},{h:'Просмотров',k:'views',n:1}],prod)}</div><div><h2>Последние заявки</h2>${tbl([{h:'Когда',f:r=>dt(r.created_at)},{h:'Статус',f:r=>`<span class="pill st-${r.status}">${ST[r.status]}</span>`}],(leads||[]).slice(0,5),{empty:'Заявок пока нет'})}</div></div>`},
