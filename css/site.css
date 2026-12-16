@@ -936,3 +936,8 @@ html[data-theme=dark] .jcard{background:#231a14;border-color:#3a2e26}
 
 /* 2026-12-16: тёмная тема для светлых полос (.doffer, .soft) */
 html.th-dark{--nbs:#1F1611}
+/* 2026-12-16 Narek: every button looks like the header CTA (orange filled pill) */
+:root .btn,:root .btn.bo,:root .btn.dgh,:root .btn.bp,:root .btn.cmpgo,:root .isdark .btn,:root .hero .btn,:root .ofr .btn,:root .dark .btn,:root .ptn .btn,:root .dirc .btn,:root .dirc.dk .btn,:root .nbdk .btn.bo,:root .pp .row .btn{background:var(--nba)!important;color:#fff!important;box-shadow:none!important;border:0!important;border-radius:999px!important;font-weight:600!important;letter-spacing:-.01em;filter:none!important;transform:none}
+:root .btn:hover,:root .btn.bo:hover,:root .btn.dgh:hover,:root .ofr .btn:hover,:root .btn.bp:hover{background:var(--nba)!important;filter:brightness(.92)!important;box-shadow:none!important}
+:root .btn .dtag{background:rgba(255,255,255,.22);color:#fff}
+:root .btn.cmpgo b{color:#fff}
