@@ -985,3 +985,9 @@ html.th-dark{--nbs:#1F1611}
 .abi img{width:100%;height:100%;object-fit:cover;display:block}
 .abi.ct img{object-fit:contain;padding:18px;box-sizing:border-box}
 @media(max-width:700px){.abi{margin:-26px -22px 20px;height:200px}}
+
+/* filters: words only, no outlines (Narek 2026-12-17) */
+.fch{gap:4px 18px!important}
+:root .fch button,:root .fch button.on,:root .isdark .fch button.on{box-shadow:none!important;border:0!important;background:transparent!important;padding:4px 0!important;min-height:30px!important;border-radius:0!important;color:var(--mu)!important;font-weight:500!important}
+:root .fch button:hover{color:var(--ink)!important}
+:root .fch button.on,:root .isdark .fch button.on{color:var(--nba,#C2410C)!important;font-weight:700!important;text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px}
