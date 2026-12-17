@@ -941,3 +941,9 @@ html.th-dark{--nbs:#1F1611}
 :root .btn:hover,:root .btn.bo:hover,:root .btn.dgh:hover,:root .ofr .btn:hover,:root .btn.bp:hover{background:var(--nba)!important;filter:brightness(.92)!important;box-shadow:none!important}
 :root .btn .dtag{background:rgba(255,255,255,.22);color:#fff}
 :root .btn.cmpgo b{color:#fff}
+/* 2026-12-17 Narek: contact messengers as logos only, no big buttons */
+:root .msg{display:flex!important;flex-wrap:wrap;gap:14px;grid-template-columns:none!important}
+:root .msg a{width:56px;height:56px;min-height:56px;padding:0;border-radius:50%;font-size:0;gap:0;flex:0 0 auto;transition:transform .2s ease,filter .2s ease}
+:root .msg a:hover{transform:translateY(-2px);filter:brightness(.92)}
+:root .msg a .bi{width:28px;height:28px;margin:0}
+:root .msg a .dtag{display:none}
