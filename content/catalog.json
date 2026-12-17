@@ -2755,9 +2755,10 @@
    "id": "wa-techgroup",
    "cat": "acc",
    "brand": "WMF",
-   "name": "WMF Technical group with external booster pump",
+   "name": "WMF Technical group",
    "type": "Аксессуар",
    "specs": [
+    "С внешним насосом для подачи воды",
     "Баки: 25 л чистой и 13 л отработанной воды",
     "Размеры (Ш×Г×В): 525×540×620 мм",
     "Для работы без водопровода"
