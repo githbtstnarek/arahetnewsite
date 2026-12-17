@@ -1053,3 +1053,8 @@ html[data-theme=dark] .hty{color:#F5A56B}
 .htx h3{font-size:20px;line-height:1.25}
 .htx p{color:var(--mu);margin-top:6px}
 @media(max-width:640px){.htc{grid-template-columns:1fr}.hti{padding-left:36px}}
+/* «Скачать КП» small link under page titles */
+.kpl{display:inline-flex;align-items:center;gap:6px;margin-top:14px;font-size:15px;font-weight:600;color:#C2410C;text-decoration:none}
+.kpl svg{width:16px;height:16px}
+.kpl:hover span{text-decoration:underline}
+.kpl{width:max-content;max-width:100%}
