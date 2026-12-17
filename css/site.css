@@ -1021,3 +1021,8 @@ html.th-dark :root .fch button.on,html.th-dark .fch button.on{color:#F5A56B!impo
 /* brands grouped by category (2026-12-17) */
 .bgh{font-size:22px;margin:32px 0 14px}
 .dlg img[src*="caffemilano"],.dlg img[src*="gaggia.svg"]{max-height:64px}
+/* Safari: % heights inside aspect-ratio grid/flex boxes collapse or overflow. Pin images absolutely (2026-12-17) */
+.ovi,.pkph .pkim,.mlk .mli,.jcard .jim,.srp,.hph:not(.hero .hph){position:relative}
+.ovi>img,.ovi>svg{position:absolute;left:10%;top:10%;width:80%;height:80%;object-fit:contain}
+.pkph .pkim>img,.mlk .mli>img,.jcard .jim>img,.srp>img,.hph:not(.hero .hph)>img{position:absolute;inset:0;width:100%;height:100%}
+.abi>img{height:240px}
