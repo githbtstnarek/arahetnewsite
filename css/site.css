@@ -941,3 +941,9 @@ html.th-dark{--nbs:#1F1611}
 :root .btn:hover,:root .btn.bo:hover,:root .btn.dgh:hover,:root .ofr .btn:hover,:root .btn.bp:hover{background:var(--nba)!important;filter:brightness(.92)!important;box-shadow:none!important}
 :root .btn .dtag{background:rgba(255,255,255,.22);color:#fff}
 :root .btn.cmpgo b{color:#fff}
+/* 2026-12-17: мессенджеры на странице контактов — только логотипы */
+.msg{display:flex!important;flex-wrap:wrap;gap:12px!important}
+.msg a{width:52px;height:52px;min-height:0!important;padding:0!important;border-radius:50%!important;font-size:0!important;gap:0!important;flex:none;transition:transform .15s ease,opacity .15s ease}
+.msg a:hover{transform:translateY(-2px)}.msg a:active{transform:scale(.96)}
+.msg a .bi{width:26px!important;height:26px!important;margin:0!important}
+.msg a .dtag{display:none}
