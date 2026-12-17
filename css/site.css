@@ -947,3 +947,14 @@ html.th-dark{--nbs:#1F1611}
 :root .msg a:hover{transform:translateY(-2px);filter:brightness(.92)}
 :root .msg a .bi{width:28px;height:28px;margin:0}
 :root .msg a .dtag{display:none}
+/* 2026-12-17 contacts: mini-map + showroom gallery */
+.map.mini .mapcard{transform:scale(.9);transform-origin:left bottom}
+.srh{margin:28px 0 12px;font-size:20px}
+.srg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.srp{display:block;aspect-ratio:4/3;border-radius:14px;overflow:hidden;background:var(--bg2,#eee)}
+.srp img{width:100%;height:100%;object-fit:cover;transition:transform .3s ease}
+.srp:hover img{transform:scale(1.04)}
+.srlb{position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.86);display:flex;align-items:center;justify-content:center;padding:24px;cursor:zoom-out}
+.srlb img{max-width:100%;max-height:100%;border-radius:12px}
+.srlb button{position:absolute;top:16px;right:16px;width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:#000;font-size:26px;cursor:pointer}
+@media(max-width:600px){.srg{grid-template-columns:repeat(2,minmax(0,1fr))}}

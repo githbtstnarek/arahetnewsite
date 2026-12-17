@@ -9485,6 +9485,18 @@
    "ru": "Посчитайте, сколько разных товаров вы хотите продавать: чем больше выбор, тем больше нужен автомат. Для холодных напитков нужен автомат с охлаждением. Модель подберём после осмотра места.",
    "hy": "Հաշվեք, թե քանի տեսակ ապրանք եք ուզում վաճառել. որքան մեծ է ընտրությունը, այնքան մեծ ավտոմատ է պետք։ Սառը ըմպելիքների համար անհրաժեշտ է սառեցմամբ ավտոմատ։ Մոդելը կընտրենք տեղը զննելուց հետո։",
    "en": "Count how many different items you want to sell: the wider the choice, the bigger the machine. Cold drinks need a machine with cooling. We choose the model after visiting the site."
+  },
+  {
+   "orig": "Наш шоурум",
+   "ru": "Наш шоурум",
+   "hy": "Մեր ցուցասրահը",
+   "en": "Our showroom"
+  },
+  {
+   "orig": "Шоурум Arahet, фото",
+   "ru": "Шоурум Arahet, фото",
+   "hy": "Arahet ցուցասրահ, լուսանկար",
+   "en": "Arahet showroom, photo"
   }
  ]
 }
