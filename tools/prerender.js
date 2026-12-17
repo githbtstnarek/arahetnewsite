@@ -8,7 +8,7 @@ const esc=s=>String(s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(
 (async()=>{const tpl=fs.readFileSync('index.html','utf8');const b=await chromium.launch();
 const ctx=await b.newContext({viewport:{width:1366,height:900}});await ctx.route(/supabase\.co|clarity|yandex|googletag|facebook|sentry/,r=>r.abort());
 const pg=await ctx.newPage();await pg.goto('http://localhost:8765/index.html#home',{waitUntil:'networkidle'});await pg.waitForFunction(()=>window.__URL);
-const routes=await pg.evaluate(()=>{const r=['home','catalog','equipment','solutions','sub','install','service','smart','pick','contacts','brands','privacy','journal','faq','about','coffeesub'];
+const routes=await pg.evaluate(()=>{const r=['home','catalog','equipment','solutions','sub','install','service','smart','pick','contacts','brands','privacy','journal','faq','about','coffeesub','seg-office','seg-cafe','seg-hotel','seg-vend','seg-fuel','seg-inst','seg-retail'];
  document.querySelectorAll('#nav a[href^="#c-"], .ft a[href^="#c-"]').forEach(a=>r.push(a.getAttribute('href').slice(1)));
  return r});
 const extra=await pg.evaluate(()=>{const out=[];location.hash='#brands';return out});
