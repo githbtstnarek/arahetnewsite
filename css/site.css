@@ -1006,3 +1006,15 @@ html.mlm .hd .nav.open .ml4 .mll a.ngh{font-weight:500!important;opacity:1!impor
 .lbx .lst img{max-width:92vw!important;max-height:calc(100vh - 140px)!important;max-height:calc(100dvh - 140px)!important;width:auto;height:auto}
 .srlb img{max-width:calc(100vw - 48px)!important;max-height:calc(100vh - 48px)!important;max-height:calc(100dvh - 48px)!important;width:auto;height:auto;object-fit:contain}
 .ncard img,.dcli .dcl img,.mlk .mli,.abi{flex-shrink:0}
+
+/* audit fixes 2026-12-17: CLS, contrast, a11y */
+#app:empty{min-height:100vh}
+#app:focus{outline:none}
+.sro{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.skip{position:absolute;left:12px;top:-60px;z-index:2000;background:#1B120D;color:#fff!important;padding:10px 16px;border-radius:999px;font-weight:600;text-decoration:none}
+.skip:focus{top:12px}
+:root .btn .dtag{background:rgba(0,0,0,.28)!important;color:#fff!important}
+html:root,html:root.th-light{--hi:#B23A0A}
+.sfk small,.sfc small,.sfn{color:#675B54!important}
+:root .fch button.on,:root .isdark .fch button.on{color:#B23A0A!important}
+html.th-dark :root .fch button.on,html.th-dark .fch button.on{color:#F5A56B!important}

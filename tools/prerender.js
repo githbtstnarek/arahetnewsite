@@ -41,7 +41,7 @@ let n=0;for(const r of all)for(const L of LANGS){const d=pages[r][L];const url=S
  h=h.replace(/<meta property="og:locale" content="[^"]*">/,`<meta property="og:locale" content="${LOC[L]}"><meta property="og:url" content="${url}">`).replace(/<meta property="og:title" content="[^"]*">/,`<meta property="og:title" content="${esc(d.title)}">`).replace(/<meta property="og:description" content="[^"]*">/,`<meta property="og:description" content="${esc(d.desc)}">`);
  if(d.img&&(r.startsWith('p-')||r.startsWith('j-')))h=h.replace(/<meta property="og:image" content="[^"]*">/,`<meta property="og:image" content="${SITE}${d.img.replace(/^https?:\/\/[^/]+\//,'').replace(/^index\.html/,'')}">`);
  if(ld.length)h=h.replace('</head>',ld.map(x=>`<script type="application/ld+json">${JSON.stringify(x)}</script>`).join('')+'\n</head>');
- h=h.replace('<main id="app"></main>',`<main id="app">${d.html}</main>`);
+ h=h.replace('<main id="app" tabindex="-1"></main>',`<main id="app" tabindex="-1">${d.html}</main>`);
  const f=path.join(L,d.path,'index.html');fs.mkdirSync(path.dirname(f),{recursive:true});fs.writeFileSync(f,h);n++;
  if(L==='ru'||true){sm.push(`<url><loc>${url}</loc>${LANGS.map(l=>`<xhtml:link rel="alternate" hreflang="${l}" href="${SITE}${l}/${pages[r][l].path}"/>`).join('')}</url>`)}}
 sm.push(`<url><loc>${SITE}</loc></url>`,'</urlset>');fs.writeFileSync('sitemap.xml',sm.join('\n')+'\n');console.log('pages',n);})();
