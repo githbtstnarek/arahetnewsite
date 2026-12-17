@@ -1018,3 +1018,6 @@ html:root,html:root.th-light{--hi:#B23A0A}
 .sfk small,.sfc small,.sfn{color:#675B54!important}
 :root .fch button.on,:root .isdark .fch button.on{color:#B23A0A!important}
 html.th-dark :root .fch button.on,html.th-dark .fch button.on{color:#F5A56B!important}
+/* brands grouped by category (2026-12-17) */
+.bgh{font-size:22px;margin:32px 0 14px}
+.dlg img[src*="caffemilano"],.dlg img[src*="gaggia.svg"]{max-height:64px}
