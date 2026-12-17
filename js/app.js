@@ -405,6 +405,7 @@ const PMODE=[['buy','Купить'],['rent','Подписаться на коф�
 const PPAY=[['card','Да, оплата картой'],['cash','Да, картой и наличными'],['no','Нет, кофе бесплатный']];
 let PK={step:0,obj:'',ppl:'',cups:'',mode:'',pay:''};try{Object.assign(PK,JSON.parse(localStorage.getItem('arahet-pick')||'{}'))}catch(e){}
 const savePK=()=>{try{localStorage.setItem('arahet-pick',JSON.stringify(PK))}catch(e){}};
+document.addEventListener('click',e=>{if(!e.target.closest('[data-pkrst]'))return;PK={step:0,obj:'',ppl:'',cups:'',mode:'',pay:''};savePK();pkRender(true,-1);ev('picker_reset')});
 const lab=(arr,v)=>(arr.find(x=>x[0]===v)||['',''])[1];
 const estCups=()=>{const n=+PK.ppl;return n>0?Math.max(5,Math.round(n*(PFACT[PK.obj]||1))):''};
 const pkSl=(id,lbl,min,max,step,val,hid)=>`<div class="pkr"><input type="range" id="${id}r" data-pks="${id}" min="${min}" max="${max}" step="${step}" value="${Math.min(max,Math.max(min,+val||min))}" aria-label="${esc(tr(lbl))}"><label class="fld pkn" for="${id}"><span>${lbl}</span><input id="${id}" data-pks="${id}" type="number" inputmode="numeric" min="1" max="5000" value="${esc(val)}"${hid?` aria-describedby="${hid}"`:''}></label></div>`;
@@ -435,7 +436,7 @@ function pickBody(){const st=PK.step;
   return `<div class="pkres"><p class="pkdone" role="status">✓ <span>Готово. Вот модели, которые подходят под ваши ответы.</span></p>
   <div class="pksum">${sum.map(x=>`<button class="chipx" data-pkgo="${x[0]}" aria-label="${esc(tr('Изменить')+': '+tr(String(x[1])))}"><span>${esc(String(x[1]))}</span> <small>Изменить</small></button>`).join('')}</div>
   ${R.length?`<div class="pkr">${R.map(({it,why})=>`<article class="pkc"><a class="ph${imc(it)}" href="#p-${it.id}" aria-label="${esc(nmOf(it))}">${art(it)}</a><div><small class="mu">${esc(it.k)}</small><h3><a href="#p-${it.id}">${esc(nmOf(it))}</a></h3><ul class="why">${why.map(w=>`<li>${esc(w)}</li>`).join('')}</ul><div class="pact"><a class="btn bp" href="#contacts" data-ask="${esc(nmOf(it))}">Получить предложение</a>${cmpBtn(it)}</div></div></article>`).join('')}</div>
-  <div class="row" style="margin-top:24px"><button class="btn bp" data-pkcmp="${R.map(x=>x.it.id).join(',')}">Сравнить эти модели</button><button class="btn bo" data-pkgo="0">Изменить ответы</button><a class="btn bo" href="#contacts" data-ask="${esc(ask)}">Получить предложение по подбору</a><button class="btn bo" data-demo="kp_email">Получить КП на почту<span class="dtag">демо</span></button></div>`
+  <div class="row" style="margin-top:24px"><button class="btn bp" data-pkcmp="${R.map(x=>x.it.id).join(',')}">Сравнить эти модели</button><button class="btn bo" data-pkgo="0">Изменить ответы</button><button type="button" class="pkrst" data-pkrst="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.6M4 4v4h4"/></svg><span>Сбросить</span></button><a class="btn bo" href="#contacts" data-ask="${esc(ask)}">Получить предложение по подбору</a><button class="btn bo" data-demo="kp_email">Получить КП на почту<span class="dtag">демо</span></button></div>`
   :`<div class="empty"><p>Под такие ответы нет точного совпадения. Оставьте заявку — подберём вручную.</p><div class="row" style="justify-content:center;margin-top:16px"><a class="btn bp" href="#contacts" data-ask="${esc(ask)}">Получить предложение</a><button class="btn bo" data-pkgo="0">Изменить ответы</button></div></div>`}</div>`}
  const S=PSTEPS[st],v=PK[S.f];
  let body;
@@ -443,7 +444,7 @@ function pickBody(){const st=PK.step;
  else if(S.f==='cups'){const e=estCups();if(!PK.cups&&e)PK.cups=String(e);body=pkSl('pkcups','Чашек в день',5,1000,5,PK.cups,'pkcupsh')+`<p class="sm mu" id="pkcupsh">${e?`<span>По вашим ответам это примерно</span> ${e}. <span>Можно изменить.</span>`:'<span>Укажите примерное число.</span>'}</p>`}
  else{const ph=S.f==='obj';body=`<div class="pko${ph?' pkg':''}" role="radiogroup" aria-labelledby="pkq">${S.o.map(o=>`<button class="pkopt${ph?' pkph':''}" role="radio" aria-checked="${v===o[0]}" data-pk="${S.f}|${o[0]}">${ph?`<span class="pkim">${POBJI[o[0]]?`<img src="${POBJI[o[0]]}" alt="" loading="lazy">`:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6"/></svg>`}</span>`:''}<span class="pkt"><i aria-hidden="true">${v===o[0]?'✓':''}</i><span>${o[1]}</span></span></button>`).join('')}</div>`}
  const ok=S.f==='cups'?+PK.cups>0:S.f==='ppl'?+PK.ppl>0:!!v;
- return `<div class="pkp"><div class="pkbar" role="progressbar" aria-valuemin="1" aria-valuemax="${PSTEPS.length}" aria-valuenow="${st+1}" aria-label="${esc(tr('Шаг')+' '+(st+1)+' / '+PSTEPS.length)}"><i style="width:${(st+1)/PSTEPS.length*100}%"></i></div><p class="sm mu"><span>Шаг</span> ${st+1} <span>из</span> ${PSTEPS.length}</p></div>
+ return `<div class="pkp"><div class="pkbar" role="progressbar" aria-valuemin="1" aria-valuemax="${PSTEPS.length}" aria-valuenow="${st+1}" aria-label="${esc(tr('Шаг')+' '+(st+1)+' / '+PSTEPS.length)}"><i style="width:${(st+1)/PSTEPS.length*100}%"></i></div><p class="sm mu pkst"><span><span>Шаг</span> ${st+1} <span>из</span> ${PSTEPS.length}</span>${st>0||PK.obj?'<button type="button" class="pkrst" data-pkrst="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.6M4 4v4h4"/></svg><span>Сбросить</span></button>':''}</p></div>
  <h2 id="pkq" tabindex="-1">${S.q}</h2>${S.h?`<p class="mu" style="margin-top:8px">${S.h}</p>`:''}${body}
  <p class="pksel" aria-live="polite">${ok&&S.o?`<span>Выбрано:</span> <b>${lab(S.o,v)}</b>`:''}</p>
  <div class="pknav">${st>0?'<button class="btn bo" data-pkn="-1">← Назад</button>':'<span></span>'}<button class="btn bp" data-pkn="1" ${ok?'':'disabled aria-disabled="true"'}>${st===PSTEPS.length-1?'Показать модели':'Далее →'}</button></div>`}
@@ -648,3 +649,4 @@ setInterval(step,5000)})();
 
 /* tabbar: re-tap scrolls to top */
 document.addEventListener('click',e=>{const a=e.target.closest('#tabbar a');if(a&&a.getAttribute('href')===(location.hash||'#home')){e.preventDefault();scrollTo({top:0,behavior:'smooth'})}});
+

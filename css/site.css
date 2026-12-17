@@ -1032,3 +1032,9 @@ html.th-dark :root .fch button.on,html.th-dark .fch button.on{color:#F5A56B!impo
 .pkr input[type=range]::-webkit-slider-thumb{width:28px;height:28px}
 .pkr .pkn input{font-size:16px;width:100%}
 @media(max-width:520px){.pkr{grid-template-columns:1fr}}
+/* picker reset (2026-12-17) */
+.pkst{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.pkrst{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 4px;border:0;background:none;color:var(--mu);font:500 14px var(--sf,Inter),sans-serif;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.pkrst:hover{color:var(--acc)}
+.pkrst svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pkres .pkrst{align-self:center}
