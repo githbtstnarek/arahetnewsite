@@ -627,3 +627,4 @@ document.addEventListener('submit',e=>{const f=e.target;if(!f||f.id!=='nlf')retu
   .then(r=>{if(r.status===201)fin(false);else if(r.status===409)fin(true);else fail()},fail)},true);
 
 document.addEventListener('click',e=>{const a=e.target.closest('a.srp');if(!a)return;e.preventDefault();const o=document.createElement('div');o.className='srlb';o.setAttribute('role','dialog');o.setAttribute('aria-label',a.querySelector('img').alt);o.innerHTML='<img src="'+a.getAttribute('href')+'" alt=""><button type="button" aria-label="Закрыть">×</button>';const c=()=>{o.remove();document.removeEventListener('keydown',k)};const k=ev=>{if(ev.key==='Escape')c()};o.addEventListener('click',c);document.addEventListener('keydown',k);document.body.appendChild(o);o.querySelector('button').focus()});
+addEventListener('hashchange',()=>document.querySelectorAll('.srlb').forEach(x=>x.remove()));

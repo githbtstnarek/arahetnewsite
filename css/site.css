@@ -1001,3 +1001,8 @@ html.mlm .hd .nav.open .ml4 .nddp{padding:6px 0 10px 2px!important;border-bottom
 html.mlm .hd .nav.open .ml4.open .nddp{display:block!important}
 html.mlm .hd .nav.open .ml4 .mll a{display:block!important;padding:11px 0!important;font:400 16px Inter,system-ui,sans-serif!important;color:var(--ml-ink)!important;opacity:.85!important;text-transform:none!important;letter-spacing:0!important;margin:0!important;background:none!important}
 html.mlm .hd .nav.open .ml4 .mll a.ngh{font-weight:500!important;opacity:1!important}
+
+/* Safari: % max-height inside grid/flex areas does not resolve, so the photo was cut. Use viewport units. */
+.lbx .lst img{max-width:92vw!important;max-height:calc(100vh - 140px)!important;max-height:calc(100dvh - 140px)!important;width:auto;height:auto}
+.srlb img{max-width:calc(100vw - 48px)!important;max-height:calc(100vh - 48px)!important;max-height:calc(100dvh - 48px)!important;width:auto;height:auto;object-fit:contain}
+.ncard img,.dcli .dcl img,.mlk .mli,.abi{flex-shrink:0}
