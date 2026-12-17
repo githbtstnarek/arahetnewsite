@@ -631,3 +631,8 @@ document.addEventListener('click',e=>{const a=e.target.closest('a.srp');if(!a)re
 addEventListener('hashchange',()=>document.querySelectorAll('.srlb').forEach(x=>x.remove()));
 
 document.addEventListener('click',e=>{const a=e.target.closest('[data-skip]');if(!a)return;e.preventDefault();const m=document.getElementById('app');m.focus();m.scrollIntoView()});
+/* offers carousel autoplay (Narek 2026-12-17) */
+(()=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;let hold=0;
+const step=()=>{const c=document.getElementById('car');if(!c||document.hidden||hold>Date.now()||c.matches(':hover')||c.contains(document.activeElement))return;const w=c.firstElementChild?c.firstElementChild.getBoundingClientRect().width+16:c.clientWidth;const d=document.documentElement.dir==='rtl'?-1:1;if(c.scrollLeft+c.clientWidth>=c.scrollWidth-4)c.scrollTo({left:0,behavior:'smooth'});else c.scrollBy({left:d*w,behavior:'smooth'})};
+['touchstart','wheel','pointerdown'].forEach(t=>document.addEventListener(t,e=>{if(e.target.closest&&e.target.closest('#car,[data-car]'))hold=Date.now()+10000},{passive:true}));
+setInterval(step,5000)})();
