@@ -13,10 +13,24 @@
 
   function rid() { return (Date.now().toString(36) + Math.random().toString(36).slice(2, 10)).slice(0, 24); }
   function store(s, k) { try { var v = s.getItem(k); if (!v) { v = rid(); s.setItem(k, v); } return v; } catch (e) { return rid(); } }
-  var VID = store(localStorage, 'arahet-vid');
+  // Consent (cookie banner): 'all' = analytics allowed, 'min' = declined, null = not chosen yet.
+  // Without 'all' the visitor id lives only for this tab session (prefix s-), so no return history is kept.
+  // With 'all' a random id is kept in localStorage for at most 30 days (not extended on each visit).
+  function consent() { try { return localStorage.getItem('arahet-consent'); } catch (e) { return null; } }
   var newSession = false;
   try { newSession = !sessionStorage.getItem('arahet-sid'); } catch (e) {}
   var SID = store(sessionStorage, 'arahet-sid');
+  function keepVid() {
+    try {
+      var raw = localStorage.getItem('arahet-vid'), o = null;
+      try { o = JSON.parse(raw); } catch (e) { o = raw ? { id: raw, until: Date.now() + 30 * 864e5 } : null; }
+      if (!o || !o.id || !(o.until > Date.now()) || o.until > Date.now() + 31 * 864e5) o = { id: rid(), until: Date.now() + 30 * 864e5 };
+      localStorage.setItem('arahet-vid', JSON.stringify(o)); return String(o.id).slice(0, 40);
+    } catch (e) { return 's-' + SID; }
+  }
+  function dropVid() { try { localStorage.removeItem('arahet-vid'); } catch (e) {} }
+  var CONS = consent();
+  var VID = CONS === 'all' ? keepVid() : (dropVid(), 's-' + SID);
 
   function utm() {
     var u = {};
@@ -62,7 +76,7 @@
   }
   function safeProps(r) { try { if (r.props) JSON.stringify(r.props); } catch (e) { r.props = null; } return r; }
   function track(name, p) {
-    if (!LIVE || !name || SKIP.test(name)) return;
+    if (!LIVE || !name || SKIP.test(name) || CONS === 'min') return;
     var r;
     try { r = safeProps(row(name, p)); } catch (e) { return; }
     Q.push(r);
@@ -74,17 +88,50 @@
     var batch = Q.splice(0, 50);
     post('crm_events', batch, keep).catch(function () {});
   }
-  addEventListener('pagehide', function () { flush(true); });
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') flush(true); });
 
   // Copy every dataLayer event the site sends (view_item, add_to_cart, click_phone, picker_done ...).
   var dl = window.dataLayer = window.dataLayer || [];
-  function take(o) { if (o && typeof o === 'object' && !Array.isArray(o) && typeof o.event === 'string' && o.length === undefined) { var c = {}; for (var k in o) if (k !== 'event') c[k] = o[k]; track(o.event, c); } }
+  function take(o) {
+    if (!(o && typeof o === 'object' && !Array.isArray(o) && typeof o.event === 'string' && o.length === undefined)) return;
+    if (o.event === 'consent_all' && CONS !== 'all') { CONS = 'all'; VID = keepVid(); Q.forEach(function (r) { r.visitor_id = VID; }); clarityTag(); }
+    if (o.event === 'consent_min') { flush(); CONS = 'min'; dropVid(); VID = 's-' + SID; Q.length = 0; return; }
+    if (o.event === 'page_view_spa') pageSwitch(o.page);
+    var c = {}; for (var k in o) if (k !== 'event') c[k] = o[k]; track(o.event, c);
+  }
+
+  /* active time per page: counted only while the tab is visible and focused (max 15 s per tick) */
+  var curPage = page(), active = 0, tickAt = Date.now();
+  function tick() { var t = Date.now(); if (document.visibilityState === 'visible' && document.hasFocus()) active += Math.max(0, Math.min(15000, t - tickAt)); tickAt = t; }
+  function sendTime() { tick(); if (active >= 1000) track('page_time', { page: curPage, ms: Math.round(active) }); active = 0; }
+  function pageSwitch(next) { sendTime(); curPage = String(next || page()).slice(0, 300); }
+  setInterval(tick, 5000);
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') sendTime(); else tickAt = Date.now(); });
+  addEventListener('pagehide', function () { sendTime(); flush(true); });
+
+  /* link Microsoft Clarity recordings: filter by custom tag arahet_sid (and arahet_vid with consent) */
+  function clarityTag() { try { if (window.clarity && CONS === 'all') { window.clarity('set', 'arahet_sid', SID); window.clarity('set', 'arahet_vid', VID); } } catch (e) {} }
+  var ctry = 0, ct = setInterval(function () { if (window.clarity || ++ctry > 20) { clarityTag(); clearInterval(ct); } }, 1500);
+
+  /* button and link clicks: visible label only (max 50 chars), never field values */
+  document.addEventListener('click', function (e) {
+    var a = e.target && e.target.closest && e.target.closest('a,button'); if (!a || a.closest('form')) return;
+    var lab = (a.getAttribute('aria-label') || a.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 50); if (!lab) return;
+    var h = a.getAttribute('href') || ''; var to = h.charAt(0) === '#' ? h.slice(0, 80) : (/^(tel|mailto):/.test(h) ? h.split(':')[0] : (h ? (function () { try { return new URL(h, location.href).hostname; } catch (x) { return ''; } })() : ''));
+    track('click', { label: lab, to: to });
+  }, true);
+
+  function envInfo() {
+    var ua = navigator.userAgent || '', br = /Edg\//.test(ua) ? 'Edge' : /OPR\/|Opera/.test(ua) ? 'Opera' : /YaBrowser/.test(ua) ? 'Yandex' : /SamsungBrowser/.test(ua) ? 'Samsung' : /Firefox\//.test(ua) ? 'Firefox' : /Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : 'Other';
+    var os = /iPhone|iPad|iPod/.test(ua) ? 'iOS' : /Android/.test(ua) ? 'Android' : /Windows/.test(ua) ? 'Windows' : /Mac OS X/.test(ua) ? 'macOS' : /Linux/.test(ua) ? 'Linux' : 'Other';
+    var tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+    return { tz: tz.slice(0, 40), br: br, os: os, scr: (screen.width || 0) + 'x' + (screen.height || 0), vw: innerWidth + 'x' + innerHeight, dpr: Math.round((devicePixelRatio || 1) * 10) / 10, consent: CONS || 'none' };
+  }
   dl.forEach(take);
   var orig = dl.push;
   dl.push = function () { for (var i = 0; i < arguments.length; i++) take(arguments[i]); return orig.apply(dl, arguments); };
 
-  if (newSession) track('session_start', { landing: location.pathname + location.hash });
+  if (newSession) { var ei = envInfo(); ei.landing = (location.pathname + location.hash).slice(0, 200); track('session_start', ei); }
 
   /* ---------- leads ---------- */
   function val(f, n) { var e = f.elements[n]; if (!e) return null; if (e.type === 'checkbox') return e.checked; return (e.value || '').trim() || null; }
@@ -104,5 +151,5 @@
     });
   }
 
-  window.ArahetCRM = { sendLead: sendLead, track: track, live: LIVE, visitor: VID, session: SID };
+  window.ArahetCRM = { sendLead: sendLead, track: track, live: LIVE, get visitor() { return VID; }, session: SID, consent: function () { return CONS; } };
 })();

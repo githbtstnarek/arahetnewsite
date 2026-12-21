@@ -1,0 +1,405 @@
+// Arahet AI Analyst: Telegram bot, scheduled reports, hot-visitor alerts, platform collectors, admin API.
+// Runs as a Supabase Edge Function (free tier). No paid APIs. Secrets come from function secrets
+// (Supabase Dashboard → Edge Functions → Secrets) or the service-role-only table ai_private.
+// Every number in a report comes from stored data. Lines marked «Предположение» are rule-based guesses.
+const SB = Deno.env.get("SUPABASE_URL")!;
+const SRK = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+const ANON = Deno.env.get("SUPABASE_ANON_KEY") || "";
+const env = (k: string) => (Deno.env.get(k) || "").trim();
+const SITE = env("SITE_URL") || "https://githbtstnarek.github.io/arahetnewsite/";
+const TZ = "Asia/Yerevan";
+const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, content-type, apikey, x-ai-token", "Access-Control-Allow-Methods": "POST, OPTIONS" };
+const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: { ...CORS, "Content-Type": "application/json", "Cache-Control": "no-store" } });
+
+/* ---------------- database (service role) ---------------- */
+async function db(path: string, opt: RequestInit = {}, token = SRK): Promise<any> {
+  const r = await fetch(SB + "/rest/v1/" + path, { ...opt, headers: { apikey: SRK, Authorization: "Bearer " + token, "Content-Type": "application/json", Prefer: "return=representation", ...(opt.headers || {}) } });
+  const t = await r.text();
+  if (!r.ok) throw new Error("db " + r.status + " " + t.slice(0, 300));
+  return t ? JSON.parse(t) : null;
+}
+const rpc = (fn: string, args: Record<string, unknown> = {}, token = SRK) => db("rpc/" + fn, { method: "POST", body: JSON.stringify(args) }, token);
+async function priv(k: string): Promise<string | null> { const r = await db("ai_private?select=v&k=eq." + encodeURIComponent(k)); return r?.[0]?.v ?? null; }
+async function setPriv(k: string, v: string | null) {
+  if (v === null) return db("ai_private?k=eq." + encodeURIComponent(k), { method: "DELETE" });
+  return db("ai_private?on_conflict=k", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify({ k, v, updated_at: new Date().toISOString() }) });
+}
+const eq = (a: string, b: string) => { if (!a || !b || a.length !== b.length) return false; let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i); return d === 0; };
+const rnd = (n = 16) => Array.from(crypto.getRandomValues(new Uint8Array(n)), (b) => b.toString(16).padStart(2, "0")).join("");
+
+/* ---------------- dates (Yerevan, UTC+4, no DST) ---------------- */
+const ymd = (d: Date) => d.toLocaleDateString("sv-SE", { timeZone: TZ });
+const startOf = (s: string) => new Date(s + "T00:00:00+04:00");
+const addDays = (s: string, n: number) => ymd(new Date(startOf(s).getTime() + n * 864e5 + 3600e3));
+function period(kind: string, today = ymd(new Date())): [string, string] {
+  if (kind === "day") return [addDays(today, -1), today];
+  if (kind === "today") return [today, addDays(today, 1)];
+  if (kind === "week") { const wd = (new Date(today + "T12:00:00Z").getUTCDay() + 6) % 7; const end = addDays(today, -wd); return [addDays(end, -7), end]; }
+  if (kind === "7d") return [addDays(today, -7), today];
+  if (kind === "30d") return [addDays(today, -30), today];
+  const end = today.slice(0, 8) + "01"; const prev = addDays(end, -1).slice(0, 8) + "01"; return [prev, end];
+}
+const ru = (s: string) => s.split("-").reverse().join(".");
+const span = (a: string, b: string) => addDays(a, 1) === b ? ru(a) : ru(a) + "–" + ru(addDays(b, -1));
+const n = (v: any) => Number(v || 0).toLocaleString("ru-RU");
+const pct = (a: number, b: number) => b ? (a / b * 100).toFixed(1) + "%" : "—";
+const delta = (a: number, b: number) => !b ? (a ? "(в прошлом периоде 0)" : "") : `(${a >= b ? "+" : ""}${Math.round((a / b - 1) * 100)}% к прошлому периоду)`;
+const EVRU: Record<string, string> = { session_start: "начал визит", page_view_spa: "открыл страницу", page_time: "время на странице", view_item: "открыл товар", price_view: "увидел цену", compare_open: "открыл сравнение", compare_add: "добавил в сравнение", sub_calc: "считал подписку", picker_done: "прошёл подбор", cta_request: "нажал «Заявка/Аренда»", kp_download: "скачал КП", demo_click: "тест-драйв", click_phone: "нажал на телефон", click_whatsapp: "нажал WhatsApp", click_telegram: "нажал Telegram", click_email: "нажал на почту", messenger_menu: "открыл мессенджеры", form_start: "начал форму", form_field: "заполнил поле", form_abandon: "бросил форму", lead_submit: "ОТПРАВИЛ ЗАЯВКУ", scroll_depth: "прокрутил", lang_switch: "сменил язык", js_error: "ошибка JS", exit_popup_show: "попап ухода", filter: "фильтр", search: "поиск", click: "клик", web_vitals: "скорость", explainer_open: "открыл пояснение", newsletter_subscribe: "подписался на рассылку" };
+
+/* ---------------- telegram ---------------- */
+async function tg(method: string, body: Record<string, unknown> | FormData) {
+  const tok = env("TG_TOKEN"); if (!tok) throw new Error("TG_TOKEN не задан");
+  const r = await fetch(`https://api.telegram.org/bot${tok}/${method}`, body instanceof FormData ? { method: "POST", body } : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({}));
+  if (!j.ok) throw new Error("telegram " + (j.description || r.status));
+  return j.result;
+}
+async function say(chat: string, text: string) {
+  const parts: string[] = []; let t = text;
+  while (t.length > 3900) { const cut = t.lastIndexOf("\n", 3900) > 2000 ? t.lastIndexOf("\n", 3900) : 3900; parts.push(t.slice(0, cut)); t = t.slice(cut); }
+  parts.push(t);
+  for (const p of parts) await tg("sendMessage", { chat_id: chat, text: p, link_preview_options: { is_disabled: true }, protect_content: true });
+}
+async function sendFile(chat: string, name: string, text: string) {
+  const f = new FormData(); f.append("chat_id", chat); f.append("protect_content", "true");
+  f.append("document", new Blob([text], { type: "text/plain;charset=utf-8" }), name);
+  await tg("sendDocument", f);
+}
+
+/* ---------------- report text ---------------- */
+type Stats = Record<string, any>;
+const top = (arr: any[], k = "k", v = "n", lim = 5) => (arr || []).slice(0, lim).map((x) => `${x[k]} — ${n(x[v])}`).join("; ") || "нет данных";
+const obj = (o: Record<string, number>) => Object.entries(o || {}).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${n(v)}`).join(", ") || "нет данных";
+
+function hypotheses(s: Stats, daily: any[] = []): string[] {
+  const h: string[] = []; const ses = s.sessions || 0;
+  if (ses < 30) h.push(`Выборка маленькая (визитов: ${ses}): выводы ниже ненадёжны, это ориентиры для проверки.`);
+  const ex = (s.exits || [])[0]; if (ex && ses >= 5 && ex.n / ses > 0.3) h.push(`Предположение: на странице «${ex.k}» заканчивается ${pct(ex.n, ses)} визитов без заявки. Проверьте, есть ли там понятный следующий шаг (кнопка, цена, контакт). Смотрите записи Clarity с этой страницы.`);
+  for (const f of (s.form_abandon || []).slice(0, 2)) h.push(`Факт: форму «${f.form}» бросали ${f.n} раз на поле «${f.field || "?"}». Предположение: поле мешает. Проверьте, обязательно ли оно.`);
+  const lcp = Number(s.vitals?.LCP || 0); if (lcp > 2500) h.push(`Факт: LCP (p75) ${Math.round(lcp)} мс, норма Google до 2500. Рекомендация: облегчить первый экран и картинки.`);
+  const cls = Number(s.vitals?.CLS || 0); if (cls > 0.1) h.push(`Факт: CLS (p75) ${cls}, норма до 0.1: блоки «прыгают» при загрузке.`);
+  if ((s.errors || []).length) h.push(`Факт: ошибок JavaScript — ${(s.errors as any[]).reduce((a, e) => a + e.n, 0)}. Самая частая: «${s.errors[0].msg}». Это техническая проблема, её нужно исправить.`);
+  if (s.uptime?.fail) h.push(`Факт: мониторинг ${s.uptime.fail} раз из ${s.uptime.checks} не смог открыть сайт.`);
+  if (s.search_empty) h.push(`Факт: ${s.search_empty} поисков без результатов. Рекомендация: добавить синонимы и популярные запросы в каталог.`);
+  const dev = s.devices || {}; const mob = (dev.phone || 0), all = Object.values(dev).reduce((a: number, b: any) => a + b, 0) as number;
+  if (all >= 10 && mob / all > 0.6 && (s.contacts || 0) + (s.leads || 0) === 0) h.push(`Предположение: ${pct(mob, all)} визитов с телефона, но контактов и заявок нет. Проверьте мобильную версию: видны ли кнопки звонка и WhatsApp.`);
+  const p = s.prev || {}; if ((p.sessions || 0) >= 10 && ses && Math.abs(ses / p.sessions - 1) > 0.4) h.push(`Аномалия (факт): визитов ${ses} против ${p.sessions} в прошлом периоде. Проверьте рекламу, публикации и работу сайта в эти дни.`);
+  if (daily.length >= 8) {
+    const last = daily[daily.length - 1], prev = daily.slice(-15, -1); const m = prev.reduce((a, d) => a + d.sessions, 0) / prev.length;
+    const sd = Math.sqrt(prev.reduce((a, d) => a + (d.sessions - m) ** 2, 0) / prev.length) || 1;
+    if (Math.abs(last.sessions - m) / sd > 2.5 && m >= 3) h.push(`Аномалия (факт): ${ru(last.day)} визитов ${last.sessions} при среднем ${m.toFixed(1)} за 2 недели.`);
+  }
+  const lost = (s.lost || []).filter((x: any) => x.score >= 70);
+  if (lost.length) h.push(`Потенциально потерянные (факт: высокий балл, заявки нет): ${lost.length}. Причины ниже — это предположения по последнему визиту.`);
+  const it = (s.items || [])[0]; if (it && it.views >= 3) h.push(`Прогноз интереса (предположение по тренду): чаще всего смотрят «${it.k}» (${it.views} просмотров). Стоит проверить наличие и подготовить КП по этой модели.`);
+  return h;
+}
+
+function siteBlock(s: Stats) {
+  const p = s.prev || {};
+  return [
+    `Сайт: визиты ${n(s.sessions)} ${delta(s.sessions, p.sessions)}, посетители ${n(s.visitors)} (с согласием на историю: ${n(s.visitors_consent)}, вернулись: ${n(s.returning)}).`,
+    `Заявки: ${n(s.leads)} с сайта (в CRM за период: ${n(s.leads_crm)}). Начали форму: ${n(s.form_starts)}. Клики по контактам: ${n(s.contacts)} (${obj(s.contacts_by)}).`,
+    `Конверсия визит → заявка: ${pct(s.leads, s.sessions)}; визит → контакт: ${pct(s.contacts, s.sessions)}.`,
+    `Просмотры товаров: ${n(s.item_views)} ${delta(s.item_views, p.item_views)}. Топ: ${top(s.items, "k", "views", 5)}.`,
+    `Источники: ${top(s.sources, "k", "n", 6)}.`,
+    (s.campaigns || []).length ? `Кампании/публикации (UTM): ${top(s.campaigns, "k", "n", 5)}.` : "",
+    `Устройства: ${obj(s.devices)}. Языки: ${obj(s.langs)}.`,
+    (s.tz || []).length ? `География (часовой пояс браузера): ${top(s.tz, "k", "n", 5)}.` : "",
+    `Воронка (самый дальний шаг): ${obj(s.funnel)}.`,
+    `Lead scoring: профилей ${n(s.scores?.n)}, средний балл ${s.scores?.avg ?? 0}, ≥70: ${n(s.scores?.hot)}.`,
+  ].filter(Boolean).join("\n");
+}
+function platformBlock(rows: any[]) {
+  if (!rows?.length) return "Платформы: данных за период нет (не подключены или ещё не собирались).";
+  const by: Record<string, any[]> = {}; rows.forEach((r) => (by[r.platform] = by[r.platform] || []).push(r));
+  return Object.entries(by).map(([p, rs]) => {
+    const ok = rs.filter((r) => r.status === "ok"); if (!ok.length) return `${p}: ошибка — ${rs[rs.length - 1].note || rs[rs.length - 1].status}`;
+    const m = ok[ok.length - 1].metrics || {}; const sum: Record<string, number> = {};
+    ok.forEach((r) => Object.entries(r.metrics?.totals || {}).forEach(([k, v]) => { if (typeof v === "number") sum[k] = (sum[k] || 0) + v; }));
+    const snap = Object.entries(m.snapshot || {}).map(([k, v]) => `${k} ${n(v)}`).join(", ");
+    return `${p}: ${Object.entries(sum).map(([k, v]) => `${k} ${n(Math.round(v * 100) / 100)}`).join(", ") || "—"}${snap ? "; на дату: " + snap : ""} (дней с данными: ${ok.length})`;
+  }).join("\n");
+}
+function seoBlock(rows: any[]) {
+  const g = rows.filter((r) => r.platform === "Search Console" && r.status === "ok"); if (!g.length) return "";
+  const q: Record<string, { c: number; i: number; p: number; cnt: number }> = {};
+  g.forEach((r) => (r.metrics?.queries || []).forEach((x: any) => { const o = q[x.k] = q[x.k] || { c: 0, i: 0, p: 0, cnt: 0 }; o.c += x.clicks; o.i += x.impressions; o.p += x.position; o.cnt++; }));
+  const list = Object.entries(q).map(([k, v]) => ({ k, ...v, pos: v.p / v.cnt }));
+  const lowCtr = list.filter((x) => x.i >= 20 && x.c / x.i < 0.02).sort((a, b) => b.i - a.i).slice(0, 3);
+  const near = list.filter((x) => x.pos > 7 && x.pos <= 20 && x.i >= 10).sort((a, b) => b.i - a.i).slice(0, 3);
+  const out = ["SEO (Google Search Console):", "Топ запросов по показам: " + (list.sort((a, b) => b.i - a.i).slice(0, 5).map((x) => `«${x.k}» ${x.i} пок., ${x.c} кл., поз. ${x.pos.toFixed(1)}`).join("; ") || "нет")];
+  if (lowCtr.length) out.push("Рекомендация: много показов, мало кликов — переписать title/description для: " + lowCtr.map((x) => `«${x.k}»`).join(", "));
+  if (near.length) out.push("Рекомендация: близко к топу (позиции 8–20), усилить страницы под: " + near.map((x) => `«${x.k}»`).join(", "));
+  return out.join("\n");
+}
+function visitorLine(p: any) {
+  return `• ${p.visitor_id.slice(0, 10)} — ${p.score}/100, ${p.stage}; источник ${p.src_first}${p.campaign ? " / " + p.campaign : ""}; ${p.device || "?"}, ${p.lang || "?"}${p.tz ? ", " + p.tz : ""}; интерес: ${p.interest}${p.segment ? "; сценарий: " + p.segment : ""}${p.exit_hint ? "; предположение о причине ухода: " + p.exit_hint : ""}`;
+}
+async function buildReport(kind: string, a: string, b: string) {
+  const [s, daily, plat] = await Promise.all([
+    rpc("ai_period_stats", { p_from: startOf(a).toISOString(), p_to: startOf(b).toISOString() }) as Promise<Stats>,
+    rpc("ai_daily", { p_days: 30 }),
+    db(`ai_platform_daily?select=*&day=gte.${a}&day=lt.${b}&order=day`),
+  ]);
+  const title = { day: "Ежедневный отчёт", week: "Недельный отчёт", month: "Месячный отчёт", manual: "Отчёт" }[kind] || "Отчёт";
+  const hyp = hypotheses(s, daily);
+  const summary = [`ARAHET AI · ${title} · ${span(a, b)}`, "", "ФАКТЫ", siteBlock(s), "", platformBlock(plat), seoBlock(plat) ? "\n" + seoBlock(plat) : "",
+    (s.hot || []).length ? `\nГорячие посетители (≥70):\n${(s.hot as any[]).slice(0, 5).map(visitorLine).join("\n")}` : "",
+    "", "ВЫВОДЫ И ПРЕДПОЛОЖЕНИЯ (не факты, проверить)", ...(hyp.length ? hyp.map((x) => "– " + x) : ["– Нет заметных отклонений."]),
+    "", `Подробно: ${SITE}ai/`].join("\n").replace(/\n{3,}/g, "\n\n");
+  const detail = [summary, "", "=== ДЕТАЛИ ===", "Страницы (просмотры / среднее активное время, с):", ...(s.pages || []).map((p: any) => `  ${p.k}: ${p.views} / ${p.sec ?? "—"}`),
+    "Страницы выхода без заявки:", ...(s.exits || []).map((p: any) => `  ${p.k}: ${p.n}`),
+    "Глубина прокрутки (событий):", "  " + obj(s.scroll), "Браузеры/ОС:", "  " + top(s.browsers, "k", "n", 10),
+    "Фильтры каталога:", "  " + top(s.filters, "k", "n", 10), "Клики по кнопкам:", "  " + top(s.clicks, "k", "n", 15),
+    "Ошибки JS:", ...(s.errors || []).map((e: any) => `  ${e.n}× ${e.msg} @ ${e.src}`), "Web Vitals p75: " + JSON.stringify(s.vitals || {}),
+    "Потенциально потерянные:", ...(s.lost || []).map(visitorLine), "Все горячие:", ...(s.hot || []).map(visitorLine),
+    "", "Как читать: «факт» — посчитано по событиям сайта и API платформ. «Предположение» — правило, его надо проверить. Балл интереса — приоритет для менеджера, не вероятность покупки."].join("\n");
+  return { summary, detail, stats: s };
+}
+
+/* ---------------- natural-language questions (rule engine over the same facts) ---------------- */
+function parsePeriod(q: string): [string, string, string] {
+  const t = ymd(new Date()); const m = q.match(/(\d+)\s*(дн|день|дня|сут)/);
+  if (m) return [addDays(t, -Math.min(+m[1], 90)), t, `за ${m[1]} дн.`];
+  if (/сегодня/.test(q)) return [t, addDays(t, 1), "сегодня"];
+  if (/вчера/.test(q)) return [addDays(t, -1), t, "вчера"];
+  if (/прошл\w* недел/.test(q)) { const [a, b] = period("week"); return [a, b, "за прошлую неделю"]; }
+  if (/недел/.test(q)) return [addDays(t, -7), addDays(t, 1), "за 7 дней"];
+  if (/прошл\w* месяц/.test(q)) { const [a, b] = period("month"); return [a, b, "за прошлый месяц"]; }
+  if (/месяц|30/.test(q)) return [addDays(t, -30), addDays(t, 1), "за 30 дней"];
+  return [addDays(t, -7), addDays(t, 1), "за 7 дней"];
+}
+async function answer(question: string): Promise<{ text: string; facts: any; understood: boolean }> {
+  const q = question.toLowerCase().replace(/ё/g, "е");
+  const vid = question.match(/\b((?:s-)?[A-Za-z0-9]{8,30})\b/);
+  if (/визитор|посетител[ья] [a-z0-9]|карточк|\/v /.test(q) && vid) {
+    const prof = await rpc("ai_profiles", { p_from: new Date(Date.now() - 90 * 864e5).toISOString(), p_to: new Date().toISOString() });
+    const p = (prof as any[]).find((x) => x.visitor_id.startsWith(vid[1]));
+    if (!p) return { text: "Посетитель с таким ID не найден за 90 дней.", facts: null, understood: true };
+    const evs = await rpc("ai_visitor_events", { p_visitor: p.visitor_id, p_limit: 60 });
+    const tl = (evs as any[]).reverse().map((e) => `${new Date(e.created_at).toLocaleString("ru-RU", { timeZone: TZ, day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })} ${EVRU[e.event] || e.event} ${e.item_name || e.page || ""}${e.event === "page_time" ? " " + Math.round((e.props?.ms || 0) / 1000) + " с" : ""}`).join("\n");
+    return { text: `ФАКТЫ\n${visitorLine(p)}\nВизитов: ${p.sessions}, активное время: ${p.active_s} с, страниц: ${p.pages}, последняя: ${p.last_page}\nПричины балла: ${(p.reasons || []).map((r: any) => r.label + " +" + r.w).join(", ")}\nClarity: фильтр Custom tag arahet_sid = ${(p.sids || []).slice(-1)[0]}\n\nДействия:\n${tl}`, facts: p, understood: true };
+  }
+  const [a, b, label] = parsePeriod(q);
+  const s: Stats = await rpc("ai_period_stats", { p_from: startOf(a).toISOString(), p_to: startOf(b).toISOString() });
+  const out: string[] = []; let hit = false;
+  const add = (re: RegExp, f: () => string) => { if (re.test(q)) { out.push(f()); hit = true; } };
+  add(/сколько|посещ|визит|трафик|посетител|людей|пользовател/, () => `Визиты ${label}: ${n(s.sessions)} ${delta(s.sessions, s.prev?.sessions)}, посетителей ${n(s.visitors)}, вернулись ${n(s.returning)}.`);
+  add(/откуда|источник|канал|реклам|utm|кампан|публикац|instagram|инстаграм|facebook|фейсбук|linkedin|tiktok|тикток|телеграм|telegram/, () => `Источники ${label}: ${top(s.sources, "k", "n", 8)}.${(s.campaigns || []).length ? "\nПо публикациям/кампаниям: " + top(s.campaigns, "k", "n", 8) : " Публикаций с UTM-метками не было."}`);
+  add(/товар|модел|смотр|оборудован|кофемаш|интерес|популяр|прогноз/, () => `Товары ${label} (просмотры / открыли цену / в сравнение): ${(s.items || []).slice(0, 8).map((x: any) => `${x.k} ${x.views}/${x.price}/${x.cmp}`).join("; ") || "нет просмотров"}.\nИнтерес по профилям: ${top(s.interest, "k", "n", 5)}.`);
+  add(/лид|горяч|балл|скоринг|score|клиент|кто\b/, () => `Горячие (≥70) ${label}: ${(s.hot || []).length}.\n${(s.hot || []).slice(0, 8).map(visitorLine).join("\n") || "нет"}`);
+  add(/ушел|ушли|уход|выход|потер|бросил|отказ/, () => `Страницы выхода без заявки ${label}: ${top(s.exits, "k", "n", 6)}.\nБрошенные формы: ${(s.form_abandon || []).map((f: any) => `${f.form}/${f.field} ${f.n}`).join("; ") || "нет"}.\nПотенциально потерянные (высокий балл без заявки):\n${(s.lost || []).slice(0, 6).map(visitorLine).join("\n") || "нет"}`);
+  add(/заявк|конверс|продаж|форм|контакт|звон|whatsapp|ватсап/, () => `Заявки ${label}: ${n(s.leads)} (в CRM ${n(s.leads_crm)}), начали форму ${n(s.form_starts)}, контакты ${n(s.contacts)} (${obj(s.contacts_by)}). Конверсия в заявку ${pct(s.leads, s.sessions)}.`);
+  add(/устройств|телефон|мобил|компьют|браузер|экран|язык|географ|город|стран/, () => `Устройства: ${obj(s.devices)}. Языки: ${obj(s.langs)}. Браузеры: ${top(s.browsers, "k", "n", 5)}. Часовые пояса: ${top(s.tz, "k", "n", 5)}. Город и страну точнее показывают GA4 и Clarity.`);
+  add(/страниц|время|долго|прокрут|скролл/, () => `Страницы (просмотры, среднее активное время): ${(s.pages || []).slice(0, 8).map((p: any) => `${p.k} ${p.views} (${p.sec ?? "—"} с)`).join("; ")}. Прокрутка: ${obj(s.scroll)}.`);
+  add(/ошибк|техн|скорост|аномал|сломал|не работ|vitals|аптайм|доступн/, () => `Ошибки JS: ${(s.errors || []).map((e: any) => `${e.n}× ${e.msg}`).join("; ") || "нет"}. Web Vitals p75: ${JSON.stringify(s.vitals || {})}. Мониторинг: ${s.uptime?.checks || 0} проверок, сбоев ${s.uptime?.fail || 0}.`);
+  add(/сегмент|аудитор|офис|отел|кафе|азс|вендинг/, () => `Сценарии, которые выбирали посетители ${label}: ${obj(s.segments)}. Это выбор на сайте, а не данные о компании посетителя.`);
+  add(/сравн/, () => `Сравнения ${label}: ${(s.items || []).filter((x: any) => x.cmp).map((x: any) => `${x.k} ${x.cmp}`).join("; ") || "не было"}.`);
+  add(/seo|поиск|google|гугл|запрос/, () => "SEO: используйте /seo — данные Search Console приходят с задержкой 2–3 дня.");
+  add(/совет|рекоменд|улучш|ux|ui|что делать|что исправ/, () => "Рекомендации (предположения):\n" + (hypotheses(s).map((x) => "– " + x).join("\n") || "– Явных проблем по данным нет."));
+  if (!hit) return { text: `Не понял вопрос. Примеры:\n— сколько посетителей вчера?\n— откуда приходят за неделю?\n— какие кофемашины смотрят?\n— кто горячий клиент?\n— где уходят с сайта?\n— есть ошибки?\n— что улучшить?\n— карточка посетителя ab12cd34\nКоманды: /day /week /month /hot /seo /status`, facts: null, understood: false };
+  return { text: "ФАКТЫ " + label + "\n" + out.join("\n\n") + "\n\nИсточник: события сайта Arahet (Supabase).", facts: s, understood: true };
+}
+
+/* ---------------- platform collectors (read-only) ---------------- */
+async function googleToken(scope: string) {
+  const sa = JSON.parse(env("GOOGLE_SA_JSON") || "{}"); if (!sa.private_key) throw new Error("нет GOOGLE_SA_JSON");
+  const b64 = (x: string | Uint8Array) => btoa(typeof x === "string" ? unescape(encodeURIComponent(x)) : String.fromCharCode(...x)).replace(/=+$/, "").replace(/\+/g, "-").replace(/\//g, "_");
+  const now = Math.floor(Date.now() / 1000);
+  const msg = b64(JSON.stringify({ alg: "RS256", typ: "JWT" })) + "." + b64(JSON.stringify({ iss: sa.client_email, scope, aud: "https://oauth2.googleapis.com/token", iat: now, exp: now + 3600 }));
+  const der = Uint8Array.from(atob(sa.private_key.replace(/-----[^-]+-----|\s/g, "")), (c) => c.charCodeAt(0));
+  const key = await crypto.subtle.importKey("pkcs8", der, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["sign"]);
+  const sig = new Uint8Array(await crypto.subtle.sign("RSASSA-PKCS1-v1_5", key, new TextEncoder().encode(msg)));
+  const r = await fetch("https://oauth2.googleapis.com/token", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer", assertion: msg + "." + b64(sig) }) });
+  const j = await r.json(); if (!j.access_token) throw new Error("google auth: " + (j.error_description || j.error)); return j.access_token as string;
+}
+async function getJ(url: string, init: RequestInit = {}) { const r = await fetch(url, init); const t = await r.text(); let j: any; try { j = JSON.parse(t); } catch { j = { raw: t.slice(0, 200) }; } if (!r.ok) throw new Error(`HTTP ${r.status}: ${(j.error?.message || j.message || j.raw || "").toString().slice(0, 200)}`); return j; }
+
+const COLLECT: Record<string, { need: string[]; run: (day: string) => Promise<any> }> = {
+  "GA4": { need: ["GOOGLE_SA_JSON", "GA4_PROPERTY"], run: async (day) => {
+    const tok = await googleToken("https://www.googleapis.com/auth/analytics.readonly");
+    const rep = (dims: string[], mets: string[], limit = 10) => getJ(`https://analyticsdata.googleapis.com/v1beta/properties/${env("GA4_PROPERTY")}:runReport`, { method: "POST", headers: { Authorization: "Bearer " + tok, "Content-Type": "application/json" }, body: JSON.stringify({ dateRanges: [{ startDate: day, endDate: day }], dimensions: dims.map((name) => ({ name })), metrics: mets.map((name) => ({ name })), limit, orderBys: [{ metric: { metricName: mets[0] }, desc: true }] }) });
+    const t = await rep([], ["sessions", "totalUsers", "newUsers", "engagedSessions", "screenPageViews", "keyEvents", "averageSessionDuration"]);
+    const row = t.rows?.[0]?.metricValues?.map((x: any) => Number(x.value)) || [];
+    const names = ["сеансы", "пользователи", "новые", "вовлечённые", "просмотры", "ключевые события", "ср. длительность, с"];
+    const totals: Record<string, number> = {}; names.forEach((k, i) => totals[k] = row[i] || 0);
+    const rows = async (d: string) => ((await rep([d], ["sessions"])).rows || []).map((r: any) => ({ k: r.dimensionValues[0].value, n: Number(r.metricValues[0].value) }));
+    return { totals, cities: await rows("city"), sources: await rows("sessionSourceMedium"), devices: await rows("deviceCategory") };
+  } },
+  "Search Console": { need: ["GOOGLE_SA_JSON", "GSC_SITE"], run: async (day) => {
+    const tok = await googleToken("https://www.googleapis.com/auth/webmasters.readonly");
+    const q = (dims: string[], rowLimit = 25) => getJ(`https://www.googleapis.com/webmasters/v3/sites/${encodeURIComponent(env("GSC_SITE"))}/searchAnalytics/query`, { method: "POST", headers: { Authorization: "Bearer " + tok, "Content-Type": "application/json" }, body: JSON.stringify({ startDate: day, endDate: day, dimensions: dims, rowLimit, dataState: "all" }) });
+    const t = (await q([])).rows?.[0] || {};
+    return { totals: { клики: t.clicks || 0, показы: t.impressions || 0 }, snapshot: { "ср. позиция": Math.round((t.position || 0) * 10) / 10 }, queries: ((await q(["query"])).rows || []).map((r: any) => ({ k: r.keys[0], clicks: r.clicks, impressions: r.impressions, position: r.position })), pages: ((await q(["page"], 15)).rows || []).map((r: any) => ({ k: r.keys[0], clicks: r.clicks, impressions: r.impressions })) };
+  } },
+  "Clarity": { need: ["CLARITY_TOKEN"], run: async () => {
+    const m = await getJ("https://www.clarity.ms/export-data/api/v1/project-live-insights?numOfDays=1", { headers: { Authorization: "Bearer " + env("CLARITY_TOKEN") } });
+    const pick: Record<string, number> = {};
+    for (const x of m || []) { const i = x.information?.[0] || {}; const name = String(x.metricName || ""); for (const k of ["totalSessionCount", "sessionsCount", "subTotal", "averageScrollDepth", "sessionsWithMetricPercentage"]) if (i[k] !== undefined && !isNaN(+i[k])) { pick[name + (k === "sessionsWithMetricPercentage" ? ", %" : "")] = +i[k]; break; } }
+    return { totals: {}, snapshot: pick, raw: m, note: "окно последних 24 часов" };
+  } },
+  "Instagram": { need: ["META_TOKEN", "IG_ID"], run: async (day) => {
+    const v = env("META_VERSION") || "v24.0", tok = env("META_TOKEN"), id = env("IG_ID");
+    const acc = await getJ(`https://graph.facebook.com/${v}/${id}?fields=followers_count,media_count&access_token=${tok}`);
+    const since = Math.floor(startOf(day).getTime() / 1000), until = since + 86400; const totals: Record<string, number> = {};
+    try { const ins = await getJ(`https://graph.facebook.com/${v}/${id}/insights?metric=reach,profile_views,accounts_engaged,total_interactions,website_clicks&period=day&metric_type=total_value&since=${since}&until=${until}&access_token=${tok}`);
+      for (const x of ins.data || []) totals[{ reach: "охват", profile_views: "просмотры профиля", accounts_engaged: "вовлечённые аккаунты", total_interactions: "взаимодействия", website_clicks: "клики на сайт" }[x.name as string] || x.name] = x.total_value?.value ?? 0; } catch (e) { totals["insights_ошибка"] = 0; }
+    const media = await getJ(`https://graph.facebook.com/${v}/${id}/media?fields=id,caption,timestamp,like_count,comments_count,permalink&limit=10&access_token=${tok}`);
+    return { totals, snapshot: { подписчики: acc.followers_count, публикаций: acc.media_count }, posts: (media.data || []).map((p: any) => ({ id: p.id, t: p.timestamp, likes: p.like_count, comments: p.comments_count, url: p.permalink, caption: (p.caption || "").slice(0, 80) })) };
+  } },
+  "Facebook": { need: ["META_TOKEN", "FB_PAGE_ID"], run: async (day) => {
+    const v = env("META_VERSION") || "v24.0", id = env("FB_PAGE_ID"); const tok = env("FB_PAGE_TOKEN") || env("META_TOKEN");
+    const pg = await getJ(`https://graph.facebook.com/${v}/${id}?fields=followers_count,fan_count&access_token=${tok}`);
+    const since = Math.floor(startOf(day).getTime() / 1000), totals: Record<string, number> = {};
+    try { const ins = await getJ(`https://graph.facebook.com/${v}/${id}/insights?metric=page_post_engagements,page_impressions_unique,page_views_total&period=day&since=${since}&until=${since + 86400}&access_token=${tok}`);
+      for (const x of ins.data || []) totals[{ page_post_engagements: "вовлечённость", page_impressions_unique: "охват", page_views_total: "просмотры страницы" }[x.name as string] || x.name] = x.values?.[0]?.value ?? 0; } catch { /* metric set changes between Graph versions */ }
+    return { totals, snapshot: { подписчики: pg.followers_count ?? pg.fan_count } };
+  } },
+  "LinkedIn": { need: ["LI_TOKEN", "LI_ORG"], run: async (day) => {
+    const h = { Authorization: "Bearer " + env("LI_TOKEN"), "LinkedIn-Version": env("LI_VERSION") || "202511", "X-Restli-Protocol-Version": "2.0.0" };
+    const org = "urn%3Ali%3Aorganization%3A" + env("LI_ORG"); const s = startOf(day).getTime();
+    const st = await getJ(`https://api.linkedin.com/rest/organizationalEntityShareStatistics?q=organizationalEntity&organizationalEntity=${org}&timeIntervals=(timeRange:(start:${s},end:${s + 864e5}),timeGranularityType:DAY)`, { headers: h });
+    const t: Record<string, number> = {}; for (const e of st.elements || []) for (const [k, v] of Object.entries(e.totalShareStatistics || {})) t[k] = (t[k] || 0) + (v as number);
+    let followers: number | undefined; try { followers = (await getJ(`https://api.linkedin.com/rest/networkSizes/${org}?edgeType=COMPANY_FOLLOWED_BY_MEMBER`, { headers: h })).firstDegreeSize; } catch { /* optional */ }
+    return { totals: { показы: t.impressionCount || 0, клики: t.clickCount || 0, реакции: t.likeCount || 0, комментарии: t.commentCount || 0, репосты: t.shareCount || 0 }, snapshot: followers !== undefined ? { подписчики: followers } : {} };
+  } },
+  "TikTok": { need: ["TT_CLIENT_KEY", "TT_CLIENT_SECRET"], run: async () => {
+    const refresh = (await priv("tt_refresh")) || env("TT_REFRESH_TOKEN"); if (!refresh) throw new Error("нет refresh token TikTok");
+    const tk = await getJ("https://open.tiktokapis.com/v2/oauth/token/", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ client_key: env("TT_CLIENT_KEY"), client_secret: env("TT_CLIENT_SECRET"), grant_type: "refresh_token", refresh_token: refresh }) });
+    if (tk.refresh_token) await setPriv("tt_refresh", tk.refresh_token);
+    const H = { Authorization: "Bearer " + tk.access_token, "Content-Type": "application/json" };
+    const u = await getJ("https://open.tiktokapis.com/v2/user/info/?fields=follower_count,likes_count,video_count", { headers: H });
+    const vl = await getJ("https://open.tiktokapis.com/v2/video/list/?fields=id,create_time,view_count,like_count,comment_count,share_count,share_url", { method: "POST", headers: H, body: JSON.stringify({ max_count: 20 }) });
+    const vids = vl.data?.videos || [];
+    return { totals: {}, snapshot: { подписчики: u.data?.user?.follower_count, лайки: u.data?.user?.likes_count, видео: u.data?.user?.video_count, "просмотры последних 20": vids.reduce((a: number, x: any) => a + (x.view_count || 0), 0) }, posts: vids.map((x: any) => ({ id: x.id, t: x.create_time, views: x.view_count, likes: x.like_count, comments: x.comment_count, shares: x.share_count, url: x.share_url })) };
+  } },
+  "Telegram-канал": { need: ["TG_TOKEN", "TG_CHANNEL"], run: async () => ({ totals: {}, snapshot: { подписчики: await tg("getChatMemberCount", { chat_id: env("TG_CHANNEL") }) } }) },
+  "Google Tag Manager": { need: [], run: async () => {
+    const ids = (env("GTM_IDS") || "GTM-P44LFGMS,GTM-T66LV68K").split(",").map((x) => x.trim()).filter(Boolean); const snap: Record<string, number> = {};
+    for (const id of ids) { const r = await fetch("https://www.googletagmanager.com/gtm.js?id=" + id); snap[id + " доступен"] = r.ok ? 1 : 0; await r.body?.cancel(); }
+    return { totals: {}, snapshot: snap, note: "контейнер отдаётся браузеру; статистику по тегам смотрите в GA4" };
+  } },
+};
+function connectors() { return Object.entries(COLLECT).map(([k, c]) => ({ platform: k, ready: c.need.every((x) => env(x)), need: c.need.filter((x) => !env(x)) })); }
+async function collect(day = addDays(ymd(new Date()), -1)) {
+  const out: any[] = [];
+  for (const [p, c] of Object.entries(COLLECT)) {
+    if (!c.need.every((x) => env(x))) continue;
+    const d = p === "Search Console" ? addDays(day, -2) : day; // GSC data lags 2–3 days
+    try { const m = await c.run(d); await db("ai_platform_daily?on_conflict=day,platform", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify({ day: d, platform: p, status: "ok", metrics: m, note: m.note || null, fetched_at: new Date().toISOString() }) }); out.push({ p, ok: true }); }
+    catch (e) { await db("ai_platform_daily?on_conflict=day,platform", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify({ day: d, platform: p, status: "error", note: String((e as Error).message).slice(0, 300), fetched_at: new Date().toISOString() }) }); out.push({ p, ok: false, e: String(e) }); }
+  }
+  return out;
+}
+
+/* ---------------- tasks ---------------- */
+async function owner() { return await priv("tg_owner_chat"); }
+async function runReports(force?: string) {
+  const today = ymd(new Date()); const d = new Date(today + "T12:00:00Z"); const kinds = force ? [force] : ["day"];
+  if (!force && d.getUTCDay() === 1) kinds.push("week");
+  if (!force && today.endsWith("-01")) kinds.push("month");
+  const chat = await owner(); const res: any[] = [];
+  for (const k of kinds) {
+    const [a, b] = period(k, today);
+    const ex = await db(`ai_reports?select=id,sent_at&kind=eq.${k}&p_from=eq.${a}`);
+    if (ex?.[0]?.sent_at && !force) { res.push({ k, skip: "already sent" }); continue; }
+    const r = await buildReport(k, a, b); let err: string | null = null, sent: string | null = null;
+    if (chat && env("TG_TOKEN")) { try { await say(chat, r.summary); await sendFile(chat, `arahet-${k}-${a}.txt`, r.detail); sent = new Date().toISOString(); } catch (e) { err = String(e); } } else err = "Telegram не подключён";
+    await db("ai_reports" + (ex?.[0] ? `?id=eq.${ex[0].id}` : ""), { method: ex?.[0] ? "PATCH" : "POST", body: JSON.stringify({ kind: k, p_from: a, p_to: b, summary: r.summary, detail: r.detail, stats: r.stats, sent_at: sent, error: err }) });
+    res.push({ k, a, b, sent: !!sent, err });
+  }
+  return res;
+}
+async function runAlerts() {
+  const chat = await owner(); if (!chat || !env("TG_TOKEN")) return { skip: "no telegram" };
+  const list = await rpc("ai_alert_candidates", { p_minutes: 15 }) as any[]; const out: any[] = [];
+  for (const p of list) {
+    const lead = await db(`crm_leads?select=id,status,created_at&visitor_id=eq.${encodeURIComponent(p.visitor_id)}&order=created_at.desc&limit=1`).catch(() => []);
+    const text = `🔥 ARAHET · Высокий интерес ${p.score}/100\n\nФАКТЫ\n${visitorLine(p)}\nВизитов: ${p.sessions}, активное время ${p.active_s} с, страниц ${p.pages}, последняя «${p.last_page || "?"}».\nПочему такой балл: ${(p.reasons || []).map((r: any) => r.label + " +" + r.w).join(", ")}.\n${lead?.[0] ? `В CRM есть заявка от этого браузера (статус: ${lead[0].status}).` : "Заявки в CRM от этого браузера нет."}\nЗапись в Clarity: фильтр Custom tag arahet_sid = ${(p.sids || []).slice(-1)[0]}\n\nБалл — приоритет для менеджера, не вероятность покупки. Личность посетителя неизвестна.\nКарточка: ${SITE}ai/#v=${encodeURIComponent(p.visitor_id)}`;
+    let ok = true; try { await say(chat, text); } catch { ok = false; }
+    await db("ai_alerts?on_conflict=visitor_id", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify({ visitor_id: p.visitor_id, sent_at: new Date().toISOString(), score: p.score, ok }) });
+    out.push({ v: p.visitor_id, ok });
+  }
+  return out;
+}
+
+/* ---------------- telegram webhook ---------------- */
+const HELP = "Я ИИ-аналитик Arahet. Отчёты: каждый день в 11:00, по понедельникам за неделю, 1-го числа за месяц, и сразу при 70+ баллах интереса.\n\nКоманды:\n/day — вчера\n/today — сегодня\n/week — прошлая неделя\n/month — прошлый месяц\n/hot — горячие посетители за 7 дней\n/seo — Search Console\n/status — что подключено\n\nИли спросите обычным языком: «откуда приходят за неделю?», «какие кофемашины смотрят?», «где уходят?», «что улучшить?»";
+async function onTelegram(upd: any) {
+  const m = upd.message || upd.edited_message; if (!m?.text || m.chat?.type !== "private") return;
+  const chat = String(m.chat.id), text = String(m.text).trim().slice(0, 500); const own = await owner();
+  if (!own) {
+    const code = await priv("tg_pair_code"); const mm = text.match(/^\/start\s+([a-f0-9]{8,})$/i);
+    if (code && mm && eq(mm[1].toLowerCase(), code.split(":")[0]) && Date.now() < +code.split(":")[1]) { await setPriv("tg_owner_chat", chat); await setPriv("tg_pair_code", null); await say(chat, "✅ Чат привязан. Теперь отчёты будут приходить сюда.\n\n" + HELP); }
+    return; // nobody else gets an answer
+  }
+  if (chat !== own) return;
+  const cmd = text.split(/\s|@/)[0].toLowerCase();
+  try {
+    if (cmd === "/start" || cmd === "/help") return say(chat, HELP);
+    if (["/day", "/today", "/week", "/month"].includes(cmd)) { const k = cmd.slice(1); const [a, b] = period(k); const r = await buildReport(k === "today" ? "manual" : k, a, b); await say(chat, r.summary); return sendFile(chat, `arahet-${k}-${a}.txt`, r.detail); }
+    if (cmd === "/status") return say(chat, "Подключения:\n" + connectors().map((c) => `${c.ready ? "✅" : "⚪"} ${c.platform}${c.ready ? "" : " — нужно: " + c.need.join(", ")}`).join("\n") + "\n✅ Сайт Arahet — события пишутся в Supabase");
+    if (cmd === "/seo") { const [a, b] = period("30d"); const rows = await db(`ai_platform_daily?select=*&day=gte.${a}&day=lt.${b}&platform=eq.Search%20Console`); return say(chat, seoBlock(rows) || "Search Console пока не подключён или данных нет."); }
+    if (cmd === "/hot") { const r = await answer("горячие лиды за 7 дней"); return say(chat, r.text); }
+    const r = await answer(cmd === "/v" ? "карточка " + text.slice(3) : text);
+    await db("ai_chat", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ channel: "telegram", question: text, answer: r.text, status: r.understood ? "answered" : (env("LOCAL_AI") ? "pending_llm" : "not_understood") }) });
+    await say(chat, r.text + (!r.understood && env("LOCAL_AI") ? "\n\nВопрос передан локальной нейросети, ответ придёт, когда включён компьютер с Ollama." : ""));
+  } catch (e) { await say(chat, "Не получилось ответить: " + String((e as Error).message).slice(0, 200)); }
+}
+
+/* ---------------- admin API (CRM login) ---------------- */
+async function isAdmin(req: Request) {
+  const tok = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, ""); if (!tok) return false;
+  const r = await fetch(SB + "/rest/v1/rpc/is_crm_admin", { method: "POST", headers: { apikey: ANON || SRK, Authorization: "Bearer " + tok, "Content-Type": "application/json" }, body: "{}" });
+  return r.ok && (await r.json()) === true;
+}
+async function onAdmin(body: any) {
+  const a = body.action;
+  if (a === "status") {
+    const own = await owner(); let hook: any = null; if (env("TG_TOKEN")) try { hook = await tg("getWebhookInfo", {}); } catch (e) { hook = { error: String(e) }; }
+    let me: any = null; if (env("TG_TOKEN")) try { me = await tg("getMe", {}); } catch { /* */ }
+    return { telegram: { token: !!env("TG_TOKEN"), bot: me?.username || null, owner: !!own, webhook: hook?.url ? true : false, hook_error: hook?.last_error_message || hook?.error || null }, connectors: connectors(), local_ai: !!env("LOCAL_AI") };
+  }
+  if (a === "pair") { if (!env("TG_TOKEN")) throw new Error("Сначала добавьте секрет TG_TOKEN"); const code = rnd(6); await setPriv("tg_pair_code", code + ":" + (Date.now() + 15 * 60e3)); const me = await tg("getMe", {}); return { code, bot: me.username, link: `https://t.me/${me.username}?start=${code}` }; }
+  if (a === "unpair") { await setPriv("tg_owner_chat", null); return { ok: true }; }
+  if (a === "webhook") { let sec = await priv("tg_webhook_secret"); if (!sec) { sec = rnd(24); await setPriv("tg_webhook_secret", sec); } await tg("setWebhook", { url: SB + "/functions/v1/ai-analyst/tg", secret_token: sec, allowed_updates: ["message"], drop_pending_updates: true }); await tg("setMyCommands", { commands: [["day", "Отчёт за вчера"], ["today", "Сегодня"], ["week", "Прошлая неделя"], ["month", "Прошлый месяц"], ["hot", "Горячие посетители"], ["seo", "Поиск Google"], ["status", "Подключения"], ["help", "Помощь"]].map(([command, description]) => ({ command, description })) }); return { ok: true }; }
+  if (a === "chat") { const q = String(body.q || "").slice(0, 500); const r = await answer(q); await db("ai_chat", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ channel: "admin", question: q, answer: r.text, status: r.understood ? "answered" : "not_understood" }) }); return r; }
+  if (a === "preview") { const k = ["day", "week", "month", "today", "7d", "30d"].includes(body.kind) ? body.kind : "day"; const [x, y] = period(k); return buildReport(["day", "week", "month"].includes(k) ? k : "manual", x, y); }
+  if (a === "send_now") { return runReports(["day", "week", "month"].includes(body.kind) ? body.kind : "day"); }
+  if (a === "test") { const c = await owner(); if (!c) throw new Error("Чат не привязан"); await say(c, "Тест: связь с ИИ-аналитиком Arahet работает ✅"); return { ok: true }; }
+  if (a === "collect") return collect(body.day);
+  if (a === "local_token") { const t = rnd(24); await setPriv("local_token", t); return { token: t }; }
+  throw new Error("unknown action");
+}
+
+/* ---------------- local LLM companion (Ollama on the owner's Mac) ---------------- */
+async function onLocal(req: Request, body: any) {
+  const t = await priv("local_token"); if (!t || !eq(req.headers.get("x-ai-token") || "", t)) return json({ error: "denied" }, 403);
+  if (body.action === "pending") { const rows = await db("ai_chat?select=id,question,created_at&status=eq.pending_llm&order=id&limit=5"); const [a, b] = period("30d"); const facts = await rpc("ai_period_stats", { p_from: startOf(a).toISOString(), p_to: startOf(b).toISOString() }); return json({ questions: rows, facts }); }
+  if (body.action === "answer") { const id = Number(body.id), text = String(body.text || "").slice(0, 3500); const c = await owner(); if (c && text) await say(c, "🤖 Локальная нейросеть (предположение, проверьте по фактам):\n" + text); await db(`ai_chat?id=eq.${id}`, { method: "PATCH", body: JSON.stringify({ status: "llm_done", answer: text, answered_at: new Date().toISOString() }) }); return json({ ok: true }); }
+  return json({ error: "unknown" }, 400);
+}
+
+export const _test = { buildReport, answer, hypotheses, period, onTelegram, runAlerts, runReports, parsePeriod };
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
+  const path = new URL(req.url).pathname.replace(/^.*\/ai-analyst/, "") || "/";
+  try {
+    if (path === "/tg" && req.method === "POST") {
+      const sec = await priv("tg_webhook_secret"); if (!sec || !eq(req.headers.get("x-telegram-bot-api-secret-token") || "", sec)) return new Response("forbidden", { status: 403 });
+      const upd = await req.json().catch(() => null); if (upd) await onTelegram(upd); return new Response("ok");
+    }
+    if (path === "/cron" && req.method === "POST") {
+      const t = await priv("cron_token"); if (!t || !eq(req.headers.get("x-ai-token") || "", t)) return json({ error: "denied" }, 403);
+      const task = new URL(req.url).searchParams.get("task");
+      if (task === "alerts") return json(await runAlerts());
+      if (task === "collect") return json(await collect());
+      if (task === "reports") return json(await runReports());
+      return json({ error: "unknown task" }, 400);
+    }
+    if (path === "/local" && req.method === "POST") return onLocal(req, await req.json().catch(() => ({})));
+    if (path === "/admin" && req.method === "POST") { if (!(await isAdmin(req))) return json({ error: "Нет доступа" }, 403); return json(await onAdmin(await req.json().catch(() => ({})))); }
+    return json({ error: "not found" }, 404);
+  } catch (e) { console.error(e); return json({ error: String((e as Error).message || e).slice(0, 300) }, 500); }
+});

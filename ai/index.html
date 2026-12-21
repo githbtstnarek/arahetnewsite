@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Arahet AI Analytics</title>
+<style>
+:root{--bg:#FBF8F4;--card:#fff;--ink:#26221F;--mu:#6E655D;--line:#E9E2DA;--fill:#F3EDE6;--acc:#F4A261;--link:#9C4A0C;--ok:#2E7D4F;--bad:#B3261E;--warn:#A8620A;--r:14px;font-family:Inter,"Noto Sans Armenian",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+@media (prefers-color-scheme:dark){:root{--bg:#171513;--card:#211E1B;--ink:#F2ECE6;--mu:#A79D93;--line:#35302B;--fill:#2A2622;--link:#F4A261}}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased}
+a{color:var(--link)}button,input,select,textarea{font:inherit;color:inherit}
+.w{max-width:1240px;margin:0 auto;padding:0 20px}
+header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:saturate(1.6) blur(14px);-webkit-backdrop-filter:saturate(1.6) blur(14px);border-bottom:1px solid var(--line)}
+.top{display:flex;align-items:center;gap:16px;height:56px}.logo{font-weight:700;letter-spacing:-.01em}.logo span{color:var(--mu);font-weight:500}
+nav.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:0 0 10px}nav.tabs::-webkit-scrollbar{display:none}
+.tab{border:1px solid transparent;background:none;padding:7px 14px;border-radius:999px;white-space:nowrap;cursor:pointer;color:var(--mu)}
+.tab[aria-selected=true]{border-color:var(--ink);color:var(--ink)}
+.btn{border:1px solid var(--line);background:none;border-radius:999px;padding:8px 16px;cursor:pointer;white-space:nowrap}.btn:hover{border-color:var(--ink)}
+.btn.pri{border-color:var(--ink)}a.btn{color:inherit;text-decoration:none;display:inline-block}.sp{flex:1}
+main{padding:24px 0 80px}h1{font-size:28px;letter-spacing:-.02em;margin:0 0 4px}h2{font-size:19px;margin:28px 0 12px;letter-spacing:-.01em}
+.mu{color:var(--mu)}.sm{font-size:13px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;margin-top:18px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}.kpi b{display:block;font-size:26px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.kpi span{color:var(--mu);font-size:13px}
+.kpi small{display:block;font-size:12px;color:var(--mu);margin-top:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:860px){.g2{grid-template-columns:1fr}}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:12px;color:var(--mu);font-weight:500}
+td.n,th.n{text-align:right}tr.click{cursor:pointer}tr.click:hover td{background:var(--fill)}
+.bar{height:6px;background:var(--fill);border-radius:3px;overflow:hidden;min-width:60px}.bar i{display:block;height:100%;background:var(--acc)}
+.pill{display:inline-block;font-size:12px;padding:2px 10px;border-radius:999px;border:1px solid var(--line);white-space:nowrap}
+.st-new{border-color:var(--acc);color:var(--link)}.st-won{border-color:var(--ok);color:var(--ok)}.st-lost,.st-spam{color:var(--mu)}.st-in_work,.st-meeting{border-color:var(--ink)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+input.f,select.f,textarea.f{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:9px 12px;min-width:0}textarea.f{width:100%;min-height:90px}
+.empty{padding:28px;text-align:center;color:var(--mu)}
+.chart{display:flex;align-items:flex-end;gap:3px;height:120px;padding-top:8px}.chart div{flex:1;background:var(--acc);border-radius:3px 3px 0 0;min-height:2px;position:relative}
+.chart div:hover::after{content:attr(data-t);position:absolute;bottom:100%;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);font-size:12px;padding:3px 8px;border-radius:6px;white-space:nowrap;margin-bottom:4px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}.up{background:var(--ok)}.down{background:var(--bad)}
+.err{color:var(--bad)}.ok{color:var(--ok)}
+/* login */
+.login{max-width:380px;margin:12vh auto;padding:28px}.login h1{margin-bottom:18px}.login .f{width:100%;margin-bottom:10px}
+/* drawer */
+.dr{position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;z-index:10}.dr.on{display:block}
+.drb{position:absolute;right:0;top:0;bottom:0;width:min(520px,100%);background:var(--bg);overflow:auto;padding:22px;box-shadow:-10px 0 40px rgba(0,0,0,.15)}
+dl{display:grid;grid-template-columns:130px 1fr;gap:6px 12px;margin:14px 0}dt{color:var(--mu);font-size:13px}dd{margin:0;word-break:break-word}
+/* heatmap */
+.hm{position:relative;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--card)}
+.hm iframe{border:0;display:block;transform-origin:0 0;pointer-events:none}.hm canvas{position:absolute;left:0;top:0;pointer-events:none}
+@media(max-width:700px){
+ .w{padding:0 14px}h1{font-size:23px}.hide-m{display:none}
+ table.resp thead{display:none}table.resp tr{display:block;border-bottom:1px solid var(--line);padding:8px 0}table.resp td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 4px}
+ table.resp td::before{content:attr(data-l);color:var(--mu);font-size:13px}table.resp td.n{text-align:right}
+.chat{display:flex;flex-direction:column;gap:10px}.msg{max-width:860px;white-space:pre-wrap;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card)}.msg.me{align-self:flex-end;background:var(--fill)}.msg.llm{border-color:var(--acc)}
+pre.rep{white-space:pre-wrap;font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;max-height:70vh;overflow:auto}
+.tl{list-style:none;padding:0;margin:0}.tl li{padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}.tl li b{font-weight:600}.tl .ses{margin-top:14px;font-weight:600;border:0}
+.score{font-weight:700;font-variant-numeric:tabular-nums}.s-hot{color:var(--bad)}.s-mid{color:var(--warn)}.s-low{color:var(--mu)}
+.fact{border-left:3px solid var(--ok);padding-left:10px}.hyp{border-left:3px solid var(--warn);padding-left:10px}
+.steps li{margin:6px 0}code{background:var(--fill);padding:1px 6px;border-radius:6px;font-size:13px}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+'use strict';
+const SB='https://gjpzofjgrmqxtsppjdpo.supabase.co',KEY='sb_publishable_-eJR4l9VLD8qhDlb5PpOUA_tUVCrPh0',FN=SB+'/functions/v1/ai-analyst/admin';
+const SITE=location.href.replace(/ai\/.*$/,'');
+const $=s=>document.querySelector(s),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtN=n=>Number(n||0).toLocaleString('ru-RU'),dt=v=>v?new Date(v).toLocaleString('ru-RU',{timeZone:'Asia/Yerevan',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'—';
+const EVN={session_start:'Начало визита',page_view_spa:'Страница',page_time:'Время на странице',view_item:'Открыл товар',price_view:'Увидел цену',compare_open:'Открыл сравнение',compare_add:'Добавил в сравнение',sub_calc:'Калькулятор подписки',picker_done:'Прошёл подбор',cta_request:'Кнопка «Заявка»',kp_download:'Скачал КП',demo_click:'Тест-драйв',click_phone:'Клик: телефон',click_whatsapp:'Клик: WhatsApp',click_telegram:'Клик: Telegram',click_email:'Клик: почта',messenger_menu:'Меню мессенджеров',form_start:'Начал форму',form_field:'Заполнил поле',form_abandon:'Бросил форму',lead_submit:'ЗАЯВКА ОТПРАВЛЕНА',scroll_depth:'Прокрутка',lang_switch:'Смена языка',js_error:'Ошибка JS',exit_popup_show:'Попап ухода',filter:'Фильтр',search:'Поиск',click:'Клик',web_vitals:'Скорость',explainer_open:'Пояснение',newsletter_subscribe:'Подписка на рассылку'};
+let S=null;try{S=JSON.parse(localStorage.getItem('arahet-crm-s'))}catch(e){}
+async function auth(body,grant){const r=await fetch(SB+'/auth/v1/token?grant_type='+grant,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error_description||j.msg||'Ошибка входа');S={t:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expires_in-60)*1000,email:j.user&&j.user.email};localStorage.setItem('arahet-crm-s',JSON.stringify(S));return S}
+async function fresh(){if(S&&Date.now()>S.exp){try{await auth({refresh_token:S.rt},'refresh_token')}catch(e){logout();throw e}}}
+async function api(path,opt={}){await fresh();const r=await fetch(SB+'/rest/v1/'+path,Object.assign({},opt,{headers:Object.assign({apikey:KEY,Authorization:'Bearer '+(S?S.t:KEY),'Content-Type':'application/json'},opt.headers||{})}));if(!r.ok){const t=await r.text();throw new Error(t.slice(0,300))}return r.status===204?null:r.json()}
+const rpc=(f,a)=>api('rpc/'+f,{method:'POST',body:JSON.stringify(a||{})});
+async function fn(body){await fresh();const r=await fetch(FN,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+S.t,'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json().catch(()=>({error:'Функция не отвечает. Она развёрнута?'}));if(!r.ok||j.error)throw new Error(j.error||('HTTP '+r.status));return j}
+function logout(){S=null;localStorage.removeItem('arahet-crm-s');render()}
+function login(){$('#root').innerHTML=`<form class="card login" id="lf"><h1>Arahet AI</h1><p class="mu sm" style="margin-top:-10px">Вход как в CRM</p><input class="f" name="e" type="email" autocomplete="username" placeholder="Почта" required><input class="f" name="p" type="password" autocomplete="current-password" placeholder="Пароль" required><button class="btn pri" style="width:100%">Войти</button><p id="le" class="err sm" role="alert"></p></form>`;
+ $('#lf').onsubmit=async e=>{e.preventDefault();const f=e.target;$('#le').textContent='';try{await auth({email:f.e.value.trim(),password:f.p.value},'password');render()}catch(x){$('#le').textContent=x.message==='Invalid login credentials'?'Неверная почта или пароль':x.message}}}
+
+/* period: Yerevan days */
+const ymd=d=>d.toLocaleDateString('sv-SE',{timeZone:'Asia/Yerevan'});const at=s=>new Date(s+'T00:00:00+04:00');const add=(s,n)=>ymd(new Date(at(s).getTime()+n*864e5+3600e3));
+let P=JSON.parse(sessionStorage.getItem('ai-p')||'null')||{k:'7d'};
+function range(){const t=ymd(new Date());if(P.k==='today')return[t,add(t,1)];if(P.k==='yday')return[add(t,-1),t];if(P.k==='30d')return[add(t,-29),add(t,1)];if(P.k==='90d')return[add(t,-89),add(t,1)];if(P.k==='custom'&&P.a&&P.b)return[P.a,add(P.b,1)];return[add(t,-6),add(t,1)]}
+const iso=s=>at(s).toISOString();
+function periodBar(){const [a,b]=range();return `<div class="row" style="margin:10px 0 4px"><select class="f" id="pk">${[['today','Сегодня'],['yday','Вчера'],['7d','7 дней'],['30d','30 дней'],['90d','90 дней'],['custom','Свой период']].map(([k,n])=>`<option value="${k}"${P.k===k?' selected':''}>${n}</option>`).join('')}</select>${P.k==='custom'?`<input class="f" type="date" id="pa" value="${a}"><input class="f" type="date" id="pb" value="${add(b,-1)}">`:''}<span class="mu sm">${a.split('-').reverse().join('.')} — ${add(b,-1).split('-').reverse().join('.')}, Ереван</span></div>`}
+function bindPeriod(){const set=()=>{sessionStorage.setItem('ai-p',JSON.stringify(P));render()};$('#pk').onchange=e=>{P={k:e.target.value,a:P.a,b:P.b};if(P.k==='custom'&&!P.a){const [a,b]=range();P.a=add(ymd(new Date()),-6);P.b=ymd(new Date())}set()};if($('#pa')){$('#pa').onchange=e=>{P.a=e.target.value;set()};$('#pb').onchange=e=>{P.b=e.target.value;set()}}}
+
+const TABS=[['ov','Обзор'],['vis','Посетители'],['rep','Отчёты'],['chat','Чат с ИИ'],['plat','Платформы'],['set','Настройки']];
+let TAB=(location.hash.slice(1).split('=')[0]||'ov');if(location.hash.startsWith('#v='))TAB='vis';
+function render(){if(!S)return login();if(!TABS.some(t=>t[0]===TAB))TAB='ov';
+ $('#root').innerHTML=`<header><div class="w"><div class="top"><div class="logo">Arahet <span>AI Analytics</span></div><div class="sp"></div><a class="btn hide-m" href="${esc(SITE)}crm/">CRM</a><a class="btn hide-m" href="${esc(SITE)}" target="_blank" rel="noopener">Сайт</a><button class="btn" id="lo">Выйти</button></div><nav class="tabs" role="tablist">${TABS.map(([k,n])=>`<button class="tab" role="tab" aria-selected="${k===TAB}" data-t="${k}">${n}</button>`).join('')}</nav></div></header><main class="w" id="m"><p class="mu">Загружаю…</p></main><div class="dr" id="dr"><div class="drb" id="drb"></div></div>`;
+ $('#lo').onclick=logout;document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{TAB=b.dataset.t;history.replaceState(null,'','#'+TAB);render()});
+ $('#dr').onclick=e=>{if(e.target.id==='dr')$('#dr').classList.remove('on')};
+ PAGES[TAB]().catch(e=>{$('#m').innerHTML=`<p class="err">Не удалось загрузить: ${esc(e.message)}</p><p class="mu sm">Если ошибка про функцию ai_… — база ещё не обновлена (нужно подтвердить миграцию в Supabase).</p>`})}
+const tbl=(cols,rows,opt={})=>rows&&rows.length?`<div class="card" style="padding:4px 8px;overflow-x:auto"><table class="resp">${cols.some(c=>c.h)?'<thead><tr>'+cols.map(c=>`<th class="${c.n?'n':''}">${c.h}</th>`).join('')+'</tr></thead>':''}<tbody>${rows.map((r,i)=>`<tr ${opt.click?`class="click" data-i="${i}"`:''}>${cols.map(c=>`<td class="${c.n?'n':''}" data-l="${esc(c.h)}">${c.f?c.f(r):esc(r[c.k]??'—')}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:`<div class="card empty">${opt.empty||'Нет данных за период'}</div>`;
+const bar=(v,max)=>`<div class="bar"><i style="width:${max?Math.round(v/max*100):0}%"></i></div>`;
+const kpi=(n,l,s)=>`<div class="kpi"><b>${n}</b><span>${l}</span>${s?`<small>${s}</small>`:''}</div>`;
+const lst=(arr,k='k',v='n')=>{const mx=Math.max(1,...(arr||[]).map(x=>x[v]||0));return tbl([{h:'',f:r=>esc(r[k])},{h:'',n:1,f:r=>fmtN(r[v])},{h:'',f:r=>bar(r[v],mx)}],arr)};
+const ob=o=>Object.entries(o||{}).sort((a,b)=>b[1]-a[1]).map(([k,n])=>({k,n}));
+const sc=s=>`<span class="score ${s>=70?'s-hot':s>=40?'s-mid':'s-low'}">${s}</span>`;
+const pct=(a,b)=>b?(a/b*100).toFixed(1)+'%':'—';
+const dlt=(a,b)=>b?`${a>=b?'+':''}${Math.round((a/b-1)*100)}% к прошлому периоду`:'';
+
+const PAGES={
+async ov(){const [a,b]=range();const [s,d]=await Promise.all([rpc('ai_period_stats',{p_from:iso(a),p_to:iso(b)}),rpc('ai_daily',{p_days:30})]);
+ const t0=ymd(new Date()),days=[];for(let i=29;i>=0;i--){const k=add(t0,-i);days.push(d.find(r=>r.day===k)||{day:k,sessions:0,leads:0,errors:0})}const mx=Math.max(1,...days.map(r=>r.sessions));
+ $('#m').innerHTML=`<h1>Обзор</h1>${periodBar()}<p class="mu sm">Все цифры посчитаны по событиям сайта. Выводы ИИ отмечены как предположения.</p>
+ <div class="kpis">${kpi(fmtN(s.sessions),'Визиты',dlt(s.sessions,s.prev&&s.prev.sessions))}${kpi(fmtN(s.visitors),'Посетители',`с историей: ${fmtN(s.visitors_consent)}, вернулись: ${fmtN(s.returning)}`)}${kpi(fmtN(s.leads),'Заявки с сайта',`конверсия ${pct(s.leads,s.sessions)}; в CRM: ${fmtN(s.leads_crm)}`)}${kpi(fmtN(s.contacts),'Клики по контактам',Object.entries(s.contacts_by||{}).map(([k,v])=>k.replace('click_','')+' '+v).join(', '))}${kpi(fmtN(s.item_views),'Просмотры товаров',dlt(s.item_views,s.prev&&s.prev.item_views))}${kpi(fmtN(s.scores&&s.scores.hot),'Горячие (≥70)',`средний балл ${s.scores&&s.scores.avg||0}`)}</div>
+ <h2>Визиты по дням (30 дней)</h2><div class="card"><div class="chart">${days.map(r=>`<div style="height:${r.sessions/mx*100}%" data-t="${r.day.slice(5)}: ${r.sessions} визитов, ${r.leads} заявок, ${r.errors} ошибок"></div>`).join('')}</div></div>
+ <h2>Выводы и рекомендации</h2><div class="card" id="hyp"><p class="mu">Считаю…</p></div>
+ <div class="g2"><div><h2>Источники</h2>${lst(s.sources)}</div><div><h2>Публикации и кампании (UTM)</h2>${lst(s.campaigns)}</div></div>
+ <div class="g2"><div><h2>Воронка: самый дальний шаг</h2>${lst(ob(s.funnel))}</div><div><h2>Страницы выхода без заявки</h2>${lst(s.exits)}</div></div>
+ <div class="g2"><div><h2>Товары</h2>${tbl([{h:'Товар',k:'k'},{h:'Просм.',k:'views',n:1},{h:'Цена',k:'price',n:1},{h:'Сравн.',k:'cmp',n:1}],s.items)}</div><div><h2>Страницы и активное время</h2>${tbl([{h:'Страница',k:'k'},{h:'Просм.',k:'views',n:1},{h:'Сек.',f:r=>r.sec??'—',n:1}],s.pages)}</div></div>
+ <div class="g2"><div><h2>Устройства</h2>${lst(ob(s.devices))}<h2>Языки</h2>${lst(ob(s.langs))}</div><div><h2>География (часовой пояс)</h2>${lst(s.tz)}<h2>Браузеры</h2>${lst(s.browsers)}</div></div>
+ <div class="g2"><div><h2>Сценарии посетителей</h2>${lst(ob(s.segments))}<p class="mu sm">Это выбор на сайте (страница решения, подбор), а не данные о компании.</p></div><div><h2>Интерес к моделям</h2>${lst(s.interest)}</div></div>
+ <div class="g2"><div><h2>Брошенные формы</h2>${tbl([{h:'Форма',k:'form'},{h:'Последнее поле',k:'field'},{h:'Раз',k:'n',n:1}],s.form_abandon,{empty:'Нет'})}</div><div><h2>Ошибки и скорость</h2>${tbl([{h:'Ошибка',f:r=>esc(r.msg)+'<br><span class="mu sm">'+esc(r.src)+'</span>'},{h:'Раз',k:'n',n:1}],s.errors,{empty:'Ошибок JS нет'})}<p class="sm">Web Vitals p75: ${Object.entries(s.vitals||{}).map(([k,v])=>k+' '+v).join(', ')||'нет данных'}. Мониторинг: ${fmtN(s.uptime&&s.uptime.checks)} проверок, сбоев ${fmtN(s.uptime&&s.uptime.fail)}.</p></div></div>
+ <div class="g2"><div><h2>Фильтры каталога</h2>${lst(s.filters)}</div><div><h2>Клики по кнопкам</h2>${lst(s.clicks)}</div></div>`;
+ bindPeriod();
+ fn({action:'chat',q:'что улучшить '+({today:'сегодня',yday:'вчера','30d':'30 дней','90d':'90 дней'}[P.k]||'неделя')}).then(r=>{$('#hyp').innerHTML=`<div class="hyp" style="white-space:pre-wrap">${esc(r.text.replace(/^ФАКТЫ[^\n]*\n/,''))}</div>`}).catch(e=>{$('#hyp').innerHTML=`<p class="mu">ИИ-функция недоступна: ${esc(e.message)}</p>`})},
+
+async vis(){const [a,b]=range();const F=JSON.parse(sessionStorage.getItem('ai-vf')||'{}');
+ const rows=await rpc('ai_profiles',{p_from:iso(a),p_to:iso(b)});
+ const srcs=[...new Set(rows.map(r=>r.src_first))].sort(),stages=[...new Set(rows.map(r=>r.stage))];
+ let list=rows.filter(r=>(!F.src||r.src_first===F.src||r.src_last===F.src)&&(!F.dev||r.device===F.dev)&&(!F.min||r.score>=+F.min)&&(!F.stage||r.stage===F.stage)&&(!F.cons||String(r.consent)===F.cons)&&(!F.q||r.visitor_id.includes(F.q)||(r.interest||'').toLowerCase().includes(F.q.toLowerCase())));
+ list.sort((x,y)=>F.sort==='last'?new Date(y.last_seen)-new Date(x.last_seen):y.score-x.score||new Date(y.last_seen)-new Date(x.last_seen));
+ const sel=(id,opts,v,ph)=>`<select class="f" id="${id}"><option value="">${ph}</option>${opts.map(o=>`<option${o===v?' selected':''}>${esc(o)}</option>`).join('')}</select>`;
+ $('#m').innerHTML=`<h1>Посетители</h1>${periodBar()}<div class="row" style="margin:8px 0 14px">${sel('fs',srcs,F.src,'Любой источник')}${sel('fd',['phone','tablet','desktop'],F.dev,'Любое устройство')}${sel('fst',stages,F.stage,'Любой шаг')}<select class="f" id="fm"><option value="">Любой балл</option>${[30,50,70].map(x=>`<option value="${x}"${+F.min===x?' selected':''}>от ${x}</option>`).join('')}</select><select class="f" id="fc"><option value="">Все</option><option value="true"${F.cons==='true'?' selected':''}>С историей (согласие)</option><option value="false"${F.cons==='false'?' selected':''}>Только один визит</option></select><select class="f" id="fo"><option value="score">По баллу</option><option value="last"${F.sort==='last'?' selected':''}>По времени</option></select><input class="f" id="fq" placeholder="ID или модель" value="${esc(F.q||'')}"></div>
+ <p class="mu sm">${list.length} из ${rows.length}. Посетитель — это браузер, а не человек: личность неизвестна. Балл — приоритет для менеджера, не вероятность покупки.</p>
+ ${tbl([{h:'Балл',f:r=>sc(r.score),n:1},{h:'Посетитель',f:r=>`<b>${esc(r.visitor_id.slice(0,12))}</b><br><span class="mu sm">${r.consent?'история '+r.sessions+' виз.':'один визит'}</span>`},{h:'Последний визит',f:r=>dt(r.last_seen)},{h:'Источник',f:r=>esc(r.src_first)+(r.campaign?'<br><span class="mu sm">'+esc(r.campaign)+'</span>':'')},{h:'Устройство',f:r=>esc([r.device,r.browser,r.os].filter(Boolean).join(' · '))},{h:'Шаг',f:r=>esc(r.stage)},{h:'Интерес',f:r=>esc(r.interest)},{h:'Сек.',k:'active_s',n:1}],list,{click:1,empty:'Нет посетителей по фильтру'})}`;
+ bindPeriod();const save=()=>{sessionStorage.setItem('ai-vf',JSON.stringify(F));render()};
+ [['fs','src'],['fd','dev'],['fst','stage'],['fm','min'],['fc','cons'],['fo','sort']].forEach(([id,k])=>$('#'+id).onchange=e=>{F[k]=e.target.value;save()});
+ $('#fq').onchange=e=>{F.q=e.target.value.trim();save()};
+ document.querySelectorAll('tr.click').forEach(tr=>tr.onclick=()=>card(list[+tr.dataset.i].visitor_id));
+ const m=location.hash.match(/^#v=(.+)$/);if(m)card(decodeURIComponent(m[1]))},
+
+async rep(){const rows=await api('ai_reports?select=id,kind,p_from,p_to,created_at,sent_at,error,summary&order=created_at.desc&limit=60');
+ $('#m').innerHTML=`<h1>Отчёты</h1><p class="mu">Telegram: ежедневно в 11:00 (за вчера), по понедельникам — за прошлую неделю, 1-го числа — за прошлый месяц. Время ереванское.</p>
+ <div class="row"><button class="btn" data-pv="day">Показать за вчера</button><button class="btn" data-pv="week">За прошлую неделю</button><button class="btn" data-pv="month">За прошлый месяц</button><button class="btn" data-pv="30d">За 30 дней</button><span class="sp"></span><button class="btn pri" id="snd">Отправить отчёт за вчера в Telegram</button></div><div id="pv" style="margin-top:14px"></div>
+ <h2>История</h2>${tbl([{h:'Период',f:r=>({day:'День',week:'Неделя',month:'Месяц',manual:'Вручную'}[r.kind])+' · '+r.p_from.split('-').reverse().join('.')},{h:'Создан',f:r=>dt(r.created_at)},{h:'Telegram',f:r=>r.sent_at?'<span class="ok">отправлен</span>':`<span class="err">${esc(r.error||'не отправлен')}</span>`}],rows,{click:1,empty:'Отчётов ещё не было. Первый придёт в 11:00.'})}`;
+ document.querySelectorAll('[data-pv]').forEach(b=>b.onclick=async()=>{$('#pv').innerHTML='<p class="mu">Собираю…</p>';try{const r=await fn({action:'preview',kind:b.dataset.pv});$('#pv').innerHTML=`<pre class="rep">${esc(r.detail)}</pre>`}catch(e){$('#pv').innerHTML=`<p class="err">${esc(e.message)}</p>`}});
+ $('#snd').onclick=async()=>{$('#snd').disabled=true;try{const r=await fn({action:'send_now',kind:'day'});alertBox(r[0]&&r[0].sent?'Отчёт отправлен в Telegram':'Не отправлено: '+(r[0]&&r[0].err||'?'))}catch(e){alertBox(e.message)}$('#snd').disabled=false};
+ document.querySelectorAll('tr.click').forEach(tr=>tr.onclick=()=>{const r=rows[+tr.dataset.i];$('#pv').innerHTML=`<pre class="rep">${esc(r.summary)}</pre>`;scrollTo({top:0,behavior:'smooth'})})},
+
+async chat(){const hist=await api('ai_chat?select=channel,question,answer,status,created_at&order=id.desc&limit=30').catch(()=>[]);
+ $('#m').innerHTML=`<h1>Чат с ИИ-аналитиком</h1><p class="mu">Ответы строятся по накопленной статистике сайта. Факты — из базы. Локальная нейросеть (по желанию) только пересказывает и предлагает гипотезы, это помечено.</p>
+ <form id="cf" class="row" style="margin:14px 0"><input class="f" id="cq" style="flex:1;min-width:240px" placeholder="Например: откуда приходят за неделю? какие модели смотрят? где уходят?" autocomplete="off"><button class="btn pri">Спросить</button></form>
+ <div class="row sm" style="margin-bottom:12px"><label><input type="checkbox" id="llm"> Пересказ локальной нейросетью в браузере (Qwen 2.5, бесплатно, ~1 ГБ загрузки один раз, нужен Chrome с WebGPU)</label><span id="llms" class="mu"></span></div>
+ <div class="row sm" style="margin-bottom:14px">${['сколько посетителей вчера','откуда приходят за неделю','какие кофемашины смотрят','кто горячий клиент','где уходят с сайта','есть ошибки','что улучшить'].map(q=>`<button class="btn" data-q="${q}">${q}</button>`).join('')}</div>
+ <div class="chat" id="cl"></div><h2>История вопросов</h2>${tbl([{h:'Когда',f:r=>dt(r.created_at)},{h:'Где',f:r=>r.channel==='telegram'?'Telegram':'Панель'},{h:'Вопрос',k:'question'}],hist,{empty:'Вопросов ещё не было'})}`;
+ const ask=async q=>{if(!q)return;const cl=$('#cl');cl.insertAdjacentHTML('afterbegin',`<div class="msg me">${esc(q)}</div>`);try{const r=await fn({action:'chat',q});cl.insertAdjacentHTML('afterbegin',`<div class="msg fact">${esc(r.text)}</div>`);if($('#llm').checked&&r.understood)llmSay(q,r.text)}catch(e){cl.insertAdjacentHTML('afterbegin',`<div class="msg err">${esc(e.message)}</div>`)}};
+ $('#cf').onsubmit=e=>{e.preventDefault();const q=$('#cq').value.trim();$('#cq').value='';ask(q)};document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>ask(b.dataset.q));
+ $('#llm').onchange=()=>{if($('#llm').checked)llmLoad()}},
+
+async plat(){const [st,rows]=await Promise.all([fn({action:'status'}).catch(e=>({error:e.message})),api('ai_platform_daily?select=day,platform,status,note,metrics,fetched_at&order=day.desc&limit=200')]);
+ const last={};rows.forEach(r=>{if(!last[r.platform])last[r.platform]=r});
+ const C=st.connectors||[];
+ $('#m').innerHTML=`<h1>Платформы</h1><p class="mu">Данные собираются раз в день в 10:30 (за вчера) и хранятся в истории. Только чтение, ничего не публикуется.</p>${st.error?`<p class="err">${esc(st.error)}</p>`:''}
+ ${tbl([{h:'Платформа',k:'platform'},{h:'Статус',f:r=>r.platform==='Сайт Arahet'?'<span class="ok">работает</span>':r.ready?(last[r.platform]?(last[r.platform].status==='ok'?'<span class="ok">подключено</span>':`<span class="err">ошибка: ${esc(last[r.platform].note)}</span>`):'подключено, ждёт первого сбора'):'<span class="mu">не подключено</span>'},{h:'Последние данные',f:r=>last[r.platform]?esc(last[r.platform].day)+'<br><span class="mu sm">'+esc(Object.entries((last[r.platform].metrics||{}).totals||{}).concat(Object.entries((last[r.platform].metrics||{}).snapshot||{})).slice(0,6).map(([k,v])=>k+' '+v).join(', '))+'</span>':'—'},{h:'Что нужно',f:r=>esc((r.need||[]).join(', ')||'')}],[{platform:'Сайт Arahet',ready:true,need:[]},...C])}
+ <div class="row" style="margin-top:12px"><button class="btn" id="col">Собрать сейчас (за вчера)</button></div>
+ <h2>Как подключить</h2><div class="card steps">${HOWTO}</div>`;
+ $('#col').onclick=async()=>{$('#col').disabled=true;try{const r=await fn({action:'collect'});alertBox(r.length?r.map(x=>x.p+': '+(x.ok?'ok':x.e)).join('\n'):'Нет подключённых платформ');render()}catch(e){alertBox(e.message)}$('#col').disabled=false}},
+
+async set(){const st=await fn({action:'status'}).catch(e=>({error:e.message}));const R=await api('ai_rules?select=rules&id=eq.1').then(r=>r[0]&&r[0].rules).catch(()=>null);const tgs=st.telegram||{};
+ $('#m').innerHTML=`<h1>Настройки</h1>${st.error?`<p class="err">ИИ-функция: ${esc(st.error)}</p>`:''}
+ <h2>Telegram-бот</h2><div class="card"><dl><dt>Токен бота</dt><dd>${tgs.token?'<span class="ok">задан</span>'+(tgs.bot?' · @'+esc(tgs.bot):''):'<span class="err">не задан</span> — см. шаг 1 ниже'}</dd><dt>Webhook</dt><dd>${tgs.webhook?'<span class="ok">включён</span>':'выключен'}${tgs.hook_error?' · <span class="err">'+esc(tgs.hook_error)+'</span>':''}</dd><dt>Ваш чат</dt><dd>${tgs.owner?'<span class="ok">привязан</span>':'не привязан'}</dd></dl>
+ <div class="row"><button class="btn" id="wh"${tgs.token?'':' disabled'}>1. Включить webhook</button><button class="btn pri" id="pr"${tgs.token?'':' disabled'}>2. Привязать мой Telegram</button><button class="btn" id="tt"${tgs.owner?'':' disabled'}>Тестовое сообщение</button>${tgs.owner?'<button class="btn" id="up">Отвязать чат</button>':''}</div><div id="prr" style="margin-top:12px"></div>
+ <ol class="steps sm mu"><li>В Telegram откройте <a href="https://t.me/BotFather" target="_blank" rel="noopener">@BotFather</a> → <code>/newbot</code> → придумайте имя → скопируйте токен.</li><li>Supabase → проект ASCRM → Edge Functions → Secrets → добавьте <code>TG_TOKEN</code> = токен. Токен не отправляйте в чат.</li><li>Здесь нажмите «Включить webhook», затем «Привязать мой Telegram» и откройте ссылку на телефоне. Бот отвечает только привязанному чату.</li></ol></div>
+ <h2>Правила оценки интереса (Lead Scoring)</h2><div class="card">${R?`<p class="sm mu">Каждый тип действия засчитывается один раз за 30 дней, максимум 100. Порог оповещения: <input class="f" id="thr" type="number" min="10" max="100" value="${R.threshold}" style="width:80px">, пауза между оповещениями по одному посетителю: ${R.cooldown_h} ч.</p>${tbl([{h:'Действие',k:'label'},{h:'События',f:r=>esc((r.ev||[]).join(', ')+((r.pages||[]).length?'; страницы: '+r.pages.join(', '):''))},{h:'Баллы',n:1,f:(r)=>`<input class="f wt" type="number" min="0" max="50" value="${r.w}" data-k="${r.k}" style="width:70px">`}],R.weights)}<div class="row" style="margin-top:10px"><button class="btn pri" id="sr">Сохранить правила</button></div>`:'<p class="mu">Правила недоступны (база не обновлена).</p>'}</div>
+ <h2>Локальная нейросеть для Telegram (по желанию)</h2><div class="card sm"><p>Ответы в Telegram на сложные вопросы может писать нейросеть на вашем компьютере (Ollama, бесплатно). Без неё бот отвечает по встроенным правилам.</p><ol class="steps"><li>Установите <a href="https://ollama.com/download" target="_blank" rel="noopener">Ollama</a>, в терминале: <code>ollama pull qwen2.5:3b</code></li><li>Нажмите «Создать ключ компьютера» и сохраните ключ в файл <code>private/local_token</code> рядом со скриптом <code>ai_local.py</code>.</li><li>Добавьте секрет <code>LOCAL_AI=on</code> в Supabase и запустите <code>python3 ai_local.py</code>.</li></ol><button class="btn" id="lt">Создать ключ компьютера</button><div id="ltr"></div></div>`;
+ const fx=(id,f)=>{const e=$('#'+id);if(e)e.onclick=f};
+ fx('wh',async()=>{try{await fn({action:'webhook'});alertBox('Webhook включён');render()}catch(e){alertBox(e.message)}});
+ fx('pr',async()=>{try{const r=await fn({action:'pair'});$('#prr').innerHTML=`<p>Откройте на телефоне: <a href="${esc(r.link)}" target="_blank" rel="noopener">${esc(r.link)}</a><br><span class="mu sm">Ссылка действует 15 минут. Или отправьте боту @${esc(r.bot)} команду <code>/start ${esc(r.code)}</code>.</span></p>`}catch(e){alertBox(e.message)}});
+ fx('tt',async()=>{try{await fn({action:'test'});alertBox('Отправлено')}catch(e){alertBox(e.message)}});
+ fx('up',async()=>{if(!confirm('Отвязать чат? Отчёты перестанут приходить.'))return;await fn({action:'unpair'});render()});
+ fx('lt',async()=>{try{const r=await fn({action:'local_token'});$('#ltr').innerHTML=`<p>Ключ (показывается один раз): <code>${esc(r.token)}</code></p>`}catch(e){alertBox(e.message)}});
+ fx('sr',async()=>{const nr=JSON.parse(JSON.stringify(R));nr.threshold=Math.max(10,Math.min(100,+$('#thr').value||70));document.querySelectorAll('.wt').forEach(i=>{const w=nr.weights.find(x=>x.k===i.dataset.k);if(w)w.w=Math.max(0,Math.min(50,+i.value||0))});try{await api('ai_rules?id=eq.1',{method:'PATCH',body:JSON.stringify({rules:nr,updated_at:new Date().toISOString()})});alertBox('Сохранено')}catch(e){alertBox(e.message)}})}
+};
+
+const HOWTO=`<p class="sm mu">Все ключи вводятся только в Supabase → проект ASCRM → Edge Functions → Secrets. В чат их не присылайте. Все доступы — только на чтение. Платные тарифы не нужны.</p><ol class="sm">
+<li><b>Google Analytics 4 и Search Console.</b> Google Cloud Console → новый проект → включите «Google Analytics Data API» и «Google Search Console API» → IAM → Service Accounts → создать → Keys → Add key → JSON (скачается файл). Затем: GA4 → Администратор → Доступ к ресурсу → добавить e-mail сервисного аккаунта с ролью «Читатель». Search Console → Настройки → Пользователи → добавить этот e-mail (Ограниченный доступ). Секреты: <code>GOOGLE_SA_JSON</code> (весь текст файла), <code>GA4_PROPERTY</code> (номер ресурса, только цифры), <code>GSC_SITE</code> (например <code>https://githbtstnarek.github.io/arahetnewsite/</code> или <code>sc-domain:arahet.am</code>).</li>
+<li><b>Microsoft Clarity.</b> clarity.microsoft.com → проект → Settings → Data Export → Generate new API token. Секрет: <code>CLARITY_TOKEN</code>. Записи сессий связываются по фильтру Custom tags → <code>arahet_sid</code> (у посетителей, согласившихся на cookies).</li>
+<li><b>Instagram и Facebook.</b> Instagram должен быть профессиональным и связан со страницей Facebook. developers.facebook.com → My Apps → Create app (тип Business) → добавьте «Instagram Graph API». Graph API Explorer → права <code>instagram_basic, instagram_manage_insights, pages_show_list, pages_read_engagement, read_insights</code> → получите долгоживущий токен страницы. Секреты: <code>META_TOKEN</code>, <code>IG_ID</code> (ID бизнес-аккаунта Instagram), <code>FB_PAGE_ID</code>.</li>
+<li><b>LinkedIn.</b> linkedin.com/developers → Create app → привязать к странице компании → продукт «Community Management API» (нужно одобрение LinkedIn) → OAuth-токен с <code>r_organization_social, rw_organization_admin</code>. Секреты: <code>LI_TOKEN</code>, <code>LI_ORG</code> (цифры из URL админки страницы). Токен живёт 60 дней.</li>
+<li><b>TikTok.</b> developers.tiktok.com → Manage apps → Connect an app → продукт «Login Kit» + «Display API» (права <code>user.info.stats, video.list</code>) → авторизуйте свой аккаунт и получите refresh token. Секреты: <code>TT_CLIENT_KEY</code>, <code>TT_CLIENT_SECRET</code>, <code>TT_REFRESH_TOKEN</code> (дальше обновляется сам).</li>
+<li><b>Telegram-канал компании.</b> Добавьте бота в канал администратором без прав на публикацию. Секрет: <code>TG_CHANNEL</code> (@имя канала).</li>
+<li><b>Google Tag Manager.</b> Отдельного API не нужно: бот проверяет, что контейнеры ${'GTM-P44LFGMS, GTM-T66LV68K'} отдаются браузеру. Другие ID — секрет <code>GTM_IDS</code>.</li>
+<li><b>Публикации в соцсетях.</b> Чтобы видеть, какой пост привёл посетителя, ставьте в ссылки метки: <code>?utm_source=instagram&utm_medium=social&utm_campaign=office&utm_content=story_01</code>. Источник: instagram, facebook, linkedin, tiktok, telegram — строчными буквами.</li></ol>`;
+
+async function card(id){$('#dr').classList.add('on');$('#drb').innerHTML='<p class="mu">Загружаю…</p>';history.replaceState(null,'','#v='+encodeURIComponent(id));
+ try{const [pr,ev,lead]=await Promise.all([rpc('ai_profiles',{p_from:new Date(Date.now()-90*864e5).toISOString(),p_to:new Date().toISOString(),p_visitor:id}),rpc('ai_visitor_events',{p_visitor:id,p_limit:800}),api('crm_leads?select=id,status,created_at,interest&visitor_id=eq.'+encodeURIComponent(id)+'&order=created_at.desc').catch(()=>[])]);
+  const p=pr[0];if(!p){$('#drb').innerHTML='<p>Нет данных по этому посетителю за 90 дней.</p>';return}
+  const by={};ev.slice().reverse().forEach(e=>(by[e.session_id]=by[e.session_id]||[]).push(e));
+  const line=e=>{const pr=e.props||{};let x='';if(e.event==='page_time')x=Math.round((pr.ms||0)/1000)+' с на «'+e.page+'»';else if(e.event==='page_view_spa')x=e.page;else if(e.event==='scroll_depth')x=pr.depth+'%';else if(e.event==='click')x='«'+(pr.label||'')+'»';else if(e.event==='filter')x=(pr.group||'')+' = '+(pr.value||'');else if(e.event==='form_abandon')x='поле '+(pr.last_field||'?');else if(e.event==='session_start')x=e.src+(pr.landing?' → '+pr.landing:'');else x=e.item_name||'';return `<li><span class="mu sm">${dt(e.created_at)}</span> <b>${esc(EVN[e.event]||e.event)}</b> ${esc(x)}</li>`};
+  $('#drb').innerHTML=`<div class="row"><h2 style="margin:0">Посетитель ${esc(id.slice(0,14))}</h2><span class="sp"></span><button class="btn" id="dx">Закрыть</button></div>
+  <p class="fact" style="margin-top:12px">Балл интереса: ${sc(p.score)}/100 · ${esc(p.stage)}</p><p class="sm mu">${(p.reasons||[]).map(r=>esc(r.label)+' +'+r.w).join(' · ')||'нет балльных действий'}</p>
+  <dl><dt>История</dt><dd>${p.consent?'с согласием, визитов: '+p.sessions:'без согласия: только один визит'}</dd><dt>Первый/последний</dt><dd>${dt(p.first_seen)} — ${dt(p.last_seen)}</dd><dt>Пришёл</dt><dd>${esc(p.src_first)}${p.campaign?' / '+esc(p.campaign):''}${p.src_last!==p.src_first?' · последний раз: '+esc(p.src_last):''}</dd><dt>Устройство</dt><dd>${esc([p.device,p.browser,p.os,p.screen].filter(Boolean).join(' · ')||'—')}</dd><dt>Язык, пояс</dt><dd>${esc([p.lang,p.tz].filter(Boolean).join(' · ')||'—')}</dd><dt>Активное время</dt><dd>${p.active_s} с на ${p.pages} стр.</dd><dt>Интерес (гипотеза)</dt><dd>${esc(p.interest)}</dd><dt>Сценарий</dt><dd>${esc(p.segment||'не выбирал')}</dd><dt>Последняя страница</dt><dd>${esc(p.last_page||'—')}</dd>${p.exit_hint?`<dt>Почему ушёл</dt><dd class="hyp">Предположение: ${esc(p.exit_hint)}</dd>`:''}<dt>CRM</dt><dd>${lead.length?lead.map(l=>`<a href="${esc(SITE)}crm/#leads">заявка от ${dt(l.created_at)}</a> (${esc(l.status)})`).join('<br>'):'заявок нет'}</dd><dt>Clarity</dt><dd>Фильтр Custom tags → <code>arahet_sid</code> = ${(p.sids||[]).map(s=>'<code>'+esc(s)+'</code>').join(' ')}<br><span class="mu sm">Записи есть только при согласии на cookies.</span></dd></dl>
+  ${p.items&&p.items.length?`<h2>Товары</h2>${tbl([{h:'Модель',k:'name'},{h:'Просм.',k:'views',n:1},{h:'Баллы интереса',k:'pts',n:1}],p.items)}`:''}
+  <h2>Действия по визитам</h2>${Object.entries(by).reverse().map(([s,es])=>`<ul class="tl"><li class="ses">Визит ${dt(es[0].created_at)} · ${esc(es[0].src)}</li>${es.map(line).join('')}</ul>`).join('')}`;
+  $('#dx').onclick=()=>$('#dr').classList.remove('on')}catch(e){$('#drb').innerHTML=`<p class="err">${esc(e.message)}</p>`}}
+function alertBox(t){const d=document.createElement('div');d.className='card';d.style.cssText='position:fixed;right:16px;bottom:16px;z-index:20;max-width:420px;white-space:pre-wrap;box-shadow:0 8px 30px rgba(0,0,0,.15)';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),6000)}
+
+/* local neural network in the browser (WebLLM). Free, runs on this computer; data never leaves it. */
+let ENG=null,ENGP=null;const MODEL='Qwen2.5-1.5B-Instruct-q4f16_1-MLC';
+async function llmLoad(){if(ENG||ENGP)return ENGP;if(!navigator.gpu){$('#llms').textContent='Этот браузер без WebGPU. Откройте в Chrome или Edge на компьютере.';$('#llm').checked=false;return}
+ ENGP=(async()=>{const w=await import('https://esm.run/@mlc-ai/web-llm');ENG=await w.CreateMLCEngine(MODEL,{initProgressCallback:p=>{$('#llms')&&($('#llms').textContent=' '+(p.text||'').slice(0,90))}});$('#llms').textContent=' Нейросеть готова';return ENG})().catch(e=>{$('#llms').textContent=' Не загрузилась: '+e.message;ENGP=null});return ENGP}
+async function llmSay(q,facts){const e=await llmLoad();if(!e)return;const cl=$('#cl');const box=document.createElement('div');box.className='msg llm';box.textContent='Нейросеть думает…';cl.prepend(box);
+ const r=await e.chat.completions.create({temperature:0.2,max_tokens:400,messages:[{role:'system',content:'Ты аналитик компании Arahet (кофемашины, Армения). Отвечай по-русски, коротко. Используй ТОЛЬКО цифры из фактов ниже, не придумывай новых. Любой вывод о причинах начинай словом «Предположение:». Не пытайся определить личность посетителей.'},{role:'user',content:'Вопрос: '+q+'\n\nФакты из базы:\n'+facts.slice(0,6000)}]});
+ box.textContent='🤖 Локальная нейросеть (пересказ и гипотезы, проверьте по фактам):\n'+r.choices[0].message.content}
+render();
+</script>
+</body>
+</html>

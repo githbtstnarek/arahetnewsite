@@ -382,6 +382,15 @@ const cmpBar=bump=>{const n=CMP.length;CB.classList.toggle('on',n>0&&location.ha
 const toggleCmp=id=>{const i=CMP.indexOf(id);if(i>=0){CMP.splice(i,1);toast('Убрано из сравнения')}else{if(CMP.length>=4){toast('Можно сравнить до 4 моделей');return}CMP.push(id);toast('Добавлено к сравнению')}saveCmp();
  document.querySelectorAll(`[data-cmp="${id}"].cmpb`).forEach(b=>{const on=CMP.includes(id);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.textContent=tr(on?'✓ В сравнении':'Сравнить')});
  document.querySelectorAll('.cmpgo').forEach(g=>{const n=CMP.length;g.hidden=!(n>=2&&(!g.dataset.only||CMP.includes(g.dataset.for)));const b=g.querySelector('b');if(b)b.textContent=n});if(location.hash==='#compare')render();cmpBar(true)};
+/* AI analytics: interest signals for lead scoring (no form text, no search text, no personal data) */
+(()=>{let calcT=0,sT=null;
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-f],[data-plan],[data-k],[data-cmp]');if(!t)return;const d=t.dataset;
+ if(d.f){const p=d.f.split('|');ev('filter',{group:String(p[0]+':'+p[1]).slice(0,40),value:String(p[2]||'все').slice(0,40)})}
+ else if((d.plan||d.k)&&Date.now()-calcT>10000){calcT=Date.now();ev('sub_calc',{emp:st.emp,cups:st.cups})}
+ else if(d.cmp&&!CMP.includes(d.cmp)){const it=byId(d.cmp);ev('compare_add',{item_id:d.cmp,item_name:it?it.n:'',item_category:it?it.cat:''})}},true);
+const pv=()=>{const h=location.hash;if(h.startsWith('#p-')){const it=byId(h.slice(3));if(it){ev('view_item',{item_id:it.id,item_name:it.n,item_category:it.cat,value:it.p||0});if(it.p>0)ev('price_view',{item_id:it.id,item_name:it.n,item_category:it.cat,value:it.p})}}};addEventListener('hashchange',pv);setTimeout(pv,0);
+const sq=document.getElementById('sq');if(sq)sq.addEventListener('input',()=>{clearTimeout(sT);sT=setTimeout(()=>{if(sq.value.trim().length<2)return;const r=document.getElementById('sr');ev('search',{results:r?r.querySelectorAll('[data-go],a[href^="#p-"]').length:0})},1500)});
+})();
 const nmOf=it=>(nob(it)?'':it.b+' ')+it.n;
 function cmpPage(){const L=CMP.map(byId).filter(Boolean);
  const head=`<div class="crumb"><a href="#home">Главная</a> / Сравнение</div><h1>Сравнение моделей</h1>`;
@@ -502,7 +511,7 @@ window.addEventListener('hashchange',()=>cmpBar());
 (function(){const M=document.createElement('div');M.className='pmod';M.id='pmod';M.innerHTML='<div class="pmw" role="dialog" aria-modal="true"><button class="pmx" aria-label="Закрыть">×</button><div class="pmc"></div></div>';document.body.appendChild(M);
 let cur=null,last=null;const W=M.querySelector('.pmw');
 const fill=id=>{const c=M.querySelector('.pmc');pq=1;c.innerHTML=prodPage(id);applyLang(c);W.scrollTop=0};
-const openP=id=>{cur=id;{const it=byId(id);if(it){setSrc('m',it.n);try{dataLayer.push({ecommerce:null})}catch(e){}ev('view_item',{item_id:id,item_name:it.n,item_category:it.cat,ecommerce:{currency:'AMD',value:it.p||0,items:[{item_id:id,item_name:it.n,item_brand:it.b||'',item_category:it.cat,price:it.p||0}]}})}}if(!M.classList.contains('on'))last=document.activeElement;fill(id);M.classList.add('on');document.documentElement.classList.add('pmo');M.querySelector('.pmx').focus({preventScroll:true})};
+const openP=id=>{cur=id;{const it=byId(id);if(it){setSrc('m',it.n);try{dataLayer.push({ecommerce:null})}catch(e){}if(it.p>0)ev('price_view',{item_id:id,item_name:it.n,item_category:it.cat,value:it.p});ev('view_item',{item_id:id,item_name:it.n,item_category:it.cat,ecommerce:{currency:'AMD',value:it.p||0,items:[{item_id:id,item_name:it.n,item_brand:it.b||'',item_category:it.cat,price:it.p||0}]}})}}if(!M.classList.contains('on'))last=document.activeElement;fill(id);M.classList.add('on');document.documentElement.classList.add('pmo');M.querySelector('.pmx').focus({preventScroll:true})};
 const close=()=>{M.classList.remove('on');document.documentElement.classList.remove('pmo');cur=null;if(last&&last.focus)last.focus({preventScroll:true})};
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#p-"]');if(a&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey){const id=a.getAttribute('href').slice(3);if(byId(id)){e.preventDefault();e.stopImmediatePropagation();openP(id)}return}
  if(!cur)return;if(e.target===M||e.target.closest('.pmx')){close();return}
@@ -652,4 +661,5 @@ setInterval(step,5000)})();
 
 /* tabbar: re-tap scrolls to top */
 document.addEventListener('click',e=>{const a=e.target.closest('#tabbar a');if(a&&a.getAttribute('href')===(location.hash||'#home')){e.preventDefault();scrollTo({top:0,behavior:'smooth'})}});
+
 
