@@ -1067,3 +1067,13 @@ html[data-theme=dark] .hty{color:#F5A56B}
 .ddark + .band[style*="padding-top:0"]{padding-top:clamp(40px,6vw,72px)!important}
 .ft .bot{flex-wrap:wrap;row-gap:6px}
 .ft .bot .ic.thm{width:auto!important;min-width:44px;max-width:100%;margin-right:0!important}
+
+/* открытая панель сравнения: кнопка мессенджеров и cookie-баннер встают над ней */
+body.has-cmp .fabw{bottom:100px}
+body.has-cmp .ckb{bottom:100px}
+@media(max-width:820px){
+body.has-cmp{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
+body.has-cmp .fabw{bottom:calc(148px + env(safe-area-inset-bottom))}
+body.has-cmp .ckb{bottom:calc(148px + env(safe-area-inset-bottom))}
+}
+@media(max-width:480px){.cmpbar{width:calc(100vw - 24px)}.cmpbar span{white-space:normal;flex:1;min-width:0;line-height:1.25;font-size:14px}.cmpbar .btn{flex:none}}
