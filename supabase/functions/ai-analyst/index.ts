@@ -421,6 +421,13 @@ async function onTelegram(upd: any) {
   // Works in a private chat or in ONE team group (the owner adds colleagues to the group in Telegram).
   const m = upd.message || upd.edited_message; if (!m?.text || !["private", "group", "supergroup"].includes(m.chat?.type)) return;
   const chat = String(m.chat.id); let text = String(m.text).trim().slice(0, 500); const own = await owner();
+  if (m.chat.type === "private" && (/^\/login(@\w+)?$/i.test(text) || /^\/start\s+bind_/i.test(text))) { // CRM panel sign-in via Telegram: handled by crm-admin
+    try {
+      const r = await fetch(SB + "/functions/v1/crm-admin", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "tg", token: await priv("cron_token"), text, chat_type: m.chat.type, from: { id: m.from?.id, username: m.from?.username, first_name: m.from?.first_name } }) });
+      const j = await r.json().catch(() => ({})); if (j?.reply) await tg("sendMessage", { chat_id: chat, text: String(j.reply).slice(0, 4000) });
+    } catch (_) { await tg("sendMessage", { chat_id: chat, text: "Не удалось связаться с панелью. Попробуйте ещё раз через минуту." }); }
+    return;
+  }
   const mm = text.match(/^\/start(?:@\w+)?\s+([a-f0-9]{8,})$/i);
   if (mm) { // a valid one-time code (re)binds the chat, e.g. moving reports from a private chat to a team group
     const code = await priv("tg_pair_code");
@@ -469,7 +476,7 @@ async function onAdmin(body: any) {
   }
   if (a === "pair") { if (!env("TG_TOKEN")) throw new Error("Сначала добавьте секрет TG_TOKEN"); const code = rnd(6); await setPriv("tg_pair_code", code + ":" + (Date.now() + 60 * 60e3)); const me = await tg("getMe", {}); await setPriv("tg_bot_username", me.username); return { code, bot: me.username, link: `https://t.me/${me.username}?start=${code}`, group_link: `https://t.me/${me.username}?startgroup=${code}` }; }
   if (a === "unpair") { await setPriv("tg_owner_chat", null); return { ok: true }; }
-  if (a === "webhook") { let sec = await priv("tg_webhook_secret"); if (!sec) { sec = rnd(24); await setPriv("tg_webhook_secret", sec); } await tg("setWebhook", { url: SB + "/functions/v1/ai-analyst/tg", secret_token: sec, allowed_updates: ["message"], drop_pending_updates: true }); await tg("setMyCommands", { commands: [["day", "Отчёт за вчера"], ["link", "Создать ссылку и QR-код"], ["links", "Какие ссылки и QR работают"], ["today", "Сегодня"], ["week", "Прошлая неделя"], ["month", "Прошлый месяц"], ["hot", "Горячие посетители"], ["seo", "Поиск Google"], ["status", "Подключения"], ["help", "Помощь"]].map(([command, description]) => ({ command, description })) }); return { ok: true }; }
+  if (a === "webhook") { let sec = await priv("tg_webhook_secret"); if (!sec) { sec = rnd(24); await setPriv("tg_webhook_secret", sec); } await tg("setWebhook", { url: SB + "/functions/v1/ai-analyst/tg", secret_token: sec, allowed_updates: ["message"], drop_pending_updates: true }); await tg("setMyCommands", { commands: [["day", "Отчёт за вчера"], ["login", "Код для входа в панель"], ["link", "Создать ссылку и QR-код"], ["links", "Какие ссылки и QR работают"], ["today", "Сегодня"], ["week", "Прошлая неделя"], ["month", "Прошлый месяц"], ["hot", "Горячие посетители"], ["seo", "Поиск Google"], ["status", "Подключения"], ["help", "Помощь"]].map(([command, description]) => ({ command, description })) }); return { ok: true }; }
   if (a === "chat") { const q = String(body.q || "").slice(0, 500); const r = await answer(q); await db("ai_chat", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ channel: "admin", question: q, answer: r.text, status: r.understood ? "answered" : "not_understood" }) }); return r; }
   if (a === "preview") { const k = ["day", "week", "month", "today", "7d", "30d"].includes(body.kind) ? body.kind : "day"; const [x, y] = period(k); return buildReport(["day", "week", "month"].includes(k) ? k : "manual", x, y); }
   if (a === "send_now") { return runReports(["day", "week", "month"].includes(body.kind) ? body.kind : "day"); }
