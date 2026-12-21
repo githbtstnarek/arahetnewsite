@@ -1027,11 +1027,11 @@ html.th-dark :root .fch button.on,html.th-dark .fch button.on{color:#F5A56B!impo
 .pkph .pkim>img,.mlk .mli>img,.jcard .jim>img,.srp>img,.hph:not(.hero .hph)>img{position:absolute;inset:0;width:100%;height:100%}
 .abi>img{height:240px}
 /* picker sliders (2026-12-17) */
-.pkr{display:grid;grid-template-columns:1fr 140px;gap:16px;align-items:end;margin-top:8px}
-.pkr input[type=range]{width:100%;height:44px;accent-color:#C2410C;margin:0;cursor:pointer}
-.pkr input[type=range]::-webkit-slider-thumb{width:28px;height:28px}
-.pkr .pkn input{font-size:16px;width:100%}
-@media(max-width:520px){.pkr{grid-template-columns:1fr}}
+.pksl{display:grid;grid-template-columns:1fr 140px;gap:16px;align-items:end;margin-top:8px}
+.pksl input[type=range]{width:100%;height:44px;accent-color:#C2410C;margin:0;cursor:pointer}
+.pksl input[type=range]::-webkit-slider-thumb{width:28px;height:28px}
+.pksl .pkn input{font-size:16px;width:100%}
+@media(max-width:520px){.pksl{grid-template-columns:1fr}}
 /* picker reset (2026-12-17) */
 .pkst{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .pkrst{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 4px;border:0;background:none;color:var(--mu);font:500 14px var(--sf,Inter),sans-serif;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
@@ -1079,3 +1079,46 @@ body.has-cmp .fabw{bottom:calc(148px + env(safe-area-inset-bottom))}
 body.has-cmp .ckb{bottom:calc(148px + env(safe-area-inset-bottom))}
 }
 @media(max-width:480px){.cmpbar{width:calc(100vw - 24px)}.cmpbar span{white-space:normal;flex:1;min-width:0;line-height:1.25;font-size:14px}.cmpbar .btn{flex:none}}
+
+/* search: coffee subscription promo (2026-12-21) */
+.sres a.spromo{background:#FFF4EC;border-radius:14px}.sres a.spromo b{color:#C2410C}html[data-theme=dark] .sres a.spromo{background:#3a2418}
+
+/* coffee subscription tariffs + coffee choice (2026-12-21) */
+.cst{gap:14px}.cstc{display:flex;flex-direction:column;gap:8px;text-align:left;font:inherit;color:inherit;background:var(--soft);border:2px solid transparent;border-radius:22px;padding:22px;cursor:pointer}
+.cstc b{font-size:20px}.cstk{font-size:15px}.cstp{font-size:24px;font-weight:700;font-family:'Inter Tight',Inter,sans-serif}.cstp small{font-size:14px;font-weight:500}
+.cstc.on{border-color:#C2410C;background:#FFF4EC}html[data-theme=dark] .cstc.on{background:#3a2418}
+.csc{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.cscc{display:flex;align-items:center;gap:12px;text-align:left;font:inherit;color:inherit;background:var(--soft);border:2px solid transparent;border-radius:16px;padding:10px 14px;cursor:pointer;min-height:64px}
+.cscc .th{width:44px;height:44px;flex:none;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:10px;background:#fff}.cscc .th img,.cscc .th svg{max-width:100%;max-height:100%}
+.cscc small{display:block;color:var(--mu,#6b625b);font-size:13px}.cscc.on{border-color:#C2410C}
+.cssum{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:18px;padding:18px 22px;border-radius:20px;background:var(--soft)}
+@media(max-width:1000px){.cst{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:520px){.cst{grid-template-columns:1fr}}
+
+/* Telegram contact + message field (2026-12-21) */
+.msg .tg{background:#2AABEE}
+.fld textarea{border:0;background:var(--fill);border-radius:12px;padding:12px 14px;font:16px var(--sf),sans-serif;color:var(--ink);resize:vertical;min-height:88px;width:100%;box-sizing:border-box}
+
+/* map buttons in brand styles (2026-12-21) */
+.btn.mapb{border-radius:12px!important;font-weight:600!important;gap:8px}
+.btn.mapb.mapg{background:#fff!important;color:#3C4043!important;border:1px solid #DADCE0!important;box-shadow:0 1px 2px rgba(60,64,67,.15)}
+.btn.mapb.mapg:hover{background:#F8F9FA!important}
+.btn.mapb.mapy{background:#FFCC00!important;color:#000!important;border:0!important}
+.btn.mapb.mapy:hover{background:#F5C400!important}
+.btn.mapb.mapy .bi path{fill:#FC3F1D}
+.btn.mapb.map2{background:#19AA1E!important;color:#fff!important;border:0!important}
+.btn.mapb.map2 .bi path{fill:#fff}.btn.mapb.map2 .bi text{fill:#19AA1E}
+.btn.mapb.map2:hover{background:#14921A!important}
+
+/* showroom photos as a carousel (2026-12-21) */
+.srcw{position:relative}
+.srcw .srg{display:flex!important;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-behavior:smooth}
+.srcw .srg::-webkit-scrollbar{display:none}
+.srcw .srp{flex:0 0 calc((100% - 20px)/2.2);scroll-snap-align:start}
+@media(max-width:700px){.srcw .srp{flex-basis:85%}}
+.srnv{position:absolute;top:50%;transform:translateY(-50%);z-index:2;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:#26221F;font-size:26px;line-height:1;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.18);display:flex;align-items:center;justify-content:center;padding:0 0 3px}
+.srnv:hover{background:#fff}.srp0{left:8px}.srn1{right:8px}
+
+/* live coffee headlines (2026-12-21) */
+.lnews{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:10px;margin-top:16px}
+.lni{display:flex;flex-direction:column;gap:6px;padding:16px 18px;border-radius:16px;background:var(--soft);text-decoration:none;color:var(--ink)}
+.lni b{font-weight:600;line-height:1.35}.lni small{color:var(--mu,#6b625b);font-size:13px}.lni:hover b{color:#C2410C}
