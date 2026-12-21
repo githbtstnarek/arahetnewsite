@@ -118,7 +118,7 @@ const SRC=window.__SRC||{"products":[{"id":"c-tusker","cat":"coffee","brand":"Ar
 const CM={coffee:'coffee',auto:'machines',machines:'machines',super:'super',vending:'vending',acc:'acc'};
 const PUR=Object.fromEntries(SRC.purposes.map(p=>[p.id,p.name]));
 const BAGC={'c-tusker':['#2B1A12','#D9A55B'],'c-ivory':['#EFE6D8','#6B4423'],'c-pellini-assoluto':['#7A1820','#E7C27A'],'c-kimbo-gourmet':['#1B1A18','#D4AF5C']};
-const MILK={yes:'Есть',no:'Нет',check:'По запросу'},PAYV={yes:'Да',module:'Да',check:'Нет',no:'Нет'},SERV={staff:'Сотрудник за стойкой',self:'Самообслуживание',both:'Сотрудник или самообслуживание'};
+const MILK={yes:'Есть',no:'Нет',check:'По запросу'},PAYV={yes:'Да',module:'Да',check:'',no:'Нет'},SERV={staff:'Сотрудник за стойкой',self:'Самообслуживание',both:'Сотрудник или самообслуживание'};
 const AFITS={'a-cashless':['vending','snack','super'],'a-coin':['vending','snack','super'],'a-bill':['vending','snack','super'],'a-fridge':['machines','super'],'a-filter':['machines','super','vending','grinders']};
 const ITEMS=SRC.products.map(p=>{const cat=p.type==='Профессиональная рожковая'?'pro':CM[p.cat],acc=cat==='acc',k=p.type==='Уточнить'?'Ливанский кофе':p.type,sj=p.specs.join(' ');
  const t=acc?'ac':/Капсульн/.test(k)?'cp':/рожков/.test(k)?'pf':/Снеков/.test(k)?'sn':cat==='vending'?'vd':'sa';
@@ -228,7 +228,7 @@ const UGK={"machines": ["Чашек в день", "Молочные напитк
 const uval=(it,k)=>{const a=(it.sp||[]).find(x=>x[0]===k);if(a&&a[1])return a[1];const u=USP[it.id];return (u&&u[k])||''};
 const uspec=it=>UGK[it.cat]&&USP[it.id]?UGK[it.cat].map(k=>[k,uval(it,k)]).filter(r=>r[1]):null;
 function prodPage(id){const it=byId(id);if(!it)return catPage('coffee');const c=CATS[it.cat],cof=it.cat==='coffee',nm=(nob(it)?'':it.b+' ')+it.n;
- const sp=[...(it.cat!=='acc'?[['Бренд',it.b]]:[]),['Тип',it.k],...(cof&&it.bl?[['Бленд',it.bl]]:[]),...(cof&&it.w?[['Единица продажи',it.w==='кг'?'1 кг':it.w]]:[]),...(uspec(it)||it.sp||[]),...(it.pu&&it.pu.length?[['Назначение',it.pu]]:[])];
+ const sp=[...(it.cat!=='acc'?[['Бренд',it.b]]:[]),['Тип',it.k],...(cof&&it.bl?[['Бленд',it.bl]]:[]),...(cof&&it.w?[['Единица продажи',it.w==='кг'?'1 кг':it.w]]:[]),...(uspec(it)||it.sp||[]).filter(r=>r[1]),...(it.pu&&it.pu.length?[['Назначение',it.pu]]:[])];
  const acc=['machines','pro','super','vending','snack','zones','grinders'].includes(it.cat)?ACC.filter(a=>a.fits.includes(it.cat==='zones'||it.cat==='pro'||it.cat==='caps'?'machines':it.cat)&&(it.t!=='pf'||a.ai!=='Оплата')&&(!a.fb||a.fb===it.b||it.b.startsWith(a.fb))).sort((x,y)=>(!!y.fb)-(!!x.fb)).slice(0,6):[];
  const sim=ALL.filter(x=>x!==it&&x.cat===it.cat&&x.k===it.k).concat(ALL.filter(x=>x!==it&&x.cat===it.cat&&x.k!==it.k)).slice(0,4);
  const nz=x=>String(x||'').replace(/[.։]\s*$/,'').trim(),ft=(UFT[it.id]&&USP[it.id]?UFT[it.id]:(it.ft||[])).filter(x=>nz(x)!==nz(it.u||it.d));
