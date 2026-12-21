@@ -6,8 +6,15 @@ import qrcode from "./qr.ts";
 const SB = Deno.env.get("SUPABASE_URL")!;
 const SRK = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const ANON = Deno.env.get("SUPABASE_ANON_KEY") || "";
-const env = (k: string) => (Deno.env.get(k) || "").trim();
-const SITE = env("SITE_URL") || "https://githbtstnarek.github.io/arahetnewsite/";
+// Function secrets win; otherwise keys saved from the CRM panel (ai_private 'secret:<NAME>', service-role only).
+let SEC: Record<string, string> = {}; let SEC_AT = 0;
+const env = (k: string) => (Deno.env.get(k) || SEC[k] || "").trim();
+async function loadSecrets() {
+  if (Date.now() - SEC_AT < 60e3) return;
+  try { const r = await fetch(Deno.env.get("SUPABASE_URL") + "/rest/v1/ai_private?select=k,v&k=like.secret:*", { headers: { apikey: Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, Authorization: "Bearer " + Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") } });
+    if (r.ok) { const m: Record<string, string> = {}; for (const x of await r.json()) m[String(x.k).slice(7)] = x.v; SEC = m; SEC_AT = Date.now(); } } catch { /* keep previous */ }
+}
+const SITE = (Deno.env.get("SITE_URL") || "").trim() || "https://githbtstnarek.github.io/arahetnewsite/";
 const TZ = "Asia/Yerevan";
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, content-type, apikey, x-ai-token", "Access-Control-Allow-Methods": "POST, OPTIONS" };
 const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: { ...CORS, "Content-Type": "application/json", "Cache-Control": "no-store" } });
@@ -483,6 +490,7 @@ async function onLocal(req: Request, body: any) {
 export const _test = { buildReport, answer, hypotheses, period, onTelegram, runAlerts, runReports, parsePeriod };
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
+  await loadSecrets();
   const path = new URL(req.url).pathname.replace(/^.*\/ai-analyst/, "") || "/";
   try {
     if (path === "/tg" && req.method === "POST") {
