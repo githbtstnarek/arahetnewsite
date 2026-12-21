@@ -136,6 +136,64 @@ function seoBlock(rows: any[]) {
 function visitorLine(p: any) {
   return `• ${p.visitor_id.slice(0, 10)} — ${p.score}/100, ${p.stage}; источник ${p.src_first}${p.campaign ? " / " + p.campaign : ""}; ${p.device || "?"}, ${p.lang || "?"}${p.tz ? ", " + p.tz : ""}; интерес: ${p.interest}${p.segment ? "; сценарий: " + p.segment : ""}${p.exit_hint ? "; предположение о причине ухода: " + p.exit_hint : ""}`;
 }
+/* ---------------- plain-language report (Narek: «очень много непонятного») ---------------- */
+const SRCRU: Record<string, string> = { direct: "напрямую (набрали адрес или из закладок)", google: "из поиска Google", yandex: "из поиска Яндекс", bing: "из поиска Bing", instagram: "из Instagram", facebook: "из Facebook", linkedin: "из LinkedIn", tiktok: "из TikTok", telegram: "из Telegram", whatsapp: "из WhatsApp", referral: "по ссылке с другого сайта", email: "из письма" };
+const DEVRU: Record<string, string> = { desktop: "с компьютера", phone: "с телефона", tablet: "с планшета" };
+const CONRU: Record<string, string> = { click_phone: "на телефон", click_whatsapp: "на WhatsApp", click_telegram: "на Telegram", click_email: "на почту", messenger_menu: "на кнопку мессенджеров" };
+const FLDRU: Record<string, string> = { n: "Имя", p: "Телефон", c: "Компания", a: "Адрес", e: "Почта", i: "Что интересует", t: "Тип", v: "Объём" };
+const PAGERU: Record<string, string> = { home: "Главная", shop: "Каталог", sub: "Подписка на кофемашину", coffeesub: "Подписка на кофе", install: "Установка у клиента", contacts: "Контакты", about: "О нас", service: "Сервис", brands: "Бренды", journal: "Журнал", faq: "Вопросы", picker: "Подбор кофемашины" };
+const pg = (k: string) => PAGERU[k] || (k?.startsWith("c-") ? "раздел каталога «" + k.slice(2) + "»" : k?.startsWith("p-") ? "карточка товара" : k?.startsWith("seg-") ? "страница решения «" + k.slice(4) + "»" : k || "?");
+const src = (k: string) => { const b = String(k || "direct").toLowerCase(); const hit = Object.keys(SRCRU).find((x) => b.includes(x)); return hit ? SRCRU[hit] : b; };
+const chg = (a: number, b: number) => !b ? "" : a === b ? " (столько же, как в прошлый раз)" : ` (${a > b ? "больше" : "меньше"}, чем в прошлый раз, на ${Math.abs(Math.round((a / b - 1) * 100))}%)`;
+const PERIODRU: Record<string, string> = { day: "за вчера", week: "за прошлую неделю", month: "за прошлый месяц", manual: "" };
+function plainHot(p: any, i: number) {
+  const segs = (p.segment || "").split(",").map((x: string) => x.trim()).filter(Boolean).slice(0, 2).join(", ");
+  return `${i + 1}) Интерес ${p.score} из 100. ${p.stage}. Пришёл ${src(p.src_first)}, ${DEVRU[p.device] || "устройство неизвестно"}.` + (p.interest && p.interest !== "мало данных" ? ` Смотрел: ${p.interest}.` : "") + (segs ? ` Интересовался: ${segs}.` : "") + (p.exit_hint ? ` Почему мог уйти (догадка): ${p.exit_hint.toLowerCase().replace(/поле: (\w+)/, (_: string, f: string) => "поле «" + (FLDRU[f] || f) + "»")}.` : "");
+}
+function plainTips(s: Stats, daily: any[] = []): string[] {
+  const t: string[] = []; const ses = s.sessions || 0;
+  const ex = (s.exits || [])[0]; if (ex && ses >= 5 && ex.n / ses > 0.3) t.push(`Многие уходят со страницы «${pg(ex.k)}» (${Math.round(ex.n / ses * 100)}% визитов). Стоит проверить, понятно ли там, что делать дальше: кнопка заявки, цена, телефон.`);
+  const fa: Record<string, number> = {}; for (const f of s.form_abandon || []) fa[f.field || "?"] = (fa[f.field || "?"] || 0) + f.n;
+  const top1 = Object.entries(fa).sort((a, b) => b[1] - a[1])[0]; if (top1) t.push(`Люди начинают заполнять заявку и бросают на поле «${FLDRU[top1[0]] || top1[0]}» (${top1[1]} раз). Возможно, форму стоит упростить.`);
+  const lcp = Number(s.vitals?.LCP || 0), cls = Number(s.vitals?.CLS || 0);
+  if (lcp > 2500 || cls > 0.1) t.push("Сайт загружается чуть медленнее нормы" + (cls > 0.1 ? ", и блоки немного «прыгают» при загрузке" : "") + ". Это техническая задача, её можно поручить мне.");
+  if ((s.errors || []).length) t.push(`На сайте были технические ошибки (${(s.errors as any[]).reduce((a, e) => a + e.n, 0)} раз). Их нужно исправить, можно поручить мне.`);
+  if (s.uptime?.fail) t.push(`Сайт ${s.uptime.fail} раз не открывался при проверке.`);
+  if (s.search_empty) t.push(`${s.search_empty} раз поиск по сайту ничего не нашёл: стоит добавить популярные названия.`);
+  const dev = s.devices || {}; const mob = dev.phone || 0, all = Object.values(dev).reduce((a: number, b: any) => a + b, 0) as number;
+  if (all >= 10 && mob / all > 0.6 && (s.contacts || 0) + (s.leads || 0) === 0) t.push("Большинство заходит с телефона, но никто не звонит и не пишет. Стоит проверить, удобно ли нажать «позвонить» на телефоне.");
+  const lost = (s.hot || []).filter((x: any) => !x.lead).length; if (lost) t.push(`Очень заинтересованных, но без заявки: ${lost}. Что их могло остановить, написано выше в разделе 🔥.`);
+  const it = (s.items || [])[0]; if (it && it.views >= 3) t.push(`Чаще всего смотрят «${it.k}». Стоит держать её в наличии и иметь готовое предложение.`);
+  if (ses < 30) t.push(`Посещений пока мало (${ses}), поэтому эти выводы приблизительные.`);
+  return t;
+}
+function plainSummary(kind: string, a: string, b: string, s: Stats, plat: any[], daily: any[]) {
+  const p = s.prev || {}; const ses = s.sessions || 0, leads = s.leads || 0, hot = (s.hot || []) as any[];
+  const head = `📊 Arahet · отчёт ${PERIODRU[kind] || ""} (${span(a, b)})`.replace("  ", " ");
+  const short = `Коротко: ${n(s.visitors)} чел. зашли на сайт, заявок ${leads ? n(leads) : "нет"}` + (hot.length ? `, ещё ${hot.length} чел. были близки к заявке.` : ".");
+  const devs = Object.entries(s.devices || {}).sort((x: any, y: any) => y[1] - x[1]).map(([k, v]) => `${DEVRU[k] || k} ${n(v)}`).join(", ");
+  const srcs = (s.sources || []).slice(0, 4).map((x: any) => `${src(x.k)} — ${n(x.n)}`).join("; ");
+  const cons = Object.entries(s.contacts_by || {}).map(([k, v]) => `${CONRU[k] || k} ${n(v)}`).join(", ");
+  const items = (s.items || []).slice(0, 5).map((x: any) => `• ${x.k} — ${x.views} раз`).join("\n");
+  const L: (string | null)[] = [head, "", short, "",
+    "👥 Посетители",
+    `• Заходов на сайт: ${n(ses)}${chg(ses, p.sessions)}`,
+    `• Разных людей: ${n(s.visitors)}, из них вернулись повторно: ${n(s.returning)}`,
+    devs ? `• Заходили ${devs}` : null,
+    srcs ? `• Откуда пришли: ${srcs}` : null,
+    "", "📩 Заявки и звонки",
+    `• Отправили заявку: ${n(leads)}`,
+    s.form_starts ? `• Начали заполнять заявку, но не отправили: ${n(Math.max(0, (s.form_starts || 0) - leads))}` : null,
+    `• Нажали ${cons ? cons : "на контакты: 0"}`,
+    items ? "\n☕ Что смотрели чаще всего\n" + items : null,
+    hot.length ? "\n🔥 Были близки к заявке\n" + hot.slice(0, 5).map(plainHot).join("\n") + "\nИмён и телефонов этих людей у нас нет, видим только их действия на сайте." : null,
+  ];
+  const tips = plainTips(s, daily);
+  if (tips.length) L.push("", "💡 Что можно улучшить (наши догадки, не факты)", ...tips.map((x) => "• " + x));
+  const pl = (plat || []).filter((r: any) => r.status === "ok"); if (pl.length) L.push("", "📱 Соцсети и Google", platformBlock(plat));
+  L.push("", "", `Подробнее: ${SITE}ai/  ·  команды: /day /week /hot`);
+  return L.filter((x) => x !== null).join("\n").replace(/\n{3,}/g, "\n\n");
+}
 async function buildReport(kind: string, a: string, b: string) {
   const [s, daily, plat] = await Promise.all([
     rpc("ai_period_stats", { p_from: startOf(a).toISOString(), p_to: startOf(b).toISOString() }) as Promise<Stats>,
@@ -155,7 +213,7 @@ async function buildReport(kind: string, a: string, b: string) {
     "Ошибки JS:", ...(s.errors || []).map((e: any) => `  ${e.n}× ${e.msg} @ ${e.src}`), "Web Vitals p75: " + JSON.stringify(s.vitals || {}),
     "Потенциально потерянные:", ...(s.lost || []).map(visitorLine), "Все горячие:", ...(s.hot || []).map(visitorLine),
     "", "Как читать: «факт» — посчитано по событиям сайта и API платформ. «Предположение» — правило, его надо проверить. Балл интереса — приоритет для менеджера, не вероятность покупки."].join("\n");
-  return { summary, detail, stats: s };
+  return { summary: plainSummary(kind, a, b, s, plat, daily), detail, stats: s };
 }
 
 /* ---------------- natural-language questions (rule engine over the same facts) ---------------- */
@@ -185,21 +243,21 @@ async function answer(question: string): Promise<{ text: string; facts: any; und
   const s: Stats = await rpc("ai_period_stats", { p_from: startOf(a).toISOString(), p_to: startOf(b).toISOString() });
   const out: string[] = []; let hit = false;
   const add = (re: RegExp, f: () => string) => { if (re.test(q)) { out.push(f()); hit = true; } };
-  add(/сколько|посещ|визит|трафик|посетител|людей|пользовател/, () => `Визиты ${label}: ${n(s.sessions)} ${delta(s.sessions, s.prev?.sessions)}, посетителей ${n(s.visitors)}, вернулись ${n(s.returning)}.`);
-  add(/откуда|источник|канал|реклам|utm|кампан|публикац|instagram|инстаграм|facebook|фейсбук|linkedin|tiktok|тикток|телеграм|telegram/, () => `Источники ${label}: ${top(s.sources, "k", "n", 8)}.${(s.campaigns || []).length ? "\nПо публикациям/кампаниям: " + top(s.campaigns, "k", "n", 8) : " Публикаций с UTM-метками не было."}`);
-  add(/товар|модел|смотр|оборудован|кофемаш|интерес|популяр|прогноз/, () => `Товары ${label} (просмотры / открыли цену / в сравнение): ${(s.items || []).slice(0, 8).map((x: any) => `${x.k} ${x.views}/${x.price}/${x.cmp}`).join("; ") || "нет просмотров"}.\nИнтерес по профилям: ${top(s.interest, "k", "n", 5)}.`);
-  add(/лид|горяч|балл|скоринг|score|клиент|кто\b/, () => `Горячие (≥70) ${label}: ${(s.hot || []).length}.\n${(s.hot || []).slice(0, 8).map(visitorLine).join("\n") || "нет"}`);
-  add(/ушел|ушли|уход|выход|потер|бросил|отказ/, () => `Страницы выхода без заявки ${label}: ${top(s.exits, "k", "n", 6)}.\nБрошенные формы: ${(s.form_abandon || []).map((f: any) => `${f.form}/${f.field} ${f.n}`).join("; ") || "нет"}.\nПотенциально потерянные (высокий балл без заявки):\n${(s.lost || []).slice(0, 6).map(visitorLine).join("\n") || "нет"}`);
-  add(/заявк|конверс|продаж|форм|контакт|звон|whatsapp|ватсап/, () => `Заявки ${label}: ${n(s.leads)} (в CRM ${n(s.leads_crm)}), начали форму ${n(s.form_starts)}, контакты ${n(s.contacts)} (${obj(s.contacts_by)}). Конверсия в заявку ${pct(s.leads, s.sessions)}.`);
+  add(/сколько|посещ|визит|трафик|посетител|людей|пользовател/, () => `${label[0].toUpperCase() + label.slice(1)}: заходов на сайт ${n(s.sessions)}${chg(s.sessions, s.prev?.sessions)}, разных людей ${n(s.visitors)}, вернулись повторно ${n(s.returning)}.`);
+  add(/откуда|источник|канал|реклам|utm|кампан|публикац|instagram|инстаграм|facebook|фейсбук|linkedin|tiktok|тикток|телеграм|telegram/, () => `Откуда пришли ${label}: ${(s.sources || []).slice(0, 8).map((x: any) => `${src(x.k)} — ${n(x.n)}`).join("; ") || "нет данных"}.${(s.campaigns || []).length ? "\nПо публикациям/кампаниям: " + top(s.campaigns, "k", "n", 8) : " Публикаций с UTM-метками не было."}`);
+  add(/товар|модел|смотр|оборудован|кофемаш|интерес|популяр|прогноз/, () => `Что смотрели ${label}:\n${(s.items || []).slice(0, 8).map((x: any) => `• ${x.k}: открывали ${x.views} раз` + (x.price ? `, смотрели цену ${x.price}` : "") + (x.cmp ? `, сравнивали ${x.cmp}` : "")).join("\n") || "никто ничего не открывал"}`);
+  add(/лид|горяч|балл|скоринг|score|клиент|кто\b/, () => `Были близки к заявке ${label}: ${(s.hot || []).length}.\n${(s.hot || []).slice(0, 8).map(plainHot).join("\n") || "никого"}`);
+  add(/ушел|ушли|уход|выход|потер|бросил|отказ/, () => `С каких страниц уходили без заявки ${label}: ${(s.exits || []).slice(0, 6).map((x: any) => `${pg(x.k)} — ${n(x.n)}`).join("; ") || "нет данных"}.\nБрошенные формы: ${(s.form_abandon || []).map((f: any) => `на поле «${FLDRU[f.field] || f.field}» ${f.n} раз`).join("; ") || "нет"}.\nОчень заинтересованные, но без заявки:\n${(s.lost || []).slice(0, 6).map(plainHot).join("\n") || "нет"}`);
+  add(/заявк|конверс|продаж|форм|контакт|звон|whatsapp|ватсап/, () => `Заявки ${label}: отправили ${n(s.leads)}, начали заполнять ${n(s.form_starts)}, нажали на контакты ${n(s.contacts)}${Object.keys(s.contacts_by || {}).length ? " (" + Object.entries(s.contacts_by).map(([k, v]) => `${CONRU[k] || k} ${v}`).join(", ") + ")" : ""}.`);
   add(/устройств|телефон|мобил|компьют|браузер|экран|язык|географ|город|стран/, () => `Устройства: ${obj(s.devices)}. Языки: ${obj(s.langs)}. Браузеры: ${top(s.browsers, "k", "n", 5)}. Часовые пояса: ${top(s.tz, "k", "n", 5)}. Город и страну точнее показывают GA4 и Clarity.`);
   add(/страниц|время|долго|прокрут|скролл/, () => `Страницы (просмотры, среднее активное время): ${(s.pages || []).slice(0, 8).map((p: any) => `${p.k} ${p.views} (${p.sec ?? "—"} с)`).join("; ")}. Прокрутка: ${obj(s.scroll)}.`);
-  add(/ошибк|техн|скорост|аномал|сломал|не работ|vitals|аптайм|доступн/, () => `Ошибки JS: ${(s.errors || []).map((e: any) => `${e.n}× ${e.msg}`).join("; ") || "нет"}. Web Vitals p75: ${JSON.stringify(s.vitals || {})}. Мониторинг: ${s.uptime?.checks || 0} проверок, сбоев ${s.uptime?.fail || 0}.`);
+  add(/ошибк|техн|скорост|аномал|сломал|не работ|vitals|аптайм|доступн/, () => `Технические ошибки на сайте ${label}: ${(s.errors || []).reduce((a: number, e: any) => a + e.n, 0) || "не было"}.\nСкорость: ${Number(s.vitals?.LCP || 0) > 2500 ? "загружается чуть медленнее нормы" : s.vitals?.LCP ? "в норме" : "нет данных"}.\nДоступность: сайт проверяли ${s.uptime?.checks || 0} раз, не открылся ${s.uptime?.fail || 0} раз.`);
   add(/сегмент|аудитор|офис|отел|кафе|азс|вендинг/, () => `Сценарии, которые выбирали посетители ${label}: ${obj(s.segments)}. Это выбор на сайте, а не данные о компании посетителя.`);
   add(/сравн/, () => `Сравнения ${label}: ${(s.items || []).filter((x: any) => x.cmp).map((x: any) => `${x.k} ${x.cmp}`).join("; ") || "не было"}.`);
   add(/seo|поиск|google|гугл|запрос/, () => "SEO: используйте /seo — данные Search Console приходят с задержкой 2–3 дня.");
-  add(/совет|рекоменд|улучш|ux|ui|что делать|что исправ/, () => "Рекомендации (предположения):\n" + (hypotheses(s).map((x) => "– " + x).join("\n") || "– Явных проблем по данным нет."));
+  add(/совет|рекоменд|улучш|ux|ui|что делать|что исправ/, () => "Что можно улучшить (наши догадки):\n" + (plainTips(s).map((x) => "– " + x).join("\n") || "– Явных проблем по данным нет."));
   if (!hit) return { text: `Не понял вопрос. Примеры:\n— сколько посетителей вчера?\n— откуда приходят за неделю?\n— какие кофемашины смотрят?\n— кто горячий клиент?\n— где уходят с сайта?\n— есть ошибки?\n— что улучшить?\n— карточка посетителя ab12cd34\nКоманды: /day /week /month /hot /seo /status`, facts: null, understood: false };
-  return { text: "ФАКТЫ " + label + "\n" + out.join("\n\n") + "\n\nИсточник: события сайта Arahet (Supabase).", facts: s, understood: true };
+  return { text: out.join("\n\n"), facts: s, understood: true };
 }
 
 /* ---------------- platform collectors (read-only) ---------------- */
@@ -316,7 +374,7 @@ async function runAlerts() {
   const list = await rpc("ai_alert_candidates", { p_minutes: 15 }) as any[]; const out: any[] = [];
   for (const p of list) {
     const lead = await db(`crm_leads?select=id,status,created_at&visitor_id=eq.${encodeURIComponent(p.visitor_id)}&order=created_at.desc&limit=1`).catch(() => []);
-    const text = `🔥 ARAHET · Высокий интерес ${p.score}/100\n\nФАКТЫ\n${visitorLine(p)}\nВизитов: ${p.sessions}, активное время ${p.active_s} с, страниц ${p.pages}, последняя «${p.last_page || "?"}».\nПочему такой балл: ${(p.reasons || []).map((r: any) => r.label + " +" + r.w).join(", ")}.\n${lead?.[0] ? `В CRM есть заявка от этого браузера (статус: ${lead[0].status}).` : "Заявки в CRM от этого браузера нет."}\nЗапись в Clarity: фильтр Custom tag arahet_sid = ${(p.sids || []).slice(-1)[0]}\n\nБалл — приоритет для менеджера, не вероятность покупки. Личность посетителя неизвестна.\nКарточка: ${SITE}ai/#v=${encodeURIComponent(p.visitor_id)}`;
+    const text = `🔥 Сейчас на сайте заинтересованный посетитель (интерес ${p.score} из 100)\n\n${plainHot(p, 0).replace(/^1\) /, "")}\nНа сайте был ${p.sessions} раз(а), смотрел ${p.pages} стр., последняя: «${pg(p.last_page)}».\nЧто он делал: ${(p.reasons || []).map((r: any) => r.label.toLowerCase()).join(", ")}.\n${lead?.[0] ? "Он уже оставил заявку, она в CRM." : "Заявку пока не оставил."}\n\nКто это, мы не знаем: имени и телефона нет.\nПодробнее: ${SITE}ai/#v=${encodeURIComponent(p.visitor_id)}`;
     let ok = true; try { await say(chat, text); } catch { ok = false; }
     await db("ai_alerts?on_conflict=visitor_id", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify({ visitor_id: p.visitor_id, sent_at: new Date().toISOString(), score: p.score, ok }) });
     out.push({ v: p.visitor_id, ok });
