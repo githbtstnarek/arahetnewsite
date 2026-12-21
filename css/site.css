@@ -1067,3 +1067,6 @@ html[data-theme=dark] .hty{color:#F5A56B}
 .ddark + .band[style*="padding-top:0"]{padding-top:clamp(40px,6vw,72px)!important}
 .ft .bot{flex-wrap:wrap;row-gap:6px}
 .ft .bot .ic.thm{width:auto!important;min-width:44px;max-width:100%;margin-right:0!important}
+
+/* accessory explanation under name (2026-12-21) */
+.aon .axp{display:block;font-style:normal;font-size:13px;line-height:1.35;color:var(--mu,#6b625b);margin:2px 0 3px}
