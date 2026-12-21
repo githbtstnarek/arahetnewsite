@@ -39,7 +39,8 @@ let n=0;for(const r of all)for(const L of LANGS){const d=pages[r][L];const url=S
  h=h.replace(/<title>[^<]*<\/title>/,`<title>${esc(d.title)}</title>`).replace(/<meta name="description" content="[^"]*">/,`<meta name="description" content="${esc(d.desc)}">`).replace(/<meta name="claude:search"[^>]*>\n?/,'');
  h=h.replace(/<link rel="canonical"[^>]*>/,`<link rel="canonical" href="${url}">`).replace(/(<link rel="alternate" hreflang="[^"]+" href="[^"]*">)+/,alt(r));
  h=h.replace(/<meta property="og:locale" content="[^"]*">/,`<meta property="og:locale" content="${LOC[L]}"><meta property="og:url" content="${url}">`).replace(/<meta property="og:title" content="[^"]*">/,`<meta property="og:title" content="${esc(d.title)}">`).replace(/<meta property="og:description" content="[^"]*">/,`<meta property="og:description" content="${esc(d.desc)}">`);
- if(d.img&&(r.startsWith('p-')||r.startsWith('j-')))h=h.replace(/<meta property="og:image" content="[^"]*">/,`<meta property="og:image" content="${SITE}${d.img.replace(/^https?:\/\/[^/]+\//,'').replace(/^index\.html/,'')}">`);
+ if(r.startsWith('p-')&&fs.existsSync('img/og/'+r.slice(2)+'.jpg'))h=h.replace(/<meta property="og:image" content="[^"]*">/,`<meta property="og:image" content="${SITE}img/og/${r.slice(2)}.jpg">`);
+ else if(d.img&&(r.startsWith('p-')||r.startsWith('j-')))h=h.replace(/<meta property="og:image" content="[^"]*">/,`<meta property="og:image" content="${SITE}${d.img.replace(/^https?:\/\/[^/]+\//,'').replace(/^index\.html/,'')}">`);
  if(ld.length)h=h.replace('</head>',ld.map(x=>`<script type="application/ld+json">${JSON.stringify(x)}</script>`).join('')+'\n</head>');
  h=h.replace(/<main id="app" tabindex="-1">[\s\S]*?<\/main>/,()=>`<main id="app" tabindex="-1">${d.html}</main>`);
  const f=path.join(L,d.path,'index.html');fs.mkdirSync(path.dirname(f),{recursive:true});fs.writeFileSync(f,h);n++;
