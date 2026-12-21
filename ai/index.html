@@ -60,6 +60,7 @@ pre.rep{white-space:pre-wrap;font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,mon
 </head>
 <body>
 <div id="root"></div>
+<script src="qrcode.js"></script>
 <script>
 'use strict';
 const SB='https://gjpzofjgrmqxtsppjdpo.supabase.co',KEY='sb_publishable_-eJR4l9VLD8qhDlb5PpOUA_tUVCrPh0',FN=SB+'/functions/v1/ai-analyst/admin';
@@ -85,7 +86,7 @@ const iso=s=>at(s).toISOString();
 function periodBar(){const [a,b]=range();return `<div class="row" style="margin:10px 0 4px"><select class="f" id="pk">${[['today','Сегодня'],['yday','Вчера'],['7d','7 дней'],['30d','30 дней'],['90d','90 дней'],['custom','Свой период']].map(([k,n])=>`<option value="${k}"${P.k===k?' selected':''}>${n}</option>`).join('')}</select>${P.k==='custom'?`<input class="f" type="date" id="pa" value="${a}"><input class="f" type="date" id="pb" value="${add(b,-1)}">`:''}<span class="mu sm">${a.split('-').reverse().join('.')} — ${add(b,-1).split('-').reverse().join('.')}, Ереван</span></div>`}
 function bindPeriod(){const set=()=>{sessionStorage.setItem('ai-p',JSON.stringify(P));render()};$('#pk').onchange=e=>{P={k:e.target.value,a:P.a,b:P.b};if(P.k==='custom'&&!P.a){const [a,b]=range();P.a=add(ymd(new Date()),-6);P.b=ymd(new Date())}set()};if($('#pa')){$('#pa').onchange=e=>{P.a=e.target.value;set()};$('#pb').onchange=e=>{P.b=e.target.value;set()}}}
 
-const TABS=[['ov','Обзор'],['vis','Посетители'],['rep','Отчёты'],['chat','Чат с ИИ'],['plat','Платформы'],['set','Настройки']];
+const TABS=[['ov','Обзор'],['vis','Посетители'],['rep','Отчёты'],['chat','Чат с ИИ'],['link','Ссылки и QR'],['plat','Платформы'],['set','Настройки']];
 let TAB=(location.hash.slice(1).split('=')[0]||'ov');if(location.hash.startsWith('#v='))TAB='vis';
 function render(){if(!S)return login();if(!TABS.some(t=>t[0]===TAB))TAB='ov';
  $('#root').innerHTML=`<header><div class="w"><div class="top"><div class="logo">Arahet <span>AI Analytics</span></div><div class="sp"></div><a class="btn hide-m" href="${esc(SITE)}crm/">CRM</a><a class="btn hide-m" href="${esc(SITE)}" target="_blank" rel="noopener">Сайт</a><button class="btn" id="lo">Выйти</button></div><nav class="tabs" role="tablist">${TABS.map(([k,n])=>`<button class="tab" role="tab" aria-selected="${k===TAB}" data-t="${k}">${n}</button>`).join('')}</nav></div></header><main class="w" id="m"><p class="mu">Загружаю…</p></main><div class="dr" id="dr"><div class="drb" id="drb"></div></div>`;
@@ -102,6 +103,35 @@ const pct=(a,b)=>b?(a/b*100).toFixed(1)+'%':'—';
 const dlt=(a,b)=>b?`${a>=b?'+':''}${Math.round((a/b-1)*100)}% к прошлому периоду`:'';
 
 const PAGES={
+async link(){
+ const PL=[['machine','qr','QR на кофемашине'],['instagram','social','Instagram'],['facebook','social','Facebook'],['linkedin','social','LinkedIn'],['tiktok','social','TikTok'],['telegram','social','Telegram'],['whatsapp','messenger','WhatsApp-рассылка'],['email','email','Письмо / рассылка'],['google','cpc','Реклама Google'],['yandex','cpc','Реклама Яндекс'],['leaflet','qr','Листовка (QR)'],['card','qr','Визитка (QR)'],['banner','qr','Баннер / плакат (QR)'],['expo','qr','Выставка (QR)'],['partner','referral','Сайт партнёра'],['other','other','Другое']];
+ const PG=[['','Главная'],['#sub','Подписка на кофемашину'],['#coffeesub','Подписка на кофе'],['#shop','Каталог'],['#install','Установка у клиента'],['#c-coffee','Кофе'],['#c-machines','Кофемашины'],['#contacts','Шоурум и контакты']];
+ const TR={а:'a',б:'b',в:'v',г:'g',д:'d',е:'e',ё:'e',ж:'zh',з:'z',и:'i',й:'y',к:'k',л:'l',м:'m',н:'n',о:'o',п:'p',р:'r',с:'s',т:'t',у:'u',ф:'f',х:'h',ц:'ts',ч:'ch',ш:'sh',щ:'sch',ъ:'',ы:'y',ь:'',э:'e',ю:'yu',я:'ya'};
+ const slug=t=>String(t||'').toLowerCase().split('').map(c=>TR[c]??c).join('').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40);
+ const [a,b]=range();const [st,links]=await Promise.all([rpc('ai_links_stats',{p_from:iso(a),p_to:iso(b)}),api('ai_links?select=*&order=created_at.desc&limit=200')]);
+ const seen=new Set(st.map(r=>r.source+'|'+r.campaign));const rows=st.concat(links.filter(l=>!seen.has(l.source+'|'+l.campaign)).map(l=>({source:l.source,campaign:l.campaign,name:l.name,sessions:0,visitors:0,item_views:0,contacts:0,form_starts:0,leads:0})));
+ const plName=k=>(PL.find(x=>x[0]===k)||[0,0,k])[2];const best=rows.length>1?rows.slice().sort((x,y)=>(y.leads*10+y.contacts*3+y.sessions)-(x.leads*10+x.contacts*3+x.sessions))[0]:null;
+ $('#m').innerHTML=`<h2>Ссылки и QR-коды</h2><p class="mu sm">Сделайте отдельную ссылку для каждого поста, рассылки или листовки. Тогда в отчётах будет видно, сколько людей пришло именно оттуда. Для печати используйте QR-код.</p>
+ <div class="card"><div class="row" style="flex-wrap:wrap;gap:8px">
+ <label class="sm">Где разместите<br><select class="f" id="lk-s">${PL.map(([k,m,n])=>`<option value="${k}|${m}">${esc(n)}</option>`).join('')}</select></label>
+ <label class="sm">Название: пост, листовка или место кофемашины<br><input class="f" id="lk-c" maxlength="60" placeholder="Например: Офис Ucom, 3 этаж" style="min-width:240px"></label>
+ <label class="sm">Куда ведёт<br><select class="f" id="lk-p">${PG.map(([k,n])=>`<option value="${k}">${esc(n)}</option>`).join('')}</select></label>
+ <button class="btn pri" id="lk-go" style="align-self:flex-end">Создать</button></div>
+ <div id="lk-out" style="margin-top:12px"></div></div>
+ <h3>Какая ссылка или QR работает лучше</h3>${periodBar()}
+ ${best&&best.sessions?`<div class="card sm">🏆 Лучше всего работает: <b>${esc(best.name||best.campaign)}</b> (${esc(plName(best.source))}): заходов ${best.sessions}, звонков и сообщений ${best.contacts}, заявок ${best.leads}.</div>`:''}
+ ${tbl([{h:'Название',f:r=>`<b>${esc(r.name||r.campaign)}</b><br><span class="mu sm">${esc(plName(r.source))}</span>`},{h:'Сканов / заходов',n:1,f:r=>fmtN(r.sessions)},{h:'Людей',n:1,f:r=>fmtN(r.visitors)},{h:'Смотрели товары',n:1,f:r=>fmtN(r.item_views)},{h:'Звонки и сообщения',n:1,f:r=>fmtN(r.contacts)},{h:'Начали заявку',n:1,f:r=>fmtN(r.form_starts)},{h:'Заявки',n:1,f:r=>fmtN(r.leads)}],rows,{empty:'Ссылок пока нет. Создайте первую выше.'})}`;
+ bindPeriod();
+ $('#lk-go').onclick=()=>{const [src,med]=$('#lk-s').value.split('|');const name=$('#lk-c').value.trim();if(!name){$('#lk-c').focus();$('#lk-out').innerHTML='<p class="err">Напишите название, чтобы потом узнать эту ссылку в отчёте.</p>';return}
+  const camp=slug(name)||'link';const q=new URLSearchParams({utm_source:src,utm_medium:med,utm_campaign:camp});
+  const url=SITE+'?'+q.toString()+$('#lk-p').value;
+  const qr=qrcode(0,'M');qr.addData(url);qr.make();const cv=document.createElement('canvas');const cell=8,mg=4*cell,sz=qr.getModuleCount()*cell+mg*2;cv.width=cv.height=sz;const cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,sz,sz);cx.fillStyle='#000';for(let r=0;r<qr.getModuleCount();r++)for(let c=0;c<qr.getModuleCount();c++)if(qr.isDark(r,c))cx.fillRect(mg+c*cell,mg+r*cell,cell,cell);
+  const png=cv.toDataURL('image/png');
+  api('ai_links?on_conflict=source,campaign',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({source:src,medium:med,campaign:camp,name,page:$('#lk-p').value,url})}).catch(e=>console.warn(e));
+  $('#lk-out').innerHTML=`<p class="sm">Ссылка:</p><div class="row" style="gap:8px;flex-wrap:wrap"><input class="f" id="lk-u" readonly value="${esc(url)}" style="flex:1;min-width:260px"><button class="btn" id="lk-cp">Скопировать</button></div>
+  <div class="row" style="gap:16px;margin-top:12px;align-items:flex-start;flex-wrap:wrap"><img src="${png}" alt="QR-код" width="200" height="200" style="border:1px solid #ddd;border-radius:8px;image-rendering:pixelated"><div class="sm"><p>В отчёте будет видно как: <b>${esc(name)}</b></p><a class="btn" download="arahet-qr-${esc(camp)}.png" href="${png}">Скачать QR (PNG)</a><p class="mu">Для печати подходит любой размер от 2×2 см.</p></div></div>`;
+  $('#lk-cp').onclick=()=>{const u=$('#lk-u');u.select();(navigator.clipboard?navigator.clipboard.writeText(u.value):Promise.reject()).then(()=>$('#lk-cp').textContent='Скопировано ✓').catch(()=>document.execCommand('copy'))}};
+},
 async ov(){const [a,b]=range();const [s,d]=await Promise.all([rpc('ai_period_stats',{p_from:iso(a),p_to:iso(b)}),rpc('ai_daily',{p_days:30})]);
  const t0=ymd(new Date()),days=[];for(let i=29;i>=0;i--){const k=add(t0,-i);days.push(d.find(r=>r.day===k)||{day:k,sessions:0,leads:0,errors:0})}const mx=Math.max(1,...days.map(r=>r.sessions));
  $('#m').innerHTML=`<h1>Обзор</h1>${periodBar()}<p class="mu sm">Все цифры посчитаны по событиям сайта. Выводы ИИ отмечены как предположения.</p>
