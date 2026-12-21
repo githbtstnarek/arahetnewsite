@@ -642,10 +642,10 @@
   },
   {
    "id": "m-phedra",
-   "cat": "auto",
+   "cat": "super",
    "brand": "Saeco",
    "name": "Saeco Phedra EVO",
-   "type": "Автоматическая кофемашина",
+   "type": "Суперавтомат",
    "specs": [
     "Версии: Cappuccino, Espresso, TTT",
     "Большой цветной дисплей",
@@ -695,10 +695,10 @@
   },
   {
    "id": "m-aulika",
-   "cat": "auto",
+   "cat": "super",
    "brand": "Saeco",
    "name": "Saeco Aulika EVO",
-   "type": "Автоматическая кофемашина",
+   "type": "Суперавтомат",
    "specs": [
     "Современный дизайн для общих зон",
     "Производитель: Evoca Group",
@@ -721,10 +721,10 @@
   },
   {
    "id": "m-brillante",
-   "cat": "auto",
+   "cat": "super",
    "brand": "Gaggia",
    "name": "Gaggia La Brillante",
-   "type": "Автоматическая кофемашина",
+   "type": "Суперавтомат",
    "specs": [
     "Полностью автоматическая",
     "Компактный корпус",
@@ -820,10 +820,10 @@
   },
   {
    "id": "m-raqwa",
-   "cat": "auto",
+   "cat": "machines",
    "brand": "Café Najjar",
    "name": "Najjar Raqwa",
-   "type": "Автоматическая кофемашина",
+   "type": "Капсульная кофемашина",
    "specs": [
     "Автоматическое приготовление ливанского кофе",
     "Несколько чашек одним нажатием",
@@ -3038,10 +3038,10 @@
   },
   {
    "id": "w-1500f",
-   "cat": "machines",
+   "cat": "super",
    "brand": "WMF",
    "name": "WMF 1500 F",
-   "type": "Фильтр-кофемашина",
+   "type": "Суперавтомат",
    "specs": [
     "Ёмкость: 4 л",
     "Скорость: 7 секунд на чашку",
@@ -3064,10 +3064,10 @@
   },
   {
    "id": "w-9000f",
-   "cat": "machines",
+   "cat": "super",
    "brand": "WMF",
    "name": "WMF 9000 F",
-   "type": "Фильтр-кофемашина",
+   "type": "Суперавтомат",
    "specs": [
     "Производительность: до 500 чашек в час",
     "Бункер для кофе: 2,5 кг",
@@ -3138,10 +3138,10 @@
   },
   {
    "id": "m-iper",
-   "cat": "machines",
+   "cat": "super",
    "brand": "Saeco",
    "name": "Saeco Iperautomatica Premium",
-   "type": "Автоматическая кофемашина",
+   "type": "Суперавтомат",
    "specs": [
     "Высота: 550 мм",
     "Напитки: до 8 вариантов",
@@ -4030,28 +4030,6 @@
     "hotel"
    ],
    "img": "img/cime-luna.webp"
-  },
-  {
-   "id": "rh-tt3pro",
-   "cat": "super",
-   "brand": "Rhea",
-   "name": "Rhea rhTT3.pro",
-   "type": "Суперавтомат",
-   "specs": [
-    "Настольная машина, помещается под шкафом",
-    "До 12 напитков одной кнопкой"
-   ],
-   "price": null,
-   "milk": "no",
-   "milkNote": "",
-   "service": "both",
-   "card": "no",
-   "cash": "no",
-   "pu": [
-    "office",
-    "hotel",
-    "cafe"
-   ]
   }
  ],
  "purposes": [
