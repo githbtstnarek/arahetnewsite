@@ -52,6 +52,13 @@ h1{font-size:26px;letter-spacing:-.02em;margin:0 0 4px}h2{font-size:18px;margin:
 .chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.chips::-webkit-scrollbar{display:none}
 .chip{border:1px solid var(--line);background:none;border-radius:999px;padding:6px 12px;white-space:nowrap;cursor:pointer;font-size:13px;color:var(--mu)}.chip[aria-pressed=true]{border-color:var(--ink);color:var(--ink)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
+.lnk{border:0;background:none;padding:0;color:#9C4A0C;cursor:pointer;font:inherit;text-decoration:underline}
+.pt{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.pt td,.pt th{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle;font-size:14px}.pt th{font-size:12px;color:var(--mu);font-weight:500}
+.pt tr:last-child td{border-bottom:0}.pt .th{width:44px;height:44px;border-radius:8px;background:#fff;border:1px solid var(--line);object-fit:contain;display:block}
+.pt .thn{width:44px;height:44px;border-radius:8px;border:1px dashed var(--line)}.pt .pin{width:130px;text-align:right;font-variant-numeric:tabular-nums}.pt .uin{width:100px}
+.pt tr.ch td{background:color-mix(in srgb,var(--acc) 10%,transparent)}.pt .nmc b{display:block;font-weight:600}.pt .nmc span{font-size:12.5px;color:var(--mu)}
+@media(max-width:700px){.pt thead{display:none}.pt tr{display:grid;grid-template-columns:44px 1fr;gap:4px 10px;padding:10px;border-bottom:1px solid var(--line)}.pt td{border:0;padding:0}.pt td.pr2{grid-column:2;display:flex;gap:8px;align-items:center}.pt td.ct{display:none}.pt .pin{flex:1;width:auto}}
 .pc{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;cursor:pointer;text-align:left;padding:0;display:flex;flex-direction:column;transition:border-color .15s,transform .15s}
 .pc:hover{border-color:var(--ink)}.pc .im{aspect-ratio:1/1;background:#fff;display:flex;align-items:center;justify-content:center;border-bottom:1px solid var(--line);position:relative}
 .pc .im img{position:absolute;inset:9%;width:82%;height:82%;object-fit:contain}.pc .im .no{font-size:12px;color:var(--mu);text-align:center;padding:10px}
@@ -171,8 +178,8 @@ function allTexts(){const ix={},out=REPO.texts.map((t,i)=>{ix[t.orig]=i;return t
 function draftForPreview(){const st=clone(REPO.settings||{});st.tracking={};st.contacts=W.settings.contacts;return{catalog:W.catalog,texts:allTexts(),settings:st}}
 
 /* ---------- shell ---------- */
-const IC={site:'<path d="M3 5h18v12H3zM8 21h8M12 17v4"/>',prod:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',ban:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 15l5-5 4 4 3-3 6 6"/>',txt:'<path d="M5 6h14M5 12h14M5 18h9"/>',con:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z"/>',his:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2"/>'};
-const NAV=[['site','Сайт'],['prod','Товары'],['ban','Баннеры'],['txt','Тексты'],['con','Контакты'],['his','История']];
+const IC={price:'<path d="M20 12l-8 8-8-8V4h8z"/><circle cx="8.5" cy="8.5" r="1.5"/>',site:'<path d="M3 5h18v12H3zM8 21h8M12 17v4"/>',prod:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',ban:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 15l5-5 4 4 3-3 6 6"/>',txt:'<path d="M5 6h14M5 12h14M5 18h9"/>',con:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z"/>',his:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2"/>'};
+const NAV=[['site','Сайт'],['prod','Товары'],['price','Цены'],['ban','Баннеры'],['txt','Тексты'],['con','Контакты'],['his','История']];
 function shell(){
  $('#root').innerHTML=`<header><div class="logo">Arahet <span>· Редактор сайта</span></div><div class="status" id="status"></div><div class="sp"></div>
  <button class="btn sm" id="undo" hidden>Отменить</button><a class="btn sm" href="${SITE}" target="_blank" rel="noopener">Открыть сайт</a><button class="btn pri" id="pub" disabled>Опубликовать</button></header>
@@ -183,7 +190,7 @@ function shell(){
 function updStatus(){const c=changed(),n=c.length;const p=$('#pub'),s=$('#status'),u=$('#undo');if(!p)return;p.disabled=!n;u.hidden=!n;
  const last=['catalog','texts','settings'].map(k=>PUB['_'+k]).filter(Boolean).sort((a,b)=>a.updated_at<b.updated_at?1:-1)[0];
  s.innerHTML=n?`<b>Есть изменения, которые ещё не на сайте</b>`:last?`Всё опубликовано · ${new Date(last.updated_at).toLocaleString('ru-RU',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}`:'Всё как на сайте'}
-function go(v){VIEW=v;$$('.nv').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v));const m=$('#main');({site:vSite,prod:vProd,ban:vBan,txt:vTxt,con:vCon,his:vHis})[v](m);window.scrollTo(0,0)}
+function go(v){VIEW=v;$$('.nv').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v));const m=$('#main');({site:vSite,prod:vProd,price:vPrice,ban:vBan,txt:vTxt,con:vCon,his:vHis})[v](m);window.scrollTo(0,0)}
 
 /* ---------- view: live site with click-to-edit ---------- */
 let EDIT=true,DEV='desk',PVHASH='';
@@ -222,6 +229,27 @@ function hookPreview(f){const d=f.contentDocument,w=f.contentWindow;if(!d)return
 function trAny(s){const t=allTexts().find(x=>x.orig===s);return t?(t.ru||s):s}
 
 /* ---------- view: products ---------- */
+let PRF={f:'none',q:''},EST=null;
+// Цены: быстрая правка всех цен таблицей. Изменения попадают в черновик, на сайт — по кнопке «Опубликовать».
+function vPrice(m){
+ if(EST===null){EST={};api('/rest/v1/crm_settings?select=value&key=eq.price_estimates').then(r=>{EST=(r&&r[0]&&r[0].value&&r[0].value.prices)||{};if(VIEW==='price')vPrice(m)}).catch(()=>{})}
+ const P=W.catalog.products,base=Object.fromEntries(pubOf('catalog').products.map(p=>[p.id,p])),none=P.filter(p=>p.price==null||p.price==='');
+ const list=P.filter(p=>(PRF.f==='all'||(PRF.f==='none'?(p.price==null||p.price===''):p.cat===PRF.f))&&(!PRF.q||nrm(p.name+' '+p.brand+' '+(p.type||'')).toLowerCase().includes(PRF.q.toLowerCase())));
+ m.innerHTML=`<div class="pg"><h1>Цены</h1><p class="lead">Впишите цену в драмах и нажмите Enter или перейдите к следующему товару. Пустое поле — на сайте будет «Цена по запросу». Когда закончите, нажмите «Опубликовать» вверху.</p>
+ <div class="tools"><input class="f" id="pq" placeholder="Найти товар: название или бренд" value="${esc(PRF.q)}" style="max-width:340px"><span class="mu sm">Без цены: <b>${none.length}</b> из ${P.length}</span>${none.some(p=>EST[p.id])?`<button class="btn" id="estall">Подставить примерные цены (${none.filter(p=>EST[p.id]).length})</button>`:''}</div>${Object.keys(EST).length?'<p class="hint" style="margin:-4px 0 12px">Примерные цены — оценка ИИ по рынку, а не цены поставщика. Проверьте каждую перед публикацией: подставленные помечены «примерная».</p>':''}
+ <div class="chips" style="margin-bottom:14px"><button class="chip" data-pf="none" aria-pressed="${PRF.f==='none'}">Без цены · ${none.length}</button><button class="chip" data-pf="all" aria-pressed="${PRF.f==='all'}">Все · ${P.length}</button>${CATS.map(([k,n])=>`<button class="chip" data-pf="${k}" aria-pressed="${PRF.f===k}">${n} · ${P.filter(p=>p.cat===k).length}</button>`).join('')}</div>
+ ${list.length?`<table class="pt"><thead><tr><th></th><th>Товар</th><th class="ct">Раздел</th><th>Цена, ֏</th></tr></thead><tbody>${list.map(p=>{const b=base[p.id],ch=!b||b.price!==p.price||b.unit!==p.unit;return `<tr data-row="${esc(p.id)}" class="${ch?'ch':''}"><td>${p.img?`<img class="th" src="${esc(imgUrl(p.img))}" alt="" loading="lazy">`:'<div class="thn"></div>'}</td><td class="nmc"><b>${esc(p.name)}</b><span>${esc(p.brand||'')}${p.type?' · '+esc(p.type):''}${EST[p.id]&&p.price!=null&&p.price===EST[p.id].p&&!(b&&b.price!=null)?' · <span style="color:#A8620A">примерная</span>':''}${EST[p.id]&&(p.price==null||p.price==='')?` · <button class="lnk" data-est="${esc(p.id)}">≈ ${Number(EST[p.id].p).toLocaleString('ru-RU')} ֏ подставить</button>`:''}</span></td><td class="ct sm mu">${esc(CATN[p.cat]||p.cat)}</td><td class="pr2"><input class="f pin" data-pid="${esc(p.id)}" inputmode="numeric" placeholder="по запросу" value="${p.price==null?'':esc(Number(p.price).toLocaleString('ru-RU'))}" aria-label="Цена ${esc(p.name)}"> <span class="mu sm">за</span> <input class="f uin" data-uid="${esc(p.id)}" value="${esc(p.unit||'шт')}" aria-label="Единица"></td></tr>`}).join('')}</tbody></table>`:`<div class="empty">${PRF.f==='none'?'У всех товаров есть цена 🎉':'Ничего не нашлось'}</div>`}</div>`;
+ const q=$('#pq');q.oninput=()=>{PRF.q=q.value;const pos=q.selectionStart;vPrice(m);const n=$('#pq');n.focus();n.setSelectionRange(pos,pos)};
+ $$('[data-pf]').forEach(b=>b.onclick=()=>{PRF.f=b.dataset.pf;vPrice(m)});
+ const prod=id=>P.find(x=>x.id===id),mark=(id)=>{const p=prod(id),b=base[id],tr=m.querySelector(`[data-row="${CSS.escape(id)}"]`);if(tr)tr.classList.toggle('ch',!b||b.price!==p.price||b.unit!==p.unit)};
+ $$('[data-pid]').forEach(i=>{
+  i.onchange=()=>{const p=prod(i.dataset.pid),v=i.value.replace(/[^\d]/g,'');p.price=v?Number(v):null;i.value=v?Number(v).toLocaleString('ru-RU'):'';mark(p.id);touch()};
+  i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();i.onchange();const all=$$('[data-pid]'),k=all.indexOf(i);if(all[k+1])all[k+1].focus()}};
+  i.onfocus=()=>i.select()});
+ const applyEst=p=>{const e=EST[p.id];if(!e)return;p.price=e.p;if(e.u)p.unit=e.u;else if(!p.unit)p.unit='шт'};
+ $$('[data-est]').forEach(b=>b.onclick=()=>{applyEst(prod(b.dataset.est));touch();vPrice(m)});
+ if($('#estall'))$('#estall').onclick=()=>ask('Подставить примерные цены?','Цены появятся в черновике у '+none.filter(p=>EST[p.id]).length+' товаров без цены. На сайт они попадут только после кнопки «Опубликовать».','Подставить',()=>{none.forEach(applyEst);touch();vPrice(m)});
+ $$('[data-uid]').forEach(i=>i.onchange=()=>{const p=prod(i.dataset.uid);p.unit=i.value.trim()||'шт';mark(p.id);touch()})}
 let PF={cat:'',q:''};
 function vProd(m){
  const P=W.catalog.products,base=pubOf('catalog').products,bix=Object.fromEntries(base.map(p=>[p.id,JSON.stringify(p)]));
