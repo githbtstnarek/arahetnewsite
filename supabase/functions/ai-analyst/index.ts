@@ -327,14 +327,21 @@ async function runAlerts() {
 /* ---------------- telegram webhook ---------------- */
 const HELP = "Я ИИ-аналитик Arahet. Отчёты: каждый день в 11:00, по понедельникам за неделю, 1-го числа за месяц, и сразу при 70+ баллах интереса.\n\nКоманды:\n/day — вчера\n/today — сегодня\n/week — прошлая неделя\n/month — прошлый месяц\n/hot — горячие посетители за 7 дней\n/seo — Search Console\n/status — что подключено\n\nИли спросите обычным языком: «откуда приходят за неделю?», «какие кофемашины смотрят?», «где уходят?», «что улучшить?»";
 async function onTelegram(upd: any) {
-  const m = upd.message || upd.edited_message; if (!m?.text || m.chat?.type !== "private") return;
-  const chat = String(m.chat.id), text = String(m.text).trim().slice(0, 500); const own = await owner();
-  if (!own) {
-    const code = await priv("tg_pair_code"); const mm = text.match(/^\/start\s+([a-f0-9]{8,})$/i);
-    if (code && mm && eq(mm[1].toLowerCase(), code.split(":")[0]) && Date.now() < +code.split(":")[1]) { await setPriv("tg_owner_chat", chat); await setPriv("tg_pair_code", null); await say(chat, "✅ Чат привязан. Теперь отчёты будут приходить сюда.\n\n" + HELP); }
-    return; // nobody else gets an answer
+  // Works in a private chat or in ONE team group (the owner adds colleagues to the group in Telegram).
+  const m = upd.message || upd.edited_message; if (!m?.text || !["private", "group", "supergroup"].includes(m.chat?.type)) return;
+  const chat = String(m.chat.id); let text = String(m.text).trim().slice(0, 500); const own = await owner();
+  const mm = text.match(/^\/start(?:@\w+)?\s+([a-f0-9]{8,})$/i);
+  if (mm) { // a valid one-time code (re)binds the chat, e.g. moving reports from a private chat to a team group
+    const code = await priv("tg_pair_code");
+    if (code && eq(mm[1].toLowerCase(), code.split(":")[0]) && Date.now() < +code.split(":")[1]) { await setPriv("tg_owner_chat", chat); await setPriv("tg_pair_code", null); await say(chat, "✅ Чат привязан. Теперь отчёты будут приходить сюда." + (m.chat.type === "private" ? "" : " Всё, что пишет бот, видят все участники группы: добавляйте только своих сотрудников.") + "\n\n" + HELP); }
+    return;
   }
-  if (chat !== own) return;
+  if (!own || chat !== own) return; // nobody else gets an answer
+  if (m.chat.type !== "private") { // in a group answer only commands or messages that mention/reply to the bot
+    const me = (await priv("tg_bot_username")) || (await tg("getMe", {})).username || ""; const at = me ? new RegExp("@" + me + "\\b", "i") : null;
+    const toBot = text.startsWith("/") || (at && at.test(text)) || m.reply_to_message?.from?.is_bot;
+    if (!toBot) return; if (at) text = text.replace(at, "").trim();
+  }
   const cmd = text.split(/\s|@/)[0].toLowerCase();
   try {
     if (cmd === "/start" || cmd === "/help") return say(chat, HELP);
@@ -361,7 +368,7 @@ async function onAdmin(body: any) {
     let me: any = null; if (env("TG_TOKEN")) try { me = await tg("getMe", {}); } catch { /* */ }
     return { telegram: { token: !!env("TG_TOKEN"), bot: me?.username || null, owner: !!own, webhook: hook?.url ? true : false, hook_error: hook?.last_error_message || hook?.error || null }, connectors: connectors(), local_ai: !!env("LOCAL_AI") };
   }
-  if (a === "pair") { if (!env("TG_TOKEN")) throw new Error("Сначала добавьте секрет TG_TOKEN"); const code = rnd(6); await setPriv("tg_pair_code", code + ":" + (Date.now() + 15 * 60e3)); const me = await tg("getMe", {}); return { code, bot: me.username, link: `https://t.me/${me.username}?start=${code}` }; }
+  if (a === "pair") { if (!env("TG_TOKEN")) throw new Error("Сначала добавьте секрет TG_TOKEN"); const code = rnd(6); await setPriv("tg_pair_code", code + ":" + (Date.now() + 60 * 60e3)); const me = await tg("getMe", {}); await setPriv("tg_bot_username", me.username); return { code, bot: me.username, link: `https://t.me/${me.username}?start=${code}`, group_link: `https://t.me/${me.username}?startgroup=${code}` }; }
   if (a === "unpair") { await setPriv("tg_owner_chat", null); return { ok: true }; }
   if (a === "webhook") { let sec = await priv("tg_webhook_secret"); if (!sec) { sec = rnd(24); await setPriv("tg_webhook_secret", sec); } await tg("setWebhook", { url: SB + "/functions/v1/ai-analyst/tg", secret_token: sec, allowed_updates: ["message"], drop_pending_updates: true }); await tg("setMyCommands", { commands: [["day", "Отчёт за вчера"], ["today", "Сегодня"], ["week", "Прошлая неделя"], ["month", "Прошлый месяц"], ["hot", "Горячие посетители"], ["seo", "Поиск Google"], ["status", "Подключения"], ["help", "Помощь"]].map(([command, description]) => ({ command, description })) }); return { ok: true }; }
   if (a === "chat") { const q = String(body.q || "").slice(0, 500); const r = await answer(q); await db("ai_chat", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ channel: "admin", question: q, answer: r.text, status: r.understood ? "answered" : "not_understood" }) }); return r; }
@@ -396,6 +403,8 @@ Deno.serve(async (req) => {
       if (task === "alerts") return json(await runAlerts());
       if (task === "collect") return json(await collect());
       if (task === "reports") return json(await runReports());
+      if (task === "pair") return json({ webhook: await onAdmin({ action: "webhook" }), pair: await onAdmin({ action: "pair" }) });
+      if (task === "test") return json(await onAdmin({ action: "test" }));
       return json({ error: "unknown task" }, 400);
     }
     if (path === "/local" && req.method === "POST") return onLocal(req, await req.json().catch(() => ({})));
