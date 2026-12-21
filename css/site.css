@@ -1053,3 +1053,17 @@ html[data-theme=dark] .hty{color:#F5A56B}
 .htx h3{font-size:20px;line-height:1.25}
 .htx p{color:var(--mu);margin-top:6px}
 @media(max-width:640px){.htc{grid-template-columns:1fr}.hti{padding-left:36px}}
+
+/* Launch polish 2026-12-17: hide demo-only controls, balance tiles, calm client logos, spacing */
+[data-demo]{display:none!important}
+.dtiles>.dtile:last-child:nth-child(3n+1){grid-column:1/-1;aspect-ratio:auto;height:clamp(200px,22vw,300px)}
+@media(max-width:1000px){.dtiles>.dtile:last-child:nth-child(3n+1){grid-column:auto;aspect-ratio:4/3;height:auto}.dtiles>.dtile:last-child:nth-child(2n+1){grid-column:1/-1;aspect-ratio:auto;height:clamp(180px,30vw,260px)}}
+@media(max-width:600px){.dtiles>.dtile:last-child:nth-child(2n+1){aspect-ratio:4/3;height:auto}}
+.dcli .dcl img{max-height:30px;filter:grayscale(1);opacity:.72;transition:filter .25s,opacity .25s}
+.dcli .dcl:hover img{filter:none;opacity:1}
+.dcli .dct,.dcli .dcl b{color:#5b4f47!important;font-weight:700}
+.band:has(> .w > .dshow){padding-top:clamp(40px,6vw,72px)}
+.ddark + .band:has(.dshow){padding-top:clamp(40px,6vw,72px)}
+.ddark + .band[style*="padding-top:0"]{padding-top:clamp(40px,6vw,72px)!important}
+.ft .bot{flex-wrap:wrap;row-gap:6px}
+.ft .bot .ic.thm{width:auto!important;min-width:44px;max-width:100%;margin-right:0!important}

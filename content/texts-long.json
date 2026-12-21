@@ -74,9 +74,9 @@
   },
   {
    "orig": "Заполните форму или напишите в WhatsApp. Ответим в течение часа в рабочее время.",
-   "ru": "Заполните форму или напишите в WhatsApp. Ответим в течение часа в рабочее время.",
-   "hy": "Լրացրեք ձևը կամ գրեք WhatsApp-ով։ Կպատասխանենք մեկ ժամվա ընթացքում աշխատանքային ժամերին։",
-   "en": "Fill in the form or message us on WhatsApp. We reply within an hour during business hours."
+   "ru": "Заполните форму или напишите в WhatsApp. Ответим в рабочее время.",
+   "hy": "Լրացրեք ձևը կամ գրեք WhatsApp-ով։ Կպատասխանենք աշխատանքային ժամերին։",
+   "en": "Fill in the form or message us on WhatsApp. We reply during business hours."
   },
   {
    "orig": "Привозим и подключаем машину или автомат, настраиваем оплату.",
@@ -170,9 +170,9 @@
   },
   {
    "orig": "Онлайн, по телефону или в WhatsApp. Ответим в течение часа в рабочее время.",
-   "ru": "Онлайн, по телефону или в WhatsApp. Ответим в течение часа в рабочее время.",
-   "hy": "Առցանց, հեռախոսով կամ WhatsApp-ով։ Կպատասխանենք մեկ ժամվա ընթացքում աշխատանքային ժամերին։",
-   "en": "Online, by phone or WhatsApp. We reply within an hour during business hours."
+   "ru": "Онлайн, по телефону или в WhatsApp. Ответим в рабочее время.",
+   "hy": "Առցանց, հեռախոսով կամ WhatsApp-ով։ Կպատասխանենք աշխատանքային ժամերին։",
+   "en": "Online, by phone or on WhatsApp. We reply during business hours."
   },
   {
    "orig": "Офисную машину можно купить или взять по подписке: машина, кофе и сервис за одну ежемесячную оплату. Точную цену менеджер рассчитает под число сотрудников.",
@@ -422,15 +422,15 @@
   },
   {
    "orig": "Аппарат Kimbo Crema готовит холодный кофейный крем для кафе, баров и офисов. Узнайте условия у менеджера.",
-   "ru": "Аппарат Kimbo Crema готовит холодный кофейный крем для кафе, баров и офисов. Узнайте условия у менеджера.",
-   "hy": "Kimbo Crema սարքը պատրաստում է սառը սուրճի կրեմ սրճարանների, բարերի և գրասենյակների համար։ Պայմանները ճշտեք մենեջերից։",
-   "en": "The Kimbo Crema machine makes cold coffee cream for cafés, bars and offices. Ask our manager about terms."
+   "ru": "Аппарат Kimbo Crema готовит холодный кофейный крем для кафе, баров и офисов.",
+   "hy": "Kimbo Crema սարքը պատրաստում է սառը սուրճի կրեմ սրճարանների, բարերի և գրասենյակների համար։",
+   "en": "The Kimbo Crema machine makes chilled coffee cream for cafés, bars and offices."
   },
   {
    "orig": "Диспенсер Almar Gusto Italiano готовит горячий шоколад для кафе, отелей и офисов. Узнайте условия у менеджера.",
-   "ru": "Диспенсер Almar Gusto Italiano готовит горячий шоколад для кафе, отелей и офисов. Узнайте условия у менеджера.",
-   "hy": "Almar Gusto Italiano դիսպենսերը պատրաստում է տաք շոկոլադ սրճարանների, հյուրանոցների և գրասենյակների համար։ Պայմանները ճշտեք մենեջերից։",
-   "en": "The Almar Gusto Italiano dispenser makes hot chocolate for cafés, hotels and offices. Ask our manager about terms."
+   "ru": "Диспенсер Almar Gusto Italiano готовит горячий шоколад для кафе, отелей и офисов.",
+   "hy": "Almar Gusto Italiano դիսպենսերը պատրաստում է տաք շոկոլադ սրճարանների, հյուրանոցների և գրասենյակների համար։",
+   "en": "The Almar Gusto Italiano dispenser makes hot chocolate for cafés, hotels and offices."
   },
   {
    "orig": "Подберём кофемашину под ваш офис, кафе или отель, установим и будем обслуживать сами. Кофе привезём на следующий рабочий день.",
