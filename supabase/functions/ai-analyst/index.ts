@@ -512,6 +512,17 @@ Deno.serve(async (req) => {
       if (task === "reports") return json(await runReports());
       if (task === "pair") return json({ webhook: await onAdmin({ action: "webhook" }), pair: await onAdmin({ action: "pair" }) });
       if (task === "test") return json(await onAdmin({ action: "test" }));
+      if (task === "gsc_token" || task === "gsc_verify" || task === "gsc_check") { // fallback when GSC "Add user" refuses a new service account: the SA verifies itself as owner (FILE method)
+        try {
+          const site = env("GSC_SITE"); if (!site) throw new Error("нет GSC_SITE");
+          if (task === "gsc_check") { const tok = await googleToken("https://www.googleapis.com/auth/webmasters.readonly"); return json({ sites: await getJ("https://www.googleapis.com/webmasters/v3/sites", { headers: { Authorization: "Bearer " + tok } }) }); }
+          const tok = await googleToken("https://www.googleapis.com/auth/siteverification"); const h = { Authorization: "Bearer " + tok, "Content-Type": "application/json" };
+          if (task === "gsc_token") return json(await getJ("https://www.googleapis.com/siteVerification/v1/token", { method: "POST", headers: h, body: JSON.stringify({ site: { type: "SITE", identifier: site }, verificationMethod: "FILE" }) }));
+          const v = await getJ("https://www.googleapis.com/siteVerification/v1/webResource?verificationMethod=FILE", { method: "POST", headers: h, body: JSON.stringify({ site: { type: "SITE", identifier: site } }) });
+          const t2 = await googleToken("https://www.googleapis.com/auth/webmasters"); await fetch("https://www.googleapis.com/webmasters/v3/sites/" + encodeURIComponent(site), { method: "PUT", headers: { Authorization: "Bearer " + t2 } });
+          return json({ verified: v });
+        } catch (e) { return json({ error: String((e as Error).message || e) }); }
+      }
       return json({ error: "unknown task" }, 400);
     }
     if (path === "/local" && req.method === "POST") return onLocal(req, await req.json().catch(() => ({})));
