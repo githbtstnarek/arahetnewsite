@@ -2,11 +2,19 @@
 // Runs as a Supabase Edge Function (free tier). No paid APIs. Secrets come from function secrets
 // (Supabase Dashboard → Edge Functions → Secrets) or the service-role-only table ai_private.
 // Every number in a report comes from stored data. Lines marked «Предположение» are rule-based guesses.
+import qrcode from "./qr.ts";
 const SB = Deno.env.get("SUPABASE_URL")!;
 const SRK = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const ANON = Deno.env.get("SUPABASE_ANON_KEY") || "";
-const env = (k: string) => (Deno.env.get(k) || "").trim();
-const SITE = env("SITE_URL") || "https://githbtstnarek.github.io/arahetnewsite/";
+// Function secrets win; otherwise keys saved from the CRM panel (ai_private 'secret:<NAME>', service-role only).
+let SEC: Record<string, string> = {}; let SEC_AT = 0;
+const env = (k: string) => (Deno.env.get(k) || SEC[k] || "").trim();
+async function loadSecrets() {
+  if (Date.now() - SEC_AT < 60e3) return;
+  try { const r = await fetch(Deno.env.get("SUPABASE_URL") + "/rest/v1/ai_private?select=k,v&k=like.secret:*", { headers: { apikey: Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, Authorization: "Bearer " + Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") } });
+    if (r.ok) { const m: Record<string, string> = {}; for (const x of await r.json()) m[String(x.k).slice(7)] = x.v; SEC = m; SEC_AT = Date.now(); } } catch { /* keep previous */ }
+}
+const SITE = (Deno.env.get("SITE_URL") || "").trim() || "https://githbtstnarek.github.io/arahetnewsite/";
 const TZ = "Asia/Yerevan";
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, content-type, apikey, x-ai-token", "Access-Control-Allow-Methods": "POST, OPTIONS" };
 const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: { ...CORS, "Content-Type": "application/json", "Cache-Control": "no-store" } });
@@ -136,11 +144,94 @@ function seoBlock(rows: any[]) {
 function visitorLine(p: any) {
   return `• ${p.visitor_id.slice(0, 10)} — ${p.score}/100, ${p.stage}; источник ${p.src_first}${p.campaign ? " / " + p.campaign : ""}; ${p.device || "?"}, ${p.lang || "?"}${p.tz ? ", " + p.tz : ""}; интерес: ${p.interest}${p.segment ? "; сценарий: " + p.segment : ""}${p.exit_hint ? "; предположение о причине ухода: " + p.exit_hint : ""}`;
 }
+/* ---------------- plain-language report (Narek: «очень много непонятного») ---------------- */
+const SRCRU: Record<string, string> = { direct: "напрямую (набрали адрес или из закладок)", google: "из поиска Google", yandex: "из поиска Яндекс", bing: "из поиска Bing", instagram: "из Instagram", facebook: "из Facebook", linkedin: "из LinkedIn", tiktok: "из TikTok", telegram: "из Telegram", whatsapp: "из WhatsApp", referral: "по ссылке с другого сайта", email: "из письма" };
+const DEVRU: Record<string, string> = { desktop: "с компьютера", phone: "с телефона", tablet: "с планшета" };
+const CONRU: Record<string, string> = { click_phone: "на телефон", click_whatsapp: "на WhatsApp", click_telegram: "на Telegram", click_email: "на почту", messenger_menu: "на кнопку мессенджеров" };
+const FLDRU: Record<string, string> = { n: "Имя", p: "Телефон", c: "Компания", a: "Адрес", e: "Почта", i: "Что интересует", t: "Тип", v: "Объём" };
+const PAGERU: Record<string, string> = { home: "Главная", shop: "Каталог", sub: "Подписка на кофемашину", coffeesub: "Подписка на кофе", install: "Установка у клиента", contacts: "Контакты", about: "О нас", service: "Сервис", brands: "Бренды", journal: "Журнал", faq: "Вопросы", picker: "Подбор кофемашины" };
+const pg = (k: string) => PAGERU[k] || (k?.startsWith("c-") ? "раздел каталога «" + k.slice(2) + "»" : k?.startsWith("p-") ? "карточка товара" : k?.startsWith("seg-") ? "страница решения «" + k.slice(4) + "»" : k || "?");
+const src = (k: string) => { const b = String(k || "direct").toLowerCase(); const hit = Object.keys(SRCRU).find((x) => b.includes(x)); return hit ? SRCRU[hit] : b; };
+const chg = (a: number, b: number) => !b ? "" : a === b ? " (столько же, как в прошлый раз)" : ` (${a > b ? "больше" : "меньше"}, чем в прошлый раз, на ${Math.abs(Math.round((a / b - 1) * 100))}%)`;
+const PERIODRU: Record<string, string> = { day: "за вчера", week: "за прошлую неделю", month: "за прошлый месяц", manual: "" };
+function plainHot(p: any, i: number) {
+  const segs = (p.segment || "").split(",").map((x: string) => x.trim()).filter(Boolean).slice(0, 2).join(", ");
+  return `${i + 1}) Интерес ${p.score} из 100. ${p.stage}. Пришёл ${src(p.src_first)}, ${DEVRU[p.device] || "устройство неизвестно"}.` + (p.interest && p.interest !== "мало данных" ? ` Смотрел: ${p.interest}.` : "") + (segs ? ` Интересовался: ${segs}.` : "") + (p.exit_hint ? ` Почему мог уйти (догадка): ${p.exit_hint.toLowerCase().replace(/поле: (\w+)/, (_: string, f: string) => "поле «" + (FLDRU[f] || f) + "»")}.` : "");
+}
+function plainTips(s: Stats, daily: any[] = []): string[] {
+  const t: string[] = []; const ses = s.sessions || 0;
+  const ex = (s.exits || [])[0]; if (ex && ses >= 5 && ex.n / ses > 0.3) t.push(`Многие уходят со страницы «${pg(ex.k)}» (${Math.round(ex.n / ses * 100)}% визитов). Стоит проверить, понятно ли там, что делать дальше: кнопка заявки, цена, телефон.`);
+  const fa: Record<string, number> = {}; for (const f of s.form_abandon || []) fa[f.field || "?"] = (fa[f.field || "?"] || 0) + f.n;
+  const top1 = Object.entries(fa).sort((a, b) => b[1] - a[1])[0]; if (top1) t.push(`Люди начинают заполнять заявку и бросают на поле «${FLDRU[top1[0]] || top1[0]}» (${top1[1]} раз). Возможно, форму стоит упростить.`);
+  const lcp = Number(s.vitals?.LCP || 0), cls = Number(s.vitals?.CLS || 0);
+  if (lcp > 2500 || cls > 0.1) t.push("Сайт загружается чуть медленнее нормы" + (cls > 0.1 ? ", и блоки немного «прыгают» при загрузке" : "") + ". Это техническая задача, её можно поручить мне.");
+  if ((s.errors || []).length) t.push(`На сайте были технические ошибки (${(s.errors as any[]).reduce((a, e) => a + e.n, 0)} раз). Их нужно исправить, можно поручить мне.`);
+  if (s.uptime?.fail) t.push(`Сайт ${s.uptime.fail} раз не открывался при проверке.`);
+  if (s.search_empty) t.push(`${s.search_empty} раз поиск по сайту ничего не нашёл: стоит добавить популярные названия.`);
+  const dev = s.devices || {}; const mob = dev.phone || 0, all = Object.values(dev).reduce((a: number, b: any) => a + b, 0) as number;
+  if (all >= 10 && mob / all > 0.6 && (s.contacts || 0) + (s.leads || 0) === 0) t.push("Большинство заходит с телефона, но никто не звонит и не пишет. Стоит проверить, удобно ли нажать «позвонить» на телефоне.");
+  const lost = (s.hot || []).filter((x: any) => !x.lead).length; if (lost) t.push(`Очень заинтересованных, но без заявки: ${lost}. Что их могло остановить, написано выше в разделе 🔥.`);
+  const it = (s.items || [])[0]; if (it && it.views >= 3) t.push(`Чаще всего смотрят «${it.k}». Стоит держать её в наличии и иметь готовое предложение.`);
+  if (ses < 30) t.push(`Посещений пока мало (${ses}), поэтому эти выводы приблизительные.`);
+  return t;
+}
+function plainSummary(kind: string, a: string, b: string, s: Stats, plat: any[], daily: any[], links: any[] = []) {
+  const p = s.prev || {}; const ses = s.sessions || 0, leads = s.leads || 0, hot = (s.hot || []) as any[];
+  const head = `📊 Arahet · отчёт ${PERIODRU[kind] || ""} (${span(a, b)})`.replace("  ", " ");
+  const short = `Коротко: ${n(s.visitors)} чел. зашли на сайт, заявок ${leads ? n(leads) : "нет"}` + (hot.length ? `, ещё ${hot.length} чел. были близки к заявке.` : ".");
+  const devs = Object.entries(s.devices || {}).sort((x: any, y: any) => y[1] - x[1]).map(([k, v]) => `${DEVRU[k] || k} ${n(v)}`).join(", ");
+  const srcs = (s.sources || []).slice(0, 4).map((x: any) => `${src(x.k)} — ${n(x.n)}`).join("; ");
+  const cons = Object.entries(s.contacts_by || {}).map(([k, v]) => `${CONRU[k] || k} ${n(v)}`).join(", ");
+  const items = (s.items || []).slice(0, 5).map((x: any) => `• ${x.k} — ${x.views} раз`).join("\n");
+  const L: (string | null)[] = [head, "", short, "",
+    "👥 Посетители",
+    `• Заходов на сайт: ${n(ses)}${chg(ses, p.sessions)}`,
+    `• Разных людей: ${n(s.visitors)}, из них вернулись повторно: ${n(s.returning)}`,
+    devs ? `• Заходили ${devs}` : null,
+    srcs ? `• Откуда пришли: ${srcs}` : null,
+    "", "📩 Заявки и звонки",
+    `• Отправили заявку: ${n(leads)}`,
+    s.form_starts ? `• Начали заполнять заявку, но не отправили: ${n(Math.max(0, (s.form_starts || 0) - leads))}` : null,
+    `• Нажали ${cons ? cons : "на контакты: 0"}`,
+    items ? "\n☕ Что смотрели чаще всего\n" + items : null,
+    hot.length ? "\n🔥 Были близки к заявке\n" + hot.slice(0, 5).map(plainHot).join("\n") + "\nИмён и телефонов этих людей у нас нет, видим только их действия на сайте." : null,
+  ];
+  const lb = linksBlock(links); if (lb) L.push("", lb);
+  const tips = plainTips(s, daily);
+  if (tips.length) L.push("", "💡 Что можно улучшить (наши догадки, не факты)", ...tips.map((x) => "• " + x));
+  const pl = (plat || []).filter((r: any) => r.status === "ok"); if (pl.length) L.push("", "📱 Соцсети и Google", platformBlock(plat));
+  L.push("", "", `Подробнее: ${SITE}ai/  ·  команды: /day /week /hot`);
+  return L.filter((x) => x !== null).join("\n").replace(/\n{3,}/g, "\n\n");
+}
+/* ---------------- tracking links / QR codes ---------------- */
+const LSRC: [RegExp, string, string, string][] = [[/^(insta|инста)/i, "instagram", "social", "Instagram"], [/^(face|фейс|fb)/i, "facebook", "social", "Facebook"], [/^(linked|линк)/i, "linkedin", "social", "LinkedIn"], [/^(tik|тик)/i, "tiktok", "social", "TikTok"], [/^(tele|теле|tg)/i, "telegram", "social", "Telegram"], [/^(whats|ватс|вотс)/i, "whatsapp", "messenger", "WhatsApp"], [/^(email|почт|письм|рассыл)/i, "email", "email", "Письмо"], [/^(листов|флаер|leaf)/i, "leaflet", "qr", "Листовка"], [/^(визит|card)/i, "card", "qr", "Визитка"], [/^(баннер|плакат|banner)/i, "banner", "qr", "Баннер"], [/^(выстав|expo)/i, "expo", "qr", "Выставка"], [/^(машин|кофемаш|автомат|наклей|machine)/i, "machine", "qr", "QR на кофемашине"]];
+const LNAME: Record<string, string> = Object.fromEntries(LSRC.map((x) => [x[1], x[3]]));
+const TRL: Record<string, string> = { а: "a", б: "b", в: "v", г: "g", д: "d", е: "e", ё: "e", ж: "zh", з: "z", и: "i", й: "y", к: "k", л: "l", м: "m", н: "n", о: "o", п: "p", р: "r", с: "s", т: "t", у: "u", ф: "f", х: "h", ц: "ts", ч: "ch", ш: "sh", щ: "sch", ъ: "", ы: "y", ь: "", э: "e", ю: "yu", я: "ya" };
+const slugify = (t: string) => t.toLowerCase().split("").map((c) => TRL[c] ?? c).join("").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40);
+async function makeLink(arg: string) {
+  const words = arg.trim().split(/\s+/); const hit = LSRC.find((x) => x[0].test(words[0] || ""));
+  const [src, med] = hit ? [hit[1], hit[2]] : ["other", "other"]; const name = (hit ? words.slice(1) : words).join(" ").slice(0, 60);
+  if (!name) return null;
+  const camp = slugify(name) || "link"; const url = SITE + "?" + new URLSearchParams({ utm_source: src, utm_medium: med, utm_campaign: camp }).toString();
+  await db("ai_links?on_conflict=source,campaign", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify({ source: src, medium: med, campaign: camp, name, page: "", url }) });
+  return { src, name, url };
+}
+function qrGif(url: string) { const q = (qrcode as any)(0, "M"); q.addData(url); q.make(); const b64 = q.createDataURL(10, 40).split(",")[1]; return Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)); }
+async function sendQr(chat: string, url: string, caption: string) {
+  const f = new FormData(); f.append("chat_id", chat); f.append("caption", caption); f.append("photo", new Blob([qrGif(url)], { type: "image/gif" }), "qr.gif");
+  try { await tg("sendPhoto", f); } catch { const g = new FormData(); g.append("chat_id", chat); g.append("caption", caption); g.append("document", new Blob([qrGif(url)], { type: "image/gif" }), "qr.gif"); await tg("sendDocument", g); }
+}
+function linksBlock(rows: any[], max = 6) {
+  const r = (rows || []).filter((x: any) => x.sessions > 0); if (!r.length) return null;
+  const best = r.slice().sort((x: any, y: any) => (y.leads * 10 + y.contacts * 3 + y.sessions) - (x.leads * 10 + x.contacts * 3 + x.sessions))[0];
+  return "🔗 Ссылки и QR-коды\n" + r.slice(0, max).map((x: any) => `• ${x.name || x.campaign} (${LNAME[x.source] || x.source}): заходов ${x.sessions}, звонков и сообщений ${x.contacts}, заявок ${x.leads}`).join("\n") + (r.length > 1 ? `\nЛучше всего работает: ${best.name || best.campaign}.` : "");
+}
 async function buildReport(kind: string, a: string, b: string) {
-  const [s, daily, plat] = await Promise.all([
+  const [s, daily, plat, links] = await Promise.all([
     rpc("ai_period_stats", { p_from: startOf(a).toISOString(), p_to: startOf(b).toISOString() }) as Promise<Stats>,
     rpc("ai_daily", { p_days: 30 }),
     db(`ai_platform_daily?select=*&day=gte.${a}&day=lt.${b}&order=day`),
+    rpc("ai_links_stats", { p_from: startOf(a).toISOString(), p_to: startOf(b).toISOString() }).catch(() => []),
   ]);
   const title = { day: "Ежедневный отчёт", week: "Недельный отчёт", month: "Месячный отчёт", manual: "Отчёт" }[kind] || "Отчёт";
   const hyp = hypotheses(s, daily);
@@ -155,7 +246,7 @@ async function buildReport(kind: string, a: string, b: string) {
     "Ошибки JS:", ...(s.errors || []).map((e: any) => `  ${e.n}× ${e.msg} @ ${e.src}`), "Web Vitals p75: " + JSON.stringify(s.vitals || {}),
     "Потенциально потерянные:", ...(s.lost || []).map(visitorLine), "Все горячие:", ...(s.hot || []).map(visitorLine),
     "", "Как читать: «факт» — посчитано по событиям сайта и API платформ. «Предположение» — правило, его надо проверить. Балл интереса — приоритет для менеджера, не вероятность покупки."].join("\n");
-  return { summary, detail, stats: s };
+  return { summary: plainSummary(kind, a, b, s, plat, daily, links), detail, stats: s };
 }
 
 /* ---------------- natural-language questions (rule engine over the same facts) ---------------- */
@@ -185,21 +276,21 @@ async function answer(question: string): Promise<{ text: string; facts: any; und
   const s: Stats = await rpc("ai_period_stats", { p_from: startOf(a).toISOString(), p_to: startOf(b).toISOString() });
   const out: string[] = []; let hit = false;
   const add = (re: RegExp, f: () => string) => { if (re.test(q)) { out.push(f()); hit = true; } };
-  add(/сколько|посещ|визит|трафик|посетител|людей|пользовател/, () => `Визиты ${label}: ${n(s.sessions)} ${delta(s.sessions, s.prev?.sessions)}, посетителей ${n(s.visitors)}, вернулись ${n(s.returning)}.`);
-  add(/откуда|источник|канал|реклам|utm|кампан|публикац|instagram|инстаграм|facebook|фейсбук|linkedin|tiktok|тикток|телеграм|telegram/, () => `Источники ${label}: ${top(s.sources, "k", "n", 8)}.${(s.campaigns || []).length ? "\nПо публикациям/кампаниям: " + top(s.campaigns, "k", "n", 8) : " Публикаций с UTM-метками не было."}`);
-  add(/товар|модел|смотр|оборудован|кофемаш|интерес|популяр|прогноз/, () => `Товары ${label} (просмотры / открыли цену / в сравнение): ${(s.items || []).slice(0, 8).map((x: any) => `${x.k} ${x.views}/${x.price}/${x.cmp}`).join("; ") || "нет просмотров"}.\nИнтерес по профилям: ${top(s.interest, "k", "n", 5)}.`);
-  add(/лид|горяч|балл|скоринг|score|клиент|кто\b/, () => `Горячие (≥70) ${label}: ${(s.hot || []).length}.\n${(s.hot || []).slice(0, 8).map(visitorLine).join("\n") || "нет"}`);
-  add(/ушел|ушли|уход|выход|потер|бросил|отказ/, () => `Страницы выхода без заявки ${label}: ${top(s.exits, "k", "n", 6)}.\nБрошенные формы: ${(s.form_abandon || []).map((f: any) => `${f.form}/${f.field} ${f.n}`).join("; ") || "нет"}.\nПотенциально потерянные (высокий балл без заявки):\n${(s.lost || []).slice(0, 6).map(visitorLine).join("\n") || "нет"}`);
-  add(/заявк|конверс|продаж|форм|контакт|звон|whatsapp|ватсап/, () => `Заявки ${label}: ${n(s.leads)} (в CRM ${n(s.leads_crm)}), начали форму ${n(s.form_starts)}, контакты ${n(s.contacts)} (${obj(s.contacts_by)}). Конверсия в заявку ${pct(s.leads, s.sessions)}.`);
+  add(/сколько|посещ|визит|трафик|посетител|людей|пользовател/, () => `${label[0].toUpperCase() + label.slice(1)}: заходов на сайт ${n(s.sessions)}${chg(s.sessions, s.prev?.sessions)}, разных людей ${n(s.visitors)}, вернулись повторно ${n(s.returning)}.`);
+  add(/откуда|источник|канал|реклам|utm|кампан|публикац|instagram|инстаграм|facebook|фейсбук|linkedin|tiktok|тикток|телеграм|telegram/, () => `Откуда пришли ${label}: ${(s.sources || []).slice(0, 8).map((x: any) => `${src(x.k)} — ${n(x.n)}`).join("; ") || "нет данных"}.${(s.campaigns || []).length ? "\nПо публикациям/кампаниям: " + top(s.campaigns, "k", "n", 8) : " Публикаций с UTM-метками не было."}`);
+  add(/товар|модел|смотр|оборудован|кофемаш|интерес|популяр|прогноз/, () => `Что смотрели ${label}:\n${(s.items || []).slice(0, 8).map((x: any) => `• ${x.k}: открывали ${x.views} раз` + (x.price ? `, смотрели цену ${x.price}` : "") + (x.cmp ? `, сравнивали ${x.cmp}` : "")).join("\n") || "никто ничего не открывал"}`);
+  add(/лид|горяч|балл|скоринг|score|клиент|кто\b/, () => `Были близки к заявке ${label}: ${(s.hot || []).length}.\n${(s.hot || []).slice(0, 8).map(plainHot).join("\n") || "никого"}`);
+  add(/ушел|ушли|уход|выход|потер|бросил|отказ/, () => `С каких страниц уходили без заявки ${label}: ${(s.exits || []).slice(0, 6).map((x: any) => `${pg(x.k)} — ${n(x.n)}`).join("; ") || "нет данных"}.\nБрошенные формы: ${(s.form_abandon || []).map((f: any) => `на поле «${FLDRU[f.field] || f.field}» ${f.n} раз`).join("; ") || "нет"}.\nОчень заинтересованные, но без заявки:\n${(s.lost || []).slice(0, 6).map(plainHot).join("\n") || "нет"}`);
+  add(/заявк|конверс|продаж|форм|контакт|звон|whatsapp|ватсап/, () => `Заявки ${label}: отправили ${n(s.leads)}, начали заполнять ${n(s.form_starts)}, нажали на контакты ${n(s.contacts)}${Object.keys(s.contacts_by || {}).length ? " (" + Object.entries(s.contacts_by).map(([k, v]) => `${CONRU[k] || k} ${v}`).join(", ") + ")" : ""}.`);
   add(/устройств|телефон|мобил|компьют|браузер|экран|язык|географ|город|стран/, () => `Устройства: ${obj(s.devices)}. Языки: ${obj(s.langs)}. Браузеры: ${top(s.browsers, "k", "n", 5)}. Часовые пояса: ${top(s.tz, "k", "n", 5)}. Город и страну точнее показывают GA4 и Clarity.`);
   add(/страниц|время|долго|прокрут|скролл/, () => `Страницы (просмотры, среднее активное время): ${(s.pages || []).slice(0, 8).map((p: any) => `${p.k} ${p.views} (${p.sec ?? "—"} с)`).join("; ")}. Прокрутка: ${obj(s.scroll)}.`);
-  add(/ошибк|техн|скорост|аномал|сломал|не работ|vitals|аптайм|доступн/, () => `Ошибки JS: ${(s.errors || []).map((e: any) => `${e.n}× ${e.msg}`).join("; ") || "нет"}. Web Vitals p75: ${JSON.stringify(s.vitals || {})}. Мониторинг: ${s.uptime?.checks || 0} проверок, сбоев ${s.uptime?.fail || 0}.`);
+  add(/ошибк|техн|скорост|аномал|сломал|не работ|vitals|аптайм|доступн/, () => `Технические ошибки на сайте ${label}: ${(s.errors || []).reduce((a: number, e: any) => a + e.n, 0) || "не было"}.\nСкорость: ${Number(s.vitals?.LCP || 0) > 2500 ? "загружается чуть медленнее нормы" : s.vitals?.LCP ? "в норме" : "нет данных"}.\nДоступность: сайт проверяли ${s.uptime?.checks || 0} раз, не открылся ${s.uptime?.fail || 0} раз.`);
   add(/сегмент|аудитор|офис|отел|кафе|азс|вендинг/, () => `Сценарии, которые выбирали посетители ${label}: ${obj(s.segments)}. Это выбор на сайте, а не данные о компании посетителя.`);
   add(/сравн/, () => `Сравнения ${label}: ${(s.items || []).filter((x: any) => x.cmp).map((x: any) => `${x.k} ${x.cmp}`).join("; ") || "не было"}.`);
   add(/seo|поиск|google|гугл|запрос/, () => "SEO: используйте /seo — данные Search Console приходят с задержкой 2–3 дня.");
-  add(/совет|рекоменд|улучш|ux|ui|что делать|что исправ/, () => "Рекомендации (предположения):\n" + (hypotheses(s).map((x) => "– " + x).join("\n") || "– Явных проблем по данным нет."));
+  add(/совет|рекоменд|улучш|ux|ui|что делать|что исправ/, () => "Что можно улучшить (наши догадки):\n" + (plainTips(s).map((x) => "– " + x).join("\n") || "– Явных проблем по данным нет."));
   if (!hit) return { text: `Не понял вопрос. Примеры:\n— сколько посетителей вчера?\n— откуда приходят за неделю?\n— какие кофемашины смотрят?\n— кто горячий клиент?\n— где уходят с сайта?\n— есть ошибки?\n— что улучшить?\n— карточка посетителя ab12cd34\nКоманды: /day /week /month /hot /seo /status`, facts: null, understood: false };
-  return { text: "ФАКТЫ " + label + "\n" + out.join("\n\n") + "\n\nИсточник: события сайта Arahet (Supabase).", facts: s, understood: true };
+  return { text: out.join("\n\n"), facts: s, understood: true };
 }
 
 /* ---------------- platform collectors (read-only) ---------------- */
@@ -316,7 +407,7 @@ async function runAlerts() {
   const list = await rpc("ai_alert_candidates", { p_minutes: 15 }) as any[]; const out: any[] = [];
   for (const p of list) {
     const lead = await db(`crm_leads?select=id,status,created_at&visitor_id=eq.${encodeURIComponent(p.visitor_id)}&order=created_at.desc&limit=1`).catch(() => []);
-    const text = `🔥 ARAHET · Высокий интерес ${p.score}/100\n\nФАКТЫ\n${visitorLine(p)}\nВизитов: ${p.sessions}, активное время ${p.active_s} с, страниц ${p.pages}, последняя «${p.last_page || "?"}».\nПочему такой балл: ${(p.reasons || []).map((r: any) => r.label + " +" + r.w).join(", ")}.\n${lead?.[0] ? `В CRM есть заявка от этого браузера (статус: ${lead[0].status}).` : "Заявки в CRM от этого браузера нет."}\nЗапись в Clarity: фильтр Custom tag arahet_sid = ${(p.sids || []).slice(-1)[0]}\n\nБалл — приоритет для менеджера, не вероятность покупки. Личность посетителя неизвестна.\nКарточка: ${SITE}ai/#v=${encodeURIComponent(p.visitor_id)}`;
+    const text = `🔥 Сейчас на сайте заинтересованный посетитель (интерес ${p.score} из 100)\n\n${plainHot(p, 0).replace(/^1\) /, "")}\nНа сайте был ${p.sessions} раз(а), смотрел ${p.pages} стр., последняя: «${pg(p.last_page)}».\nЧто он делал: ${(p.reasons || []).map((r: any) => r.label.toLowerCase()).join(", ")}.\n${lead?.[0] ? "Он уже оставил заявку, она в CRM." : "Заявку пока не оставил."}\n\nКто это, мы не знаем: имени и телефона нет.\nПодробнее: ${SITE}ai/#v=${encodeURIComponent(p.visitor_id)}`;
     let ok = true; try { await say(chat, text); } catch { ok = false; }
     await db("ai_alerts?on_conflict=visitor_id", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify({ visitor_id: p.visitor_id, sent_at: new Date().toISOString(), score: p.score, ok }) });
     out.push({ v: p.visitor_id, ok });
@@ -325,22 +416,37 @@ async function runAlerts() {
 }
 
 /* ---------------- telegram webhook ---------------- */
-const HELP = "Я ИИ-аналитик Arahet. Отчёты: каждый день в 11:00, по понедельникам за неделю, 1-го числа за месяц, и сразу при 70+ баллах интереса.\n\nКоманды:\n/day — вчера\n/today — сегодня\n/week — прошлая неделя\n/month — прошлый месяц\n/hot — горячие посетители за 7 дней\n/seo — Search Console\n/status — что подключено\n\nИли спросите обычным языком: «откуда приходят за неделю?», «какие кофемашины смотрят?», «где уходят?», «что улучшить?»";
+const HELP = "Я ИИ-аналитик Arahet. Отчёты: каждый день в 11:00, по понедельникам за неделю, 1-го числа за месяц, и сразу при 70+ баллах интереса.\n\nКоманды:\n/day — вчера\n/today — сегодня\n/week — прошлая неделя\n/month — прошлый месяц\n/hot — горячие посетители за 7 дней\n/seo — Search Console\n/status — что подключено\n/link — создать ссылку и QR-код\n/links — какие ссылки и QR работают лучше\n\nИли спросите обычным языком: «откуда приходят за неделю?», «какие кофемашины смотрят?», «где уходят?», «что улучшить?»";
 async function onTelegram(upd: any) {
-  const m = upd.message || upd.edited_message; if (!m?.text || m.chat?.type !== "private") return;
-  const chat = String(m.chat.id), text = String(m.text).trim().slice(0, 500); const own = await owner();
-  if (!own) {
-    const code = await priv("tg_pair_code"); const mm = text.match(/^\/start\s+([a-f0-9]{8,})$/i);
-    if (code && mm && eq(mm[1].toLowerCase(), code.split(":")[0]) && Date.now() < +code.split(":")[1]) { await setPriv("tg_owner_chat", chat); await setPriv("tg_pair_code", null); await say(chat, "✅ Чат привязан. Теперь отчёты будут приходить сюда.\n\n" + HELP); }
-    return; // nobody else gets an answer
+  // Works in a private chat or in ONE team group (the owner adds colleagues to the group in Telegram).
+  const m = upd.message || upd.edited_message; if (!m?.text || !["private", "group", "supergroup"].includes(m.chat?.type)) return;
+  const chat = String(m.chat.id); let text = String(m.text).trim().slice(0, 500); const own = await owner();
+  const mm = text.match(/^\/start(?:@\w+)?\s+([a-f0-9]{8,})$/i);
+  if (mm) { // a valid one-time code (re)binds the chat, e.g. moving reports from a private chat to a team group
+    const code = await priv("tg_pair_code");
+    if (code && eq(mm[1].toLowerCase(), code.split(":")[0]) && Date.now() < +code.split(":")[1]) { await setPriv("tg_owner_chat", chat); await setPriv("tg_pair_code", null); await say(chat, "✅ Чат привязан. Теперь отчёты будут приходить сюда." + (m.chat.type === "private" ? "" : " Всё, что пишет бот, видят все участники группы: добавляйте только своих сотрудников.") + "\n\n" + HELP); }
+    return;
   }
-  if (chat !== own) return;
+  if (!own || chat !== own) return; // nobody else gets an answer
+  if (m.chat.type !== "private") { // in a group answer only commands or messages that mention/reply to the bot
+    const me = (await priv("tg_bot_username")) || (await tg("getMe", {})).username || ""; const at = me ? new RegExp("@" + me + "\\b", "i") : null;
+    const toBot = text.startsWith("/") || (at && at.test(text)) || m.reply_to_message?.from?.is_bot;
+    if (!toBot) return; if (at) text = text.replace(at, "").trim();
+  }
   const cmd = text.split(/\s|@/)[0].toLowerCase();
   try {
     if (cmd === "/start" || cmd === "/help") return say(chat, HELP);
     if (["/day", "/today", "/week", "/month"].includes(cmd)) { const k = cmd.slice(1); const [a, b] = period(k); const r = await buildReport(k === "today" ? "manual" : k, a, b); await say(chat, r.summary); return sendFile(chat, `arahet-${k}-${a}.txt`, r.detail); }
     if (cmd === "/status") return say(chat, "Подключения:\n" + connectors().map((c) => `${c.ready ? "✅" : "⚪"} ${c.platform}${c.ready ? "" : " — нужно: " + c.need.join(", ")}`).join("\n") + "\n✅ Сайт Arahet — события пишутся в Supabase");
     if (cmd === "/seo") { const [a, b] = period("30d"); const rows = await db(`ai_platform_daily?select=*&day=gte.${a}&day=lt.${b}&platform=eq.Search%20Console`); return say(chat, seoBlock(rows) || "Search Console пока не подключён или данных нет."); }
+    if (cmd === "/link" || cmd === "/qr") {
+      const arg = text.replace(/^\/\w+(@\w+)?/, "").trim();
+      const L = arg ? await makeLink(arg) : null;
+      if (!L) return say(chat, "Как сделать ссылку и QR-код:\n/link где название\n\nПримеры:\n/link машина Офис Ucom 3 этаж\n/link instagram Пост про WMF 950\n/link листовка Выставка HoReCa\n\n«где» — instagram, facebook, linkedin, tiktok, telegram, whatsapp, почта, листовка, визитка, баннер, выставка, машина. В отчётах будет видно, сколько людей пришло по каждой ссылке.");
+      await say(chat, `Готово: «${L.name}» (${LNAME[L.src] || "другое"}).\nСсылка для публикации:\n${L.url}\n\nQR-код ниже, его можно печатать. Статистика: /links`);
+      return sendQr(chat, L.url, L.name);
+    }
+    if (cmd === "/links") { const [a, b] = period("30d"); const rows = await rpc("ai_links_stats", { p_from: startOf(a).toISOString(), p_to: startOf(addDays(b, 1)).toISOString() }); return say(chat, (linksBlock(rows, 20) || "За 30 дней по ссылкам и QR никто не приходил.") + "\n\nНовая ссылка: /link где название"); }
     if (cmd === "/hot") { const r = await answer("горячие лиды за 7 дней"); return say(chat, r.text); }
     const r = await answer(cmd === "/v" ? "карточка " + text.slice(3) : text);
     await db("ai_chat", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ channel: "telegram", question: text, answer: r.text, status: r.understood ? "answered" : (env("LOCAL_AI") ? "pending_llm" : "not_understood") }) });
@@ -361,9 +467,9 @@ async function onAdmin(body: any) {
     let me: any = null; if (env("TG_TOKEN")) try { me = await tg("getMe", {}); } catch { /* */ }
     return { telegram: { token: !!env("TG_TOKEN"), bot: me?.username || null, owner: !!own, webhook: hook?.url ? true : false, hook_error: hook?.last_error_message || hook?.error || null }, connectors: connectors(), local_ai: !!env("LOCAL_AI") };
   }
-  if (a === "pair") { if (!env("TG_TOKEN")) throw new Error("Сначала добавьте секрет TG_TOKEN"); const code = rnd(6); await setPriv("tg_pair_code", code + ":" + (Date.now() + 15 * 60e3)); const me = await tg("getMe", {}); return { code, bot: me.username, link: `https://t.me/${me.username}?start=${code}` }; }
+  if (a === "pair") { if (!env("TG_TOKEN")) throw new Error("Сначала добавьте секрет TG_TOKEN"); const code = rnd(6); await setPriv("tg_pair_code", code + ":" + (Date.now() + 60 * 60e3)); const me = await tg("getMe", {}); await setPriv("tg_bot_username", me.username); return { code, bot: me.username, link: `https://t.me/${me.username}?start=${code}`, group_link: `https://t.me/${me.username}?startgroup=${code}` }; }
   if (a === "unpair") { await setPriv("tg_owner_chat", null); return { ok: true }; }
-  if (a === "webhook") { let sec = await priv("tg_webhook_secret"); if (!sec) { sec = rnd(24); await setPriv("tg_webhook_secret", sec); } await tg("setWebhook", { url: SB + "/functions/v1/ai-analyst/tg", secret_token: sec, allowed_updates: ["message"], drop_pending_updates: true }); await tg("setMyCommands", { commands: [["day", "Отчёт за вчера"], ["today", "Сегодня"], ["week", "Прошлая неделя"], ["month", "Прошлый месяц"], ["hot", "Горячие посетители"], ["seo", "Поиск Google"], ["status", "Подключения"], ["help", "Помощь"]].map(([command, description]) => ({ command, description })) }); return { ok: true }; }
+  if (a === "webhook") { let sec = await priv("tg_webhook_secret"); if (!sec) { sec = rnd(24); await setPriv("tg_webhook_secret", sec); } await tg("setWebhook", { url: SB + "/functions/v1/ai-analyst/tg", secret_token: sec, allowed_updates: ["message"], drop_pending_updates: true }); await tg("setMyCommands", { commands: [["day", "Отчёт за вчера"], ["link", "Создать ссылку и QR-код"], ["links", "Какие ссылки и QR работают"], ["today", "Сегодня"], ["week", "Прошлая неделя"], ["month", "Прошлый месяц"], ["hot", "Горячие посетители"], ["seo", "Поиск Google"], ["status", "Подключения"], ["help", "Помощь"]].map(([command, description]) => ({ command, description })) }); return { ok: true }; }
   if (a === "chat") { const q = String(body.q || "").slice(0, 500); const r = await answer(q); await db("ai_chat", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ channel: "admin", question: q, answer: r.text, status: r.understood ? "answered" : "not_understood" }) }); return r; }
   if (a === "preview") { const k = ["day", "week", "month", "today", "7d", "30d"].includes(body.kind) ? body.kind : "day"; const [x, y] = period(k); return buildReport(["day", "week", "month"].includes(k) ? k : "manual", x, y); }
   if (a === "send_now") { return runReports(["day", "week", "month"].includes(body.kind) ? body.kind : "day"); }
@@ -384,6 +490,7 @@ async function onLocal(req: Request, body: any) {
 export const _test = { buildReport, answer, hypotheses, period, onTelegram, runAlerts, runReports, parsePeriod };
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
+  await loadSecrets();
   const path = new URL(req.url).pathname.replace(/^.*\/ai-analyst/, "") || "/";
   try {
     if (path === "/tg" && req.method === "POST") {
@@ -396,6 +503,8 @@ Deno.serve(async (req) => {
       if (task === "alerts") return json(await runAlerts());
       if (task === "collect") return json(await collect());
       if (task === "reports") return json(await runReports());
+      if (task === "pair") return json({ webhook: await onAdmin({ action: "webhook" }), pair: await onAdmin({ action: "pair" }) });
+      if (task === "test") return json(await onAdmin({ action: "test" }));
       return json({ error: "unknown task" }, 400);
     }
     if (path === "/local" && req.method === "POST") return onLocal(req, await req.json().catch(() => ({})));
