@@ -686,6 +686,69 @@ let SD={};const sdr=()=>{SD={}};addEventListener('hashchange',sdr);addEventListe
 {const DDS=[...document.querySelectorAll('#nav .ndd')];const set=(dd,o)=>{dd.classList.toggle('open',o);dd.querySelector('.nddb').setAttribute('aria-expanded',o?'true':'false')};DDS.forEach(dd=>{const bt=dd.querySelector('.nddb');bt.addEventListener('click',e=>{e.stopPropagation();const o=!dd.classList.contains('open');DDS.forEach(x=>set(x,false));set(dd,o)});dd.addEventListener('click',e=>{const l=e.target.closest('[data-cf]');if(!l)return;FS.coffee.g.k=l.dataset.cf;if(location.hash==='#catalog'){e.preventDefault();set(dd,false);render()}})});document.addEventListener('click',e=>{DDS.forEach(dd=>{if(!dd.contains(e.target))set(dd,false)})});document.addEventListener('keydown',e=>{if(e.key==='Escape')DDS.forEach(dd=>{if(dd.classList.contains('open')){set(dd,false);dd.querySelector('.nddb').focus()}})});const mark=()=>{const h=(location.hash||'#home').slice(1);DDS.forEach(dd=>{set(dd,false);const b=dd.querySelector('.nddb');b.classList.toggle('on',(b.dataset.on||'').split(' ').some(k=>k&&(k.endsWith('-')?h.startsWith(k):h===k)))})};addEventListener('hashchange',mark);mark()}
 {const ls=document.getElementById('lsel');if(ls){const lb=ls.querySelector('.lsb'),cur=document.getElementById('lcur');const set=o=>{ls.classList.toggle('open',o);lb.setAttribute('aria-expanded',o?'true':'false')};const sync=()=>{const on=ls.querySelector('[data-lang].on');if(on)cur.textContent=on.textContent};lb.addEventListener('click',e=>{e.stopPropagation();set(!ls.classList.contains('open'))});ls.querySelector('.lng').addEventListener('click',e=>{if(e.target.closest('[data-lang]'))setTimeout(()=>{sync();set(false)},0)});document.addEventListener('click',e=>{if(!ls.contains(e.target))set(false)});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ls.classList.contains('open')){set(false);lb.focus()}});sync();setTimeout(sync,300)}}
 document.addEventListener('load',e=>{const t=e.target;if(t.tagName==='IMG'){t.classList.add('ld');const p=t.closest('.ph.im');if(p)p.classList.add('ok')}},true);document.addEventListener('error',e=>{const t=e.target;if(t.tagName==='IMG'){const p=t.closest('.ph.im');if(p){p.classList.add('ok');t.style.opacity=1}}},true);setLang(LANG);badge();render();if(!CONS){const b=document.getElementById('ckb');if(b){b.hidden=false;applyLang(b)}}fit();cmpBar();window.__RD=1;
+/* 2026-12-15 newsletter subscription (footer form #nlf). Saved to Supabase table crm_subscribers (anon insert only; admins read). A repeat email (409) counts as already subscribed. */
+document.addEventListener('submit',e=>{const f=e.target;if(!f||f.id!=='nlf')return;e.preventDefault();e.stopPropagation();
+ const m=f.querySelector('.nlm'),em=f.e,ok=f.ok,btn=f.querySelector('[type=submit]');const v=em.value.trim();
+ const good=/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v);em.setAttribute('aria-invalid',!good);
+ if(!good){m.innerHTML=`<span class="nlerr">${tr('Проверьте адрес почты.')}</span>`;em.focus();return}
+ if(!ok.checked){m.innerHTML=`<span class="nlerr">${tr('Отметьте согласие на получение писем.')}</span>`;ok.focus();return}
+ const fin=already=>{btn.disabled=false;m.innerHTML=`<span class="nlok">✓ ${tr(already?'Этот адрес уже подписан. Спасибо!':'Готово! Вы подписаны на новости Arahet.')}</span>`;if(!already){f.reset();try{ev('newsletter_subscribe',{lang:document.documentElement.lang})}catch(x){}}};
+ const fail=()=>{btn.disabled=false;m.innerHTML=`<span class="nlerr">${tr('Не удалось подписаться. Попробуйте ещё раз.')}</span>`};
+ btn.disabled=true;m.textContent='';
+ if(!(window.ArahetCRM&&ArahetCRM.live)){setTimeout(()=>fin(false),400);return}
+ const K='sb_publishable_-eJR4l9VLD8qhDlb5PpOUA_tUVCrPh0';
+ fetch('https://gjpzofjgrmqxtsppjdpo.supabase.co/rest/v1/crm_subscribers',{method:'POST',headers:{apikey:K,Authorization:'Bearer '+K,'Content-Type':'application/json',Prefer:'return=minimal'},
+  body:JSON.stringify({name:(f.n.value||'').trim().slice(0,120)||null,email:v.slice(0,160),lang:(document.documentElement.lang||'ru').slice(0,5),page:(location.pathname+location.hash).slice(0,300),visitor_id:(ArahetCRM.visitor||'').slice(0,64)||null,consent:true})})
+  .then(r=>{if(r.status===201)fin(false);else if(r.status===409)fin(true);else fail()},fail)},true);
+
+/* 2026-12-22 вход клиентов через Telegram (edge-функция site-auth).
+   Секрет v остаётся в браузере, в ссылку на бота попадает только его sha256. Телефон: нажатие на иконку сразу открывает бота, там «Старт».
+   Компьютер: окно с кнопкой и QR-кодом. Сайт сам узнаёт о входе (опрос раз в 2 с, не дольше 10 минут). */
+Object.assign(D,{'Вход через Telegram':['Մուտք Telegram-ով','Signing in with Telegram'],'Если вы входите через Telegram, мы получаем ваше имя и имя пользователя в Telegram. Номер телефона и подписка на новости добавляются, только если вы сами нажмёте на них в боте. Удалить эти данные можно командой /delete в боте.':['Եթե մուտք եք գործում Telegram-ով, մենք ստանում ենք ձեր անունը և Telegram-ի օգտանունը։ Հեռախոսահամարը և նորությունների բաժանորդագրությունը ավելացվում են միայն, եթե ինքներդ սեղմեք դրանք բոտում։ Այս տվյալները կարող եք ջնջել բոտում /delete հրամանով։','If you sign in with Telegram, we receive your Telegram name and username. Your phone number and news subscription are added only if you tap them in the bot yourself. You can delete this data with the /delete command in the bot.']});
+(()=>{const BOT='arahet_ai_analyst_bot',API='https://gjpzofjgrmqxtsppjdpo.supabase.co/functions/v1/site-auth',K='arahet-acc',WAIT=6e5;
+const a=document.getElementById('acb');if(!a||!window.crypto||!crypto.subtle)return;
+const li=()=>({ru:0,hy:1,en:2}[document.documentElement.lang]??0),t=(...x)=>x[li()];
+const live=()=>!!(window.ArahetCRM&&ArahetCRM.live);
+const get=()=>{try{return JSON.parse(localStorage.getItem(K))||null}catch(e){return null}},put=o=>{try{o?localStorage.setItem(K,JSON.stringify(o)):localStorage.removeItem(K)}catch(e){}};
+const b64=u=>btoa(String.fromCharCode(...new Uint8Array(u))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+let me=null,cur=null,dlg=null,timer=null;// me: профиль; cur: {v,h} для следующего входа
+const link=()=>`https://t.me/${BOT}?start=reg_${['ru','hy','en'][li()]}_${cur.h}`;
+const call=b=>fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
+const fresh=async()=>{const s=get();let v=s&&s.wait>Date.now()-WAIT?s.v:null;v=v||b64(crypto.getRandomValues(new Uint8Array(32)));cur={v,h:b64(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)))};paint()};
+const paint=()=>{const l=me?t('Мой аккаунт','Իմ հաշիվը','My account'):t('Войти через Telegram','Մուտք Telegram-ով','Sign in with Telegram');a.title=l;a.setAttribute('aria-label',l);a.classList.toggle('in',!!me);if(cur&&!me)a.href=link()};
+const fill=()=>{const f=document.getElementById('lead');if(me&&me.name&&f&&f.n&&!f.n.value)f.n.value=me.name};
+const rl=window.__rl;window.__rl=()=>{if(rl)rl();fill()};
+const done=(p,say)=>{me=p;const s=get();put({v:s.v});clearTimeout(timer);timer=null;paint();fill();if(dlg)view();if(say){toast(t('Вы вошли','Դուք մուտք գործեցիք','You are signed in')+(p.name?', '+p.name:''));ev('telegram_login')}};
+const poll=async()=>{clearTimeout(timer);timer=null;const s=get();if(me||!s||!s.wait)return;if(s.wait<Date.now()-WAIT){put(null);fresh();if(dlg)close();return}
+ if(!document.hidden)try{const p=await call({action:'me',v:s.v});if(me)return;if(p.ok){done(p,true);return}}catch(e){}
+ clearTimeout(timer);timer=setTimeout(poll,2000)};
+const begin=()=>{put({v:cur.v,wait:Date.now()});ev('telegram_login_start');if(live())poll()};
+const close=()=>{if(!dlg)return;const d=dlg;dlg=null;d.close();d.remove()};
+const view=()=>{const x=`<button type="button" class="acx" data-acx aria-label="${t('Закрыть','Փակել','Close')}">×</button>`;
+ if(me){dlg.innerHTML=x+`<h2>${me.name?esc(me.name):t('Мой аккаунт','Իմ հաշիվը','My account')}</h2><p class="mu">${t('Вы вошли через Telegram.','Դուք մուտք եք գործել Telegram-ով։','You are signed in with Telegram.')}</p>
+ <div class="acr"><span>${t('Телефон','Հեռախոս','Phone')}</span>${me.phone?`<b>${esc(me.phone)}</b>`:`<a href="https://t.me/${BOT}?start=phone" target="_blank" rel="noopener">${t('Добавить в Telegram','Ավելացնել Telegram-ում','Add in Telegram')}</a>`}</div>
+ <label class="acr"><span>${t('Новости и акции в Telegram','Նորություններ և ակցիաներ Telegram-ում','News and offers in Telegram')}</span><input type="checkbox" data-acn ${me.news?'checked':''}></label>
+ <button type="button" class="aco" data-aco>${t('Выйти','Դուրս գալ','Sign out')}</button>`;return}
+ dlg.innerHTML=x+`<h2>${t('Вход через Telegram','Մուտք Telegram-ով','Sign in with Telegram')}</h2><p class="mu">${t('Без пароля. Откройте бота и нажмите «Старт», сайт сам узнает вас.','Առանց գաղտնաբառի։ Բացեք բոտը և սեղմեք «Start», կայքն ինքը կճանաչի ձեզ։','No password. Open the bot and press “Start”, the site will recognise you.')}</p>
+ <a class="btn bp acg" data-acg href="${link()}" target="_blank" rel="noopener">${t('Открыть Telegram','Բացել Telegram-ը','Open Telegram')}</a>
+ <div class="acq" hidden><div></div><p class="mu">${t('Или наведите камеру телефона на код','Կամ տեսախցիկն ուղղեք կոդին','Or point your phone camera at the code')}</p></div>
+ <p class="acw" role="status"><span class="spin" aria-hidden="true"></span> ${t('Ждём «Старт» в Telegram…','Սպասում ենք «Start»-ին Telegram-ում…','Waiting for “Start” in Telegram…')}</p>
+ <p class="mu acp">${t('Мы получим ваше имя и ник в Telegram.','Մենք կստանանք ձեր անունն ու Telegram-ի օգտանունը։','We will receive your Telegram name and username.')} <a href="#privacy" data-acx>${t('Политика конфиденциальности','Գաղտնիության քաղաքականություն','Privacy policy')}</a></p>`;
+ if(live()&&!matchMedia('(pointer:coarse)').matches)fetch(`${API}?qr=${cur.h}&l=${['ru','hy','en'][li()]}`).then(r=>r.json()).then(j=>{const q=dlg&&dlg.querySelector('.acq');if(q&&j.svg){q.firstElementChild.innerHTML=j.svg;q.hidden=false}}).catch(()=>{})};
+const open=()=>{if(dlg)return;dlg=document.createElement('dialog');dlg.className='acd';dlg.addEventListener('close',close);dlg.addEventListener('click',e=>{if(e.target===dlg)close()});document.body.appendChild(dlg);view();dlg.showModal()};
+document.addEventListener('click',e=>{const q=s=>e.target.closest(s);
+ if(q('#acb')){if(me){e.preventDefault();open();return}if(!cur){e.preventDefault();return}a.href=link();begin();if(!matchMedia('(pointer:coarse)').matches)e.preventDefault();open();return}
+ if(q('[data-acg]')){begin();return}
+ if(q('[data-acx]')){close();return}
+ if(q('[data-aco]')){const s=get();call({action:'logout',v:s&&s.v}).then(()=>{me=null;put(null);close();fresh()},()=>toast(t('Нет связи. Попробуйте ещё раз.','Կապ չկա։ Փորձեք կրկին։','No connection. Please try again.')))}});
+document.addEventListener('change',e=>{const c=e.target;if(!c.matches||!c.matches('[data-acn]'))return;c.disabled=true;const s=get();call({action:'news',v:s&&s.v,on:c.checked}).then(p=>{if(!p.ok)throw 0;me=p;c.disabled=false},()=>{c.checked=!c.checked;c.disabled=false;toast(t('Не сохранилось. Попробуйте ещё раз.','Չպահպանվեց։ Փորձեք կրկին։','Not saved. Please try again.'))})});
+const again=()=>{if(document.hidden)return;const s=get();if(!s||!live())return;if(!me)poll();else if(dlg)call({action:'me',v:s.v}).then(p=>{if(p.ok){me=p;if(dlg)view()}}).catch(()=>{})};
+document.addEventListener('visibilitychange',again);addEventListener('focus',again);
+new MutationObserver(paint).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+(async()=>{await fresh();const s=get();if(!s||!live())return;if(s.wait){poll();return}
+ try{const p=await call({action:'me',v:s.v});if(p.ok)done(p);else{put(null);fresh()}}catch(e){}})();
+})();
+
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-car]');if(!b)return;const c=document.getElementById('car');if(!c)return;const w=c.firstElementChild?c.firstElementChild.getBoundingClientRect().width+16:c.clientWidth;const d=+b.dataset.car*(document.documentElement.dir==='rtl'?-1:1);if(d>0&&c.scrollLeft+c.clientWidth>=c.scrollWidth-4)c.scrollTo({left:0,behavior:'smooth'});else if(d<0&&c.scrollLeft<=4)c.scrollTo({left:c.scrollWidth,behavior:'smooth'});else c.scrollBy({left:d*w,behavior:'smooth'})});
 ;
@@ -758,20 +821,6 @@ nav.addEventListener('click',e=>{const b=e.target.closest('.nddb');if(b&&fine.ma
 nav.addEventListener('click',e=>{const a=e.target.closest('.nddp a');if(a){dds.forEach(x=>set(x,false))}});
 })();
 
-/* 2026-12-15 newsletter subscription (footer form #nlf). Saved to Supabase table crm_subscribers (anon insert only; admins read). A repeat email (409) counts as already subscribed. */
-document.addEventListener('submit',e=>{const f=e.target;if(!f||f.id!=='nlf')return;e.preventDefault();e.stopPropagation();
- const m=f.querySelector('.nlm'),em=f.e,ok=f.ok,btn=f.querySelector('[type=submit]');const v=em.value.trim();
- const good=/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v);em.setAttribute('aria-invalid',!good);
- if(!good){m.innerHTML=`<span class="nlerr">${tr('Проверьте адрес почты.')}</span>`;em.focus();return}
- if(!ok.checked){m.innerHTML=`<span class="nlerr">${tr('Отметьте согласие на получение писем.')}</span>`;ok.focus();return}
- const fin=already=>{btn.disabled=false;m.innerHTML=`<span class="nlok">✓ ${tr(already?'Этот адрес уже подписан. Спасибо!':'Готово! Вы подписаны на новости Arahet.')}</span>`;if(!already){f.reset();try{ev('newsletter_subscribe',{lang:document.documentElement.lang})}catch(x){}}};
- const fail=()=>{btn.disabled=false;m.innerHTML=`<span class="nlerr">${tr('Не удалось подписаться. Попробуйте ещё раз.')}</span>`};
- btn.disabled=true;m.textContent='';
- if(!(window.ArahetCRM&&ArahetCRM.live)){setTimeout(()=>fin(false),400);return}
- const K='sb_publishable_-eJR4l9VLD8qhDlb5PpOUA_tUVCrPh0';
- fetch('https://gjpzofjgrmqxtsppjdpo.supabase.co/rest/v1/crm_subscribers',{method:'POST',headers:{apikey:K,Authorization:'Bearer '+K,'Content-Type':'application/json',Prefer:'return=minimal'},
-  body:JSON.stringify({name:(f.n.value||'').trim().slice(0,120)||null,email:v.slice(0,160),lang:(document.documentElement.lang||'ru').slice(0,5),page:(location.pathname+location.hash).slice(0,300),visitor_id:(ArahetCRM.visitor||'').slice(0,64)||null,consent:true})})
-  .then(r=>{if(r.status===201)fin(false);else if(r.status===409)fin(true);else fail()},fail)},true);
 
 document.addEventListener('click',e=>{const a=e.target.closest('a.srp');if(!a)return;e.preventDefault();const o=document.createElement('div');o.className='srlb';o.setAttribute('role','dialog');o.setAttribute('aria-label',a.querySelector('img').alt);o.innerHTML='<img src="'+a.getAttribute('href')+'" alt=""><button type="button" aria-label="Закрыть">×</button>';const c=()=>{o.remove();document.removeEventListener('keydown',k)};const k=ev=>{if(ev.key==='Escape')c()};o.addEventListener('click',c);document.addEventListener('keydown',k);document.body.appendChild(o);o.querySelector('button').focus()});
 addEventListener('hashchange',()=>document.querySelectorAll('.srlb').forEach(x=>x.remove()));
@@ -785,51 +834,3 @@ setInterval(step,5000)})();
 
 /* tabbar: re-tap scrolls to top */
 document.addEventListener('click',e=>{const a=e.target.closest('#tabbar a');if(a&&a.getAttribute('href')===(location.hash||'#home')){e.preventDefault();scrollTo({top:0,behavior:'smooth'})}});
-
-/* 2026-12-22 вход клиентов через Telegram (edge-функция site-auth).
-   Секрет v остаётся в браузере, в ссылку на бота попадает только его sha256. Телефон: нажатие на иконку сразу открывает бота, там «Старт».
-   Компьютер: окно с кнопкой и QR-кодом. Сайт сам узнаёт о входе (опрос раз в 2 с, не дольше 10 минут). */
-Object.assign(D,{'Вход через Telegram':['Մուտք Telegram-ով','Signing in with Telegram'],'Если вы входите через Telegram, мы получаем ваше имя и имя пользователя в Telegram. Номер телефона и подписка на новости добавляются, только если вы сами нажмёте на них в боте. Удалить эти данные можно командой /delete в боте.':['Եթե մուտք եք գործում Telegram-ով, մենք ստանում ենք ձեր անունը և Telegram-ի օգտանունը։ Հեռախոսահամարը և նորությունների բաժանորդագրությունը ավելացվում են միայն, եթե ինքներդ սեղմեք դրանք բոտում։ Այս տվյալները կարող եք ջնջել բոտում /delete հրամանով։','If you sign in with Telegram, we receive your Telegram name and username. Your phone number and news subscription are added only if you tap them in the bot yourself. You can delete this data with the /delete command in the bot.']});
-(()=>{const BOT='arahet_ai_analyst_bot',API='https://gjpzofjgrmqxtsppjdpo.supabase.co/functions/v1/site-auth',K='arahet-acc',WAIT=6e5;
-const a=document.getElementById('acb');if(!a||!window.crypto||!crypto.subtle)return;
-const li=()=>({ru:0,hy:1,en:2}[document.documentElement.lang]??0),t=(...x)=>x[li()];
-const live=()=>!!(window.ArahetCRM&&ArahetCRM.live);
-const get=()=>{try{return JSON.parse(localStorage.getItem(K))||null}catch(e){return null}},put=o=>{try{o?localStorage.setItem(K,JSON.stringify(o)):localStorage.removeItem(K)}catch(e){}};
-const b64=u=>btoa(String.fromCharCode(...new Uint8Array(u))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
-let me=null,cur=null,dlg=null,timer=null;// me: профиль; cur: {v,h} для следующего входа
-const link=()=>`https://t.me/${BOT}?start=reg_${['ru','hy','en'][li()]}_${cur.h}`;
-const call=b=>fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
-const fresh=async()=>{const s=get();let v=s&&s.wait>Date.now()-WAIT?s.v:null;v=v||b64(crypto.getRandomValues(new Uint8Array(32)));cur={v,h:b64(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)))};paint()};
-const paint=()=>{const l=me?t('Мой аккаунт','Իմ հաշիվը','My account'):t('Войти через Telegram','Մուտք Telegram-ով','Sign in with Telegram');a.title=l;a.setAttribute('aria-label',l);a.classList.toggle('in',!!me);if(cur&&!me)a.href=link()};
-const fill=()=>{const f=document.getElementById('lead');if(me&&me.name&&f&&f.n&&!f.n.value)f.n.value=me.name};
-const rl=window.__rl;window.__rl=()=>{if(rl)rl();fill()};
-const done=(p,say)=>{me=p;const s=get();put({v:s.v});clearTimeout(timer);timer=null;paint();fill();if(dlg)view();if(say){toast(t('Вы вошли','Դուք մուտք գործեցիք','You are signed in')+(p.name?', '+p.name:''));ev('telegram_login')}};
-const poll=async()=>{clearTimeout(timer);timer=null;const s=get();if(me||!s||!s.wait)return;if(s.wait<Date.now()-WAIT){put(null);fresh();if(dlg)close();return}
- if(!document.hidden)try{const p=await call({action:'me',v:s.v});if(me)return;if(p.ok){done(p,true);return}}catch(e){}
- clearTimeout(timer);timer=setTimeout(poll,2000)};
-const begin=()=>{put({v:cur.v,wait:Date.now()});ev('telegram_login_start');if(live())poll()};
-const close=()=>{if(!dlg)return;const d=dlg;dlg=null;d.close();d.remove()};
-const view=()=>{const x=`<button type="button" class="acx" data-acx aria-label="${t('Закрыть','Փակել','Close')}">×</button>`;
- if(me){dlg.innerHTML=x+`<h2>${me.name?esc(me.name):t('Мой аккаунт','Իմ հաշիվը','My account')}</h2><p class="mu">${t('Вы вошли через Telegram.','Դուք մուտք եք գործել Telegram-ով։','You are signed in with Telegram.')}</p>
- <div class="acr"><span>${t('Телефон','Հեռախոս','Phone')}</span>${me.phone?`<b>${esc(me.phone)}</b>`:`<a href="https://t.me/${BOT}?start=phone" target="_blank" rel="noopener">${t('Добавить в Telegram','Ավելացնել Telegram-ում','Add in Telegram')}</a>`}</div>
- <label class="acr"><span>${t('Новости и акции в Telegram','Նորություններ և ակցիաներ Telegram-ում','News and offers in Telegram')}</span><input type="checkbox" data-acn ${me.news?'checked':''}></label>
- <button type="button" class="aco" data-aco>${t('Выйти','Դուրս գալ','Sign out')}</button>`;return}
- dlg.innerHTML=x+`<h2>${t('Вход через Telegram','Մուտք Telegram-ով','Sign in with Telegram')}</h2><p class="mu">${t('Без пароля. Откройте бота и нажмите «Старт», сайт сам узнает вас.','Առանց գաղտնաբառի։ Բացեք բոտը և սեղմեք «Start», կայքն ինքը կճանաչի ձեզ։','No password. Open the bot and press “Start”, the site will recognise you.')}</p>
- <a class="btn bp acg" data-acg href="${link()}" target="_blank" rel="noopener">${t('Открыть Telegram','Բացել Telegram-ը','Open Telegram')}</a>
- <div class="acq" hidden><div></div><p class="mu">${t('Или наведите камеру телефона на код','Կամ տեսախցիկն ուղղեք կոդին','Or point your phone camera at the code')}</p></div>
- <p class="acw" role="status"><span class="spin" aria-hidden="true"></span> ${t('Ждём «Старт» в Telegram…','Սպասում ենք «Start»-ին Telegram-ում…','Waiting for “Start” in Telegram…')}</p>
- <p class="mu acp">${t('Мы получим ваше имя и ник в Telegram.','Մենք կստանանք ձեր անունն ու Telegram-ի օգտանունը։','We will receive your Telegram name and username.')} <a href="#privacy" data-acx>${t('Политика конфиденциальности','Գաղտնիության քաղաքականություն','Privacy policy')}</a></p>`;
- if(live()&&!matchMedia('(pointer:coarse)').matches)fetch(`${API}?qr=${cur.h}&l=${['ru','hy','en'][li()]}`).then(r=>r.json()).then(j=>{const q=dlg&&dlg.querySelector('.acq');if(q&&j.svg){q.firstElementChild.innerHTML=j.svg;q.hidden=false}}).catch(()=>{})};
-const open=()=>{if(dlg)return;dlg=document.createElement('dialog');dlg.className='acd';dlg.addEventListener('close',close);dlg.addEventListener('click',e=>{if(e.target===dlg)close()});document.body.appendChild(dlg);view();dlg.showModal()};
-document.addEventListener('click',e=>{const q=s=>e.target.closest(s);
- if(q('#acb')){if(me){e.preventDefault();open();return}if(!cur){e.preventDefault();return}a.href=link();begin();if(!matchMedia('(pointer:coarse)').matches)e.preventDefault();open();return}
- if(q('[data-acg]')){begin();return}
- if(q('[data-acx]')){close();return}
- if(q('[data-aco]')){const s=get();call({action:'logout',v:s&&s.v}).then(()=>{me=null;put(null);close();fresh()},()=>toast(t('Нет связи. Попробуйте ещё раз.','Կապ չկա։ Փորձեք կրկին։','No connection. Please try again.')))}});
-document.addEventListener('change',e=>{const c=e.target;if(!c.matches||!c.matches('[data-acn]'))return;c.disabled=true;const s=get();call({action:'news',v:s&&s.v,on:c.checked}).then(p=>{if(!p.ok)throw 0;me=p;c.disabled=false},()=>{c.checked=!c.checked;c.disabled=false;toast(t('Не сохранилось. Попробуйте ещё раз.','Չպահպանվեց։ Փորձեք կրկին։','Not saved. Please try again.'))})});
-const again=()=>{if(document.hidden)return;const s=get();if(!s||!live())return;if(!me)poll();else if(dlg)call({action:'me',v:s.v}).then(p=>{if(p.ok){me=p;if(dlg)view()}}).catch(()=>{})};
-document.addEventListener('visibilitychange',again);addEventListener('focus',again);
-new MutationObserver(paint).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
-(async()=>{await fresh();const s=get();if(!s||!live())return;if(s.wait){poll();return}
- try{const p=await call({action:'me',v:s.v});if(p.ok)done(p);else{put(null);fresh()}}catch(e){}})();
-})();
