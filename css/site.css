@@ -1170,3 +1170,15 @@ body.has-cmp .ckb{bottom:calc(148px + env(safe-area-inset-bottom))}
 .prc .row{justify-content:center}
 .prc .btn.bp{background:#fff!important;color:#C2410C!important}
 @media(max-width:820px){.prg{grid-template-columns:1fr 1fr;gap:10px}.prt{padding:18px 14px}.prph{display:none!important}.prhg,.prapg{grid-template-columns:1fr}.prim{min-height:260px;order:-1}.prim img{max-height:320px}.prv article{grid-template-columns:1fr;gap:18px;padding:24px}.prph{height:300px;width:180px}}
+
+/* 2026-12-22 вход через Telegram: иконка в шапке и окно */
+#acb{position:relative}#acb.in::after{content:"";position:absolute;right:9px;bottom:10px;width:9px;height:9px;border-radius:50%;background:#1D8A44;border:2px solid var(--bg)}
+.acd{width:min(400px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;box-sizing:border-box;padding:28px;border:0;border-radius:20px;background:var(--bg);color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.35)}
+.acd::backdrop{background:rgba(10,6,4,.55)}
+.acd h2{margin:0 40px 8px 0;font-size:24px;line-height:1.2}.acd p{margin:0 0 18px}
+.acd .acg{width:100%;box-sizing:border-box;justify-content:center;text-align:center}
+.acx{position:absolute;top:14px;right:14px;width:44px;height:44px;border:0;background:none;color:var(--ink);font-size:26px;line-height:1;cursor:pointer}
+.acq{margin-top:20px;text-align:center}.acq svg{display:block;width:168px;height:168px;margin:0 auto 8px;border-radius:8px}.acq p{font-size:14px;margin:0}
+.acd .acw{display:flex;align-items:center;justify-content:center;gap:8px;margin:20px 0 14px;font-size:14px}.acd .acp{margin:0;font-size:13px;text-align:center}
+.acr{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:52px;border-top:1px solid var(--ln)}.acr input{flex:none;width:22px;height:22px;accent-color:#C2410C}.acr a{color:var(--acc)}
+.aco{min-height:44px;margin-top:8px;padding:0;border:0;background:none;color:var(--mu);font:inherit;text-decoration:underline;cursor:pointer}
