@@ -1,0 +1,33 @@
+// Тексты бота о доступе к CRM на трёх языках: [русский, армянский, английский]. {x} заменяется значением.
+export type BotLang = "ru" | "hy" | "en";
+const M = {
+  noName: ["Без имени", "Անանուն", "No name"],
+  open: ["Открыть CRM", "Բացել CRM-ը", "Open the CRM"],
+  browser: ["Открыть в браузере", "Բացել բրաուզերում", "Open in a browser"],
+  asks: ["{who} просит доступ к CRM.\nС доступом человек увидит заявки и телефоны клиентов и сможет менять сайт.", "{who} խնդրում է CRM մուտք։\nՄուտքով մարդը կտեսնի հաճախորդների հայտերն ու հեռախոսները և կկարողանա փոխել կայքը։", "{who} asks for CRM access.\nWith access, this person will see client requests and phone numbers and will be able to change the site."],
+  allow: ["Дать доступ", "Տալ մուտք", "Give access"],
+  deny: ["Отклонить", "Մերժել", "Decline"],
+  asksTeam: ["{who} просит доступ к CRM. Решение: панель → «Команда».", "{who} խնդրում է CRM մուտք։ Որոշումը՝ CRM → «Команда»։", "{who} asks for CRM access. Decide in the CRM → «Команда»."],
+  openTeam: ["Открыть «Команду»", "Բացել «Команда»", "Open «Команда»"],
+  granted: ["Доступ открыт. Нажмите кнопку, чтобы войти. В следующий раз нажмите «CRM» внизу этого чата.", "Մուտքը բաց է։ Սեղմեք կոճակը՝ մտնելու համար։ Հաջորդ անգամ սեղմեք «CRM» այս զրույցի ներքևում։", "You have access. Press the button to sign in. Next time press “CRM” at the bottom of this chat."],
+  refused: ["В доступе к CRM отказано. Если это ошибка, напишите руководителю.", "CRM մուտքը մերժվել է։ Եթե սա սխալ է, գրեք ղեկավարին։", "CRM access was declined. If this is a mistake, contact your manager."],
+  noAccess: ["Нет доступа", "Մուտք չկա", "No access"],
+  done: ["Заявка уже обработана.", "Հայտն արդեն մշակված է։", "This request was already handled."],
+  okRes: ["{who}: доступ открыт.", "{who}՝ մուտքը բաց է։", "{who}: access given."],
+  noRes: ["{who}: отказано.", "{who}՝ մերժված է։", "{who}: declined."],
+  noTg: ["Не удалось определить ваш Telegram.", "Չհաջողվեց որոշել ձեր Telegram-ը։", "Could not identify your Telegram."],
+  privateOnly: ["Напишите мне это в личные сообщения.", "Գրեք ինձ սա անձնական նամակով։", "Please send me this in a private chat."],
+  bindOld: ["Ссылка устарела. Откройте панель → «Команда» → «Привязать Telegram» ещё раз.", "Հղումը հնացել է։ Կրկին բացեք CRM → «Команда» → «Привязать Telegram»։", "The link has expired. Open the CRM → «Команда» → «Привязать Telegram» again."],
+  bindGone: ["У этой учётной записи больше нет доступа к панели.", "Այս հաշիվն այլևս CRM մուտք չունի։", "This account no longer has CRM access."],
+  bound: ["Готово: Telegram привязан. Теперь для входа нажмите «CRM» внизу этого чата, пароль не нужен. Сюда же придут заявки коллег на доступ.", "Պատրաստ է՝ Telegram-ը կապված է։ Մտնելու համար սեղմեք «CRM» այս զրույցի ներքևում, գաղտնաբառ պետք չէ։ Այստեղ կգան նաև գործընկերների մուտքի հայտերը։", "Done: Telegram is linked. To sign in, press “CRM” at the bottom of this chat, no password needed. Colleagues' access requests will also come here."],
+  login: ["Вход в CRM Arahet. Кнопка «Открыть в браузере» и код {code} действуют 5 минут, никому их не пересылайте.", "Arahet CRM մուտք։ «Բացել բրաուզերում» կոճակն ու {code} կոդը գործում են 5 րոպե, ոչ ոքի մի՛ ուղարկեք։", "Arahet CRM sign-in. The “Open in a browser” button and the code {code} work for 5 minutes. Do not forward them to anyone."],
+  howLogin: ["Чтобы войти в CRM, нажмите «CRM» внизу этого чата или отправьте /login. Язык: /lang", "CRM մտնելու համար սեղմեք «CRM» այս զրույցի ներքևում կամ ուղարկեք /login։ Լեզուն՝ /lang", "To sign in to the CRM, press “CRM” at the bottom of this chat or send /login. Language: /lang"],
+  badToken: ["Токен неверный, уже использован или устарел. Попросите новый или отправьте заявку без токена: /register", "Թոքենը սխալ է, արդեն օգտագործված կամ հնացած։ Խնդրեք նորը կամ ուղարկեք հայտ առանց թոքենի՝ /register", "The token is wrong, already used or expired. Ask for a new one or send a request without a token: /register"],
+  byToken: ["{who} теперь имеет доступ к CRM (по токену).", "{who} այժմ ունի CRM մուտք (թոքենով)։", "{who} now has CRM access (by token)."],
+  oldInvite: ["Эта ссылка больше не действует. Отправить заявку без неё: /register", "Այս հղումն այլևս չի գործում։ Ուղարկել հայտ առանց դրա՝ /register", "This link no longer works. Send a request without it: /register"],
+  tooMany: ["Сейчас слишком много заявок. Попробуйте позже или попросите у руководителя токен.", "Հիմա շատ հայտեր կան։ Փորձեք ավելի ուշ կամ խնդրեք ղեկավարից թոքեն։", "There are too many requests right now. Try later or ask your manager for a token."],
+  sent: ["Заявка на доступ к CRM Arahet отправлена. Когда её одобрят, я пришлю сюда кнопку входа.", "Arahet CRM մուտքի հայտն ուղարկված է։ Երբ հաստատեն, այստեղ կուղարկեմ մուտքի կոճակը։", "Your request for Arahet CRM access was sent. When it is approved, I will send the sign-in button here."],
+  waiting: ["Ваша заявка ещё ждёт решения. Когда её одобрят, я пришлю кнопку входа.", "Ձեր հայտը դեռ սպասում է որոշման։ Երբ հաստատեն, կուղարկեմ մուտքի կոճակը։", "Your request is still waiting. When it is approved, I will send the sign-in button."],
+  stranger: ["Это бот для сотрудников Arahet. У вас пока нет доступа к CRM. Отправить заявку: /register", "Սա Arahet-ի աշխատակիցների բոտն է։ Դուք դեռ CRM մուտք չունեք։ Ուղարկել հայտ՝ /register", "This bot is for Arahet employees. You do not have CRM access yet. Send a request: /register"],
+} as const;
+export const say = (l: string, k: keyof typeof M, v: Record<string, string> = {}) => M[k][l === "hy" ? 1 : l === "en" ? 2 : 0].replace(/\{(\w+)\}/g, (_, x) => v[x] ?? "");

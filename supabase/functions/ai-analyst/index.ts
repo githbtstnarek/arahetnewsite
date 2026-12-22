@@ -3,6 +3,7 @@
 // (Supabase Dashboard → Edge Functions → Secrets) or the service-role-only table ai_private.
 // Every number in a report comes from stored data. Lines marked «Предположение» are rule-based guesses.
 import qrcode from "./qr.ts";
+import * as P from "./plain.ts";
 const SB = Deno.env.get("SUPABASE_URL")!;
 const SRK = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const ANON = Deno.env.get("SUPABASE_ANON_KEY") || "";
@@ -49,11 +50,6 @@ function period(kind: string, today = ymd(new Date())): [string, string] {
 }
 const ru = (s: string) => s.split("-").reverse().join(".");
 const span = (a: string, b: string) => addDays(a, 1) === b ? ru(a) : ru(a) + "–" + ru(addDays(b, -1));
-const n = (v: any) => Number(v || 0).toLocaleString("ru-RU");
-const pct = (a: number, b: number) => b ? (a / b * 100).toFixed(1) + "%" : "—";
-const delta = (a: number, b: number) => !b ? (a ? "(в прошлом периоде 0)" : "") : `(${a >= b ? "+" : ""}${Math.round((a / b - 1) * 100)}% к прошлому периоду)`;
-const EVRU: Record<string, string> = { session_start: "начал визит", page_view_spa: "открыл страницу", page_time: "время на странице", view_item: "открыл товар", price_view: "увидел цену", compare_open: "открыл сравнение", compare_add: "добавил в сравнение", sub_calc: "считал подписку", picker_done: "прошёл подбор", cta_request: "нажал «Заявка/Аренда»", kp_download: "скачал КП", demo_click: "тест-драйв", click_phone: "нажал на телефон", click_whatsapp: "нажал WhatsApp", click_telegram: "нажал Telegram", click_email: "нажал на почту", messenger_menu: "открыл мессенджеры", form_start: "начал форму", form_field: "заполнил поле", form_abandon: "бросил форму", lead_submit: "ОТПРАВИЛ ЗАЯВКУ", scroll_depth: "прокрутил", lang_switch: "сменил язык", js_error: "ошибка JS", exit_popup_show: "попап ухода", filter: "фильтр", search: "поиск", click: "клик", web_vitals: "скорость", explainer_open: "открыл пояснение", newsletter_subscribe: "подписался на рассылку" };
-
 /* ---------------- telegram ---------------- */
 async function tg(method: string, body: Record<string, unknown> | FormData) {
   const tok = env("TG_TOKEN"); if (!tok) throw new Error("TG_TOKEN не задан");
@@ -64,7 +60,7 @@ async function tg(method: string, body: Record<string, unknown> | FormData) {
 }
 // Where an answer goes. A string is a plain chat. An object is a question asked in the team group: only the asker may
 // see the answer (Telegram ephemeral message; if refused, a private chat; if the bot can't write there, a hint without data).
-type Dest = string | { chat: string; user: string; eph?: number; mode?: "dm" | "off" };
+type Dest = string | { chat: string; user: string; eph?: number; lang?: P.Lang; mode?: "dm" | "off" };
 async function deliver(to: Dest, method: string, fields: Record<string, unknown>) {
   const send = (extra: Record<string, unknown>) => {
     const all = { ...fields, ...extra };
@@ -90,152 +86,81 @@ async function deliver(to: Dest, method: string, fields: Record<string, unknown>
   try { await send({ chat_id: to.user }); }
   catch (e) {
     console.warn("dm", String(e)); to.mode = "off"; const bot = await priv("tg_bot_username");
-    await tg("sendMessage", { chat_id: to.chat, text: "Отвечаю так, чтобы ответ видел только спросивший. Откройте меня в личных сообщениях, нажмите «Старт» и повторите вопрос. В группе пишите от своего имени, не анонимно.", reply_markup: bot ? { inline_keyboard: [[{ text: "Открыть бота", url: `https://t.me/${bot}?start=login` }]] } : undefined });
+    P.setLang(to.lang);
+    await tg("sendMessage", { chat_id: to.chat, text: P.openMe(), reply_markup: bot ? { inline_keyboard: [[{ text: P.openBot(), url: `https://t.me/${bot}?start=login` }]] } : undefined });
   }
 }
-async function say(chat: Dest, text: string) {
+async function say(chat: Dest, text: string, markup?: unknown) {
   const parts: string[] = []; let t = text;
   while (t.length > 3900) { const cut = t.lastIndexOf("\n", 3900) > 2000 ? t.lastIndexOf("\n", 3900) : 3900; parts.push(t.slice(0, cut)); t = t.slice(cut); }
   parts.push(t);
-  for (const p of parts) await deliver(chat, "sendMessage", { text: p, link_preview_options: { is_disabled: true }, protect_content: true });
+  for (const p of parts) await deliver(chat, "sendMessage", { text: p, ...(markup && p === parts[parts.length - 1] ? { reply_markup: markup } : {}), link_preview_options: { is_disabled: true }, protect_content: true });
 }
 async function sendFile(chat: Dest, name: string, text: string) {
   await deliver(chat, "sendDocument", { protect_content: true, document: new Blob([text], { type: "text/plain;charset=utf-8" }), file_name: name });
 }
 
-/* ---------------- report text ---------------- */
+/* ---------------- report data ---------------- */
 type Stats = Record<string, any>;
-const top = (arr: any[], k = "k", v = "n", lim = 5) => (arr || []).slice(0, lim).map((x) => `${x[k]} — ${n(x[v])}`).join("; ") || "нет данных";
-const obj = (o: Record<string, number>) => Object.entries(o || {}).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${n(v)}`).join(", ") || "нет данных";
-
-function hypotheses(s: Stats, daily: any[] = []): string[] {
-  const h: string[] = []; const ses = s.sessions || 0;
-  if (ses < 30) h.push(`Выборка маленькая (визитов: ${ses}): выводы ниже ненадёжны, это ориентиры для проверки.`);
-  const ex = (s.exits || [])[0]; if (ex && ses >= 5 && ex.n / ses > 0.3) h.push(`Предположение: на странице «${ex.k}» заканчивается ${pct(ex.n, ses)} визитов без заявки. Проверьте, есть ли там понятный следующий шаг (кнопка, цена, контакт). Смотрите записи Clarity с этой страницы.`);
-  for (const f of (s.form_abandon || []).slice(0, 2)) h.push(`Факт: форму «${f.form}» бросали ${f.n} раз на поле «${f.field || "?"}». Предположение: поле мешает. Проверьте, обязательно ли оно.`);
-  const lcp = Number(s.vitals?.LCP || 0); if (lcp > 2500) h.push(`Факт: LCP (p75) ${Math.round(lcp)} мс, норма Google до 2500. Рекомендация: облегчить первый экран и картинки.`);
-  const cls = Number(s.vitals?.CLS || 0); if (cls > 0.1) h.push(`Факт: CLS (p75) ${cls}, норма до 0.1: блоки «прыгают» при загрузке.`);
-  if ((s.errors || []).length) h.push(`Факт: ошибок JavaScript — ${(s.errors as any[]).reduce((a, e) => a + e.n, 0)}. Самая частая: «${s.errors[0].msg}». Это техническая проблема, её нужно исправить.`);
-  if (s.uptime?.fail) h.push(`Факт: мониторинг ${s.uptime.fail} раз из ${s.uptime.checks} не смог открыть сайт.`);
-  if (s.search_empty) h.push(`Факт: ${s.search_empty} поисков без результатов. Рекомендация: добавить синонимы и популярные запросы в каталог.`);
-  const dev = s.devices || {}; const mob = (dev.phone || 0), all = Object.values(dev).reduce((a: number, b: any) => a + b, 0) as number;
-  if (all >= 10 && mob / all > 0.6 && (s.contacts || 0) + (s.leads || 0) === 0) h.push(`Предположение: ${pct(mob, all)} визитов с телефона, но контактов и заявок нет. Проверьте мобильную версию: видны ли кнопки звонка и WhatsApp.`);
-  const p = s.prev || {}; if ((p.sessions || 0) >= 10 && ses && Math.abs(ses / p.sessions - 1) > 0.4) h.push(`Аномалия (факт): визитов ${ses} против ${p.sessions} в прошлом периоде. Проверьте рекламу, публикации и работу сайта в эти дни.`);
-  if (daily.length >= 8) {
-    const last = daily[daily.length - 1], prev = daily.slice(-15, -1); const m = prev.reduce((a, d) => a + d.sessions, 0) / prev.length;
-    const sd = Math.sqrt(prev.reduce((a, d) => a + (d.sessions - m) ** 2, 0) / prev.length) || 1;
-    if (Math.abs(last.sessions - m) / sd > 2.5 && m >= 3) h.push(`Аномалия (факт): ${ru(last.day)} визитов ${last.sessions} при среднем ${m.toFixed(1)} за 2 недели.`);
+const iso = (t: number) => new Date(t).toISOString();
+// Reads all matching rows page by page (the REST API returns at most 1000 at a time).
+async function all(q: string): Promise<any[]> {
+  const out: any[] = [];
+  for (let off = 0; off < 50000; off += 1000) { const rows = await db(`${q}&limit=1000&offset=${off}`); out.push(...rows); if (rows.length < 1000) break; }
+  return out;
+}
+const TRACKED = Date.parse("2026-12-11T20:00:00Z"); // the site started recording visits
+const CLICKS = Date.parse("2026-12-21T10:00:00Z"); // …and button clicks, site search, subscription calculations
+const between = (from: number, to: number) => `created_at=gte.${iso(from)}&created_at=lt.${iso(to)}`;
+async function activity(from: number, to: number): Promise<P.Act> {
+  const [ev, clicks] = await Promise.all([
+    all(`crm_events?select=event,visitor_id,props&event=in.(search,form_start,sub_calc,lead_submit)&${between(from, to)}&order=id`),
+    all(`crm_events?select=props&event=eq.click&or=(${["instagram", "facebook", "linkedin", "tiktok", "youtube", "ig.me", "m.me", "fb.com"].map((x) => `props->>to.ilike.*${x}*`).join(",")})&${between(from, to)}&order=id`),
+  ]);
+  const who = (e: string) => new Set(ev.filter((x) => x.event === e).map((x) => x.visitor_id)); const sent = who("lead_submit"), start = who("form_start"), calc = who("sub_calc");
+  const qs: Record<string, { q: string; n: number; empty: boolean }> = {}; let searches = 0, empty = 0;
+  for (const e of ev) if (e.event === "search") { const none = Number(e.props?.results) === 0; searches++; if (none) empty++; const q = String(e.props?.q || "").trim(); if (q) { const o = qs[q] = qs[q] || { q, n: 0, empty: none }; o.n++; o.empty = none; } }
+  const social: Record<string, number> = {}; for (const c of clicks) { const k = P.socialOf(c.props?.to); if (k) social[k] = (social[k] || 0) + 1; }
+  return { searches, empty, queries: Object.values(qs).sort((a, b) => b.n - a.n), starters: start.size, lost: [...start].filter((v) => !sent.has(v)).length, calc: calc.size, calcLost: [...calc].filter((v) => !sent.has(v)).length, social };
+}
+// Counts only: reports go to the whole group, so names and phones of clients never appear in them.
+async function leadCounts(from: number, to: number, base: [number, number] | null): Promise<P.Leads> {
+  const rows = await all("crm_leads?select=created_at,updated_at,status&status=neq.spam&order=id"); const t = (x: string) => Date.parse(x), inn = (x: string, a: number, b: number) => t(x) >= a && t(x) < b;
+  const wait = rows.filter((r) => r.status === "new").sort((a, b) => t(a.created_at) - t(b.created_at)), won = (a: number, b: number) => rows.filter((r) => r.status === "won" && inn(r.updated_at, a, b)).length;
+  return { got: rows.filter((r) => inn(r.created_at, from, to)).length, base: base ? rows.filter((r) => inn(r.created_at, ...base)).length : null, waiting: wait.length, oldest: wait[0]?.created_at || null, won: won(from, to), wonBase: base ? won(...base) : null };
+}
+// Every interested visitor gets a permanent short number («Посетитель №3») instead of the browser code. The key is unique,
+// so two runs at the same time cannot give one number to two people.
+const NO = (x: number) => "vno:" + String(x).padStart(6, "0");
+async function numbers(ids: string[]): Promise<Record<string, number>> {
+  const out: Record<string, number> = {}; const want = [...new Set(ids.filter(Boolean))];
+  for (let i = 0; i < want.length; i += 60) for (const r of await db(`ai_private?select=k,v&k=like.vno:*&order=k.desc&v=in.(${want.slice(i, i + 60).map((x) => `"${encodeURIComponent(x)}"`).join(",")})`)) out[r.v] = Number(r.k.slice(4));
+  const fresh = want.filter((x) => !out[x]); if (!fresh.length) return out;
+  let next = Number((await db("ai_private?select=k&k=like.vno:*&order=k.desc&limit=1"))?.[0]?.k.slice(4) || 0) + 1;
+  for (const id of fresh) {
+    for (let t = 0; t < 20 && !out[id]; t++, next++) try { await db("ai_private", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ k: NO(next), v: id }) }); out[id] = next; } catch (e) { if (!/^Error: db 409/.test(String(e))) throw e; }
   }
-  const lost = (s.lost || []).filter((x: any) => x.score >= 70);
-  if (lost.length) h.push(`Потенциально потерянные (факт: высокий балл, заявки нет): ${lost.length}. Причины ниже — это предположения по последнему визиту.`);
-  const it = (s.items || [])[0]; if (it && it.views >= 3) h.push(`Прогноз интереса (предположение по тренду): чаще всего смотрят «${it.k}» (${it.views} просмотров). Стоит проверить наличие и подготовить КП по этой модели.`);
-  return h;
+  return out;
+}
+async function named(s: Stats) { const l = [...(s.hot || []), ...(s.lost || [])]; const no = await numbers(l.map((p: any) => p.visitor_id)).catch((e) => { console.error("numbers", String(e)); return {} as Record<string, number>; }); for (const p of l) p.no = no[p.visitor_id]; return s; }
+const stats = (from: number, to: number) => rpc("ai_period_stats", { p_from: iso(from), p_to: iso(to) }) as Promise<Stats>;
+const pageRows = (from: number, to: number): Promise<P.PageRow[]> => all(`crm_events?select=page,lang&event=eq.page_view_spa&${between(from, to)}&order=id`);
+async function buildReport(kind: string, a: string, b: string, lang: string | null) {
+  // Compared with the same days a week earlier (a day or a week), or with the previous period of the same length.
+  const from = +startOf(a), to = Math.min(+startOf(b), Date.now()), week = to - from <= 7 * 864e5, shift = week ? 7 * 864e5 : to - from, old: [number, number] = [from - shift, to - shift], has = old[0] >= TRACKED;
+  const [s, base, plat, links, pages, act, actBase, leads] = await Promise.all([
+    stats(from, to).then(named), has ? stats(...old) : null, db(`ai_platform_daily?select=*&day=gte.${a}&day=lt.${b}&order=day`),
+    rpc("ai_links_stats", { p_from: iso(from), p_to: iso(to) }).catch((e) => { console.warn("links", String(e)); return []; }),
+    pageRows(from, to), activity(from, to), old[0] >= CLICKS ? activity(...old) : null, leadCounts(from, to, has ? old : null), P.loadNames(SITE)]);
+  P.setLang(lang); // no await between this line and the end of the text
+  const r = P.report({ kind, from: ru(a), to: ru(addDays(b, -1)), s, base, week, plat, links, pages, act, actBase, leads });
+  return { summary: r.summary, detail: r.detail, file: P.fileName(kind, a), stats: s, lang };
 }
 
-function siteBlock(s: Stats) {
-  const p = s.prev || {};
-  return [
-    `Сайт: визиты ${n(s.sessions)} ${delta(s.sessions, p.sessions)}, посетители ${n(s.visitors)} (с согласием на историю: ${n(s.visitors_consent)}, вернулись: ${n(s.returning)}).`,
-    `Заявки: ${n(s.leads)} с сайта (в CRM за период: ${n(s.leads_crm)}). Начали форму: ${n(s.form_starts)}. Клики по контактам: ${n(s.contacts)} (${obj(s.contacts_by)}).`,
-    `Конверсия визит → заявка: ${pct(s.leads, s.sessions)}; визит → контакт: ${pct(s.contacts, s.sessions)}.`,
-    `Просмотры товаров: ${n(s.item_views)} ${delta(s.item_views, p.item_views)}. Топ: ${top(s.items, "k", "views", 5)}.`,
-    `Источники: ${top(s.sources, "k", "n", 6)}.`,
-    (s.campaigns || []).length ? `Кампании/публикации (UTM): ${top(s.campaigns, "k", "n", 5)}.` : "",
-    `Устройства: ${obj(s.devices)}. Языки: ${obj(s.langs)}.`,
-    (s.tz || []).length ? `География (часовой пояс браузера): ${top(s.tz, "k", "n", 5)}.` : "",
-    `Воронка (самый дальний шаг): ${obj(s.funnel)}.`,
-    `Lead scoring: профилей ${n(s.scores?.n)}, средний балл ${s.scores?.avg ?? 0}, ≥70: ${n(s.scores?.hot)}.`,
-  ].filter(Boolean).join("\n");
-}
-function platformBlock(rows: any[]) {
-  if (!rows?.length) return "Платформы: данных за период нет (не подключены или ещё не собирались).";
-  const by: Record<string, any[]> = {}; rows.forEach((r) => (by[r.platform] = by[r.platform] || []).push(r));
-  return Object.entries(by).map(([p, rs]) => {
-    const ok = rs.filter((r) => r.status === "ok"); if (!ok.length) return `${p}: ошибка — ${rs[rs.length - 1].note || rs[rs.length - 1].status}`;
-    const m = ok[ok.length - 1].metrics || {}; const sum: Record<string, number> = {};
-    ok.forEach((r) => Object.entries(r.metrics?.totals || {}).forEach(([k, v]) => { if (typeof v === "number") sum[k] = (sum[k] || 0) + v; }));
-    const snap = Object.entries(m.snapshot || {}).map(([k, v]) => `${k} ${n(v)}`).join(", ");
-    return `${p}: ${Object.entries(sum).map(([k, v]) => `${k} ${n(Math.round(v * 100) / 100)}`).join(", ") || "—"}${snap ? "; на дату: " + snap : ""} (дней с данными: ${ok.length})`;
-  }).join("\n");
-}
-function seoBlock(rows: any[]) {
-  const g = rows.filter((r) => r.platform === "Search Console" && r.status === "ok"); if (!g.length) return "";
-  const q: Record<string, { c: number; i: number; p: number; cnt: number }> = {};
-  g.forEach((r) => (r.metrics?.queries || []).forEach((x: any) => { const o = q[x.k] = q[x.k] || { c: 0, i: 0, p: 0, cnt: 0 }; o.c += x.clicks; o.i += x.impressions; o.p += x.position; o.cnt++; }));
-  const list = Object.entries(q).map(([k, v]) => ({ k, ...v, pos: v.p / v.cnt }));
-  const lowCtr = list.filter((x) => x.i >= 20 && x.c / x.i < 0.02).sort((a, b) => b.i - a.i).slice(0, 3);
-  const near = list.filter((x) => x.pos > 7 && x.pos <= 20 && x.i >= 10).sort((a, b) => b.i - a.i).slice(0, 3);
-  const out = ["SEO (Google Search Console):", "Топ запросов по показам: " + (list.sort((a, b) => b.i - a.i).slice(0, 5).map((x) => `«${x.k}» ${x.i} пок., ${x.c} кл., поз. ${x.pos.toFixed(1)}`).join("; ") || "нет")];
-  if (lowCtr.length) out.push("Рекомендация: много показов, мало кликов — переписать title/description для: " + lowCtr.map((x) => `«${x.k}»`).join(", "));
-  if (near.length) out.push("Рекомендация: близко к топу (позиции 8–20), усилить страницы под: " + near.map((x) => `«${x.k}»`).join(", "));
-  return out.join("\n");
-}
-function visitorLine(p: any) {
-  return `• ${p.visitor_id.slice(0, 10)} — ${p.score}/100, ${p.stage}; источник ${p.src_first}${p.campaign ? " / " + p.campaign : ""}; ${p.device || "?"}, ${p.lang || "?"}${p.tz ? ", " + p.tz : ""}; интерес: ${p.interest}${p.segment ? "; сценарий: " + p.segment : ""}${p.exit_hint ? "; предположение о причине ухода: " + p.exit_hint : ""}`;
-}
-/* ---------------- plain-language report (Narek: «очень много непонятного») ---------------- */
-const SRCRU: Record<string, string> = { direct: "напрямую (набрали адрес или из закладок)", google: "из поиска Google", yandex: "из поиска Яндекс", bing: "из поиска Bing", instagram: "из Instagram", facebook: "из Facebook", linkedin: "из LinkedIn", tiktok: "из TikTok", telegram: "из Telegram", whatsapp: "из WhatsApp", referral: "по ссылке с другого сайта", email: "из письма" };
-const DEVRU: Record<string, string> = { desktop: "с компьютера", phone: "с телефона", tablet: "с планшета" };
-const CONRU: Record<string, string> = { click_phone: "на телефон", click_whatsapp: "на WhatsApp", click_telegram: "на Telegram", click_email: "на почту", messenger_menu: "на кнопку мессенджеров" };
-const FLDRU: Record<string, string> = { n: "Имя", p: "Телефон", c: "Компания", a: "Адрес", e: "Почта", i: "Что интересует", t: "Тип", v: "Объём" };
-const PAGERU: Record<string, string> = { home: "Главная", shop: "Каталог", sub: "Подписка на кофемашину", coffeesub: "Подписка на кофе", install: "Установка у клиента", contacts: "Контакты", about: "О нас", service: "Сервис", brands: "Бренды", journal: "Журнал", faq: "Вопросы", picker: "Подбор кофемашины" };
-const pg = (k: string) => PAGERU[k] || (k?.startsWith("c-") ? "раздел каталога «" + k.slice(2) + "»" : k?.startsWith("p-") ? "карточка товара" : k?.startsWith("seg-") ? "страница решения «" + k.slice(4) + "»" : k || "?");
-const src = (k: string) => { const b = String(k || "direct").toLowerCase(); const hit = Object.keys(SRCRU).find((x) => b.includes(x)); return hit ? SRCRU[hit] : b; };
-const chg = (a: number, b: number) => !b ? "" : a === b ? " (столько же, как в прошлый раз)" : ` (${a > b ? "больше" : "меньше"}, чем в прошлый раз, на ${Math.abs(Math.round((a / b - 1) * 100))}%)`;
-const PERIODRU: Record<string, string> = { day: "за вчера", week: "за прошлую неделю", month: "за прошлый месяц", manual: "" };
-function plainHot(p: any, i: number) {
-  const segs = (p.segment || "").split(",").map((x: string) => x.trim()).filter(Boolean).slice(0, 2).join(", ");
-  return `${i + 1}) Интерес ${p.score} из 100. ${p.stage}. Пришёл ${src(p.src_first)}, ${DEVRU[p.device] || "устройство неизвестно"}.` + (p.interest && p.interest !== "мало данных" ? ` Смотрел: ${p.interest}.` : "") + (segs ? ` Интересовался: ${segs}.` : "") + (p.exit_hint ? ` Почему мог уйти (догадка): ${p.exit_hint.toLowerCase().replace(/поле: (\w+)/, (_: string, f: string) => "поле «" + (FLDRU[f] || f) + "»")}.` : "");
-}
-function plainTips(s: Stats, daily: any[] = []): string[] {
-  const t: string[] = []; const ses = s.sessions || 0;
-  const ex = (s.exits || [])[0]; if (ex && ses >= 5 && ex.n / ses > 0.3) t.push(`Многие уходят со страницы «${pg(ex.k)}» (${Math.round(ex.n / ses * 100)}% визитов). Стоит проверить, понятно ли там, что делать дальше: кнопка заявки, цена, телефон.`);
-  const fa: Record<string, number> = {}; for (const f of s.form_abandon || []) fa[f.field || "?"] = (fa[f.field || "?"] || 0) + f.n;
-  const top1 = Object.entries(fa).sort((a, b) => b[1] - a[1])[0]; if (top1) t.push(`Люди начинают заполнять заявку и бросают на поле «${FLDRU[top1[0]] || top1[0]}» (${top1[1]} раз). Возможно, форму стоит упростить.`);
-  const lcp = Number(s.vitals?.LCP || 0), cls = Number(s.vitals?.CLS || 0);
-  if (lcp > 2500 || cls > 0.1) t.push("Сайт загружается чуть медленнее нормы" + (cls > 0.1 ? ", и блоки немного «прыгают» при загрузке" : "") + ". Это техническая задача, её можно поручить мне.");
-  if ((s.errors || []).length) t.push(`На сайте были технические ошибки (${(s.errors as any[]).reduce((a, e) => a + e.n, 0)} раз). Их нужно исправить, можно поручить мне.`);
-  if (s.uptime?.fail) t.push(`Сайт ${s.uptime.fail} раз не открывался при проверке.`);
-  if (s.search_empty) t.push(`${s.search_empty} раз поиск по сайту ничего не нашёл: стоит добавить популярные названия.`);
-  const dev = s.devices || {}; const mob = dev.phone || 0, all = Object.values(dev).reduce((a: number, b: any) => a + b, 0) as number;
-  if (all >= 10 && mob / all > 0.6 && (s.contacts || 0) + (s.leads || 0) === 0) t.push("Большинство заходит с телефона, но никто не звонит и не пишет. Стоит проверить, удобно ли нажать «позвонить» на телефоне.");
-  const lost = (s.hot || []).filter((x: any) => !x.lead).length; if (lost) t.push(`Очень заинтересованных, но без заявки: ${lost}. Что их могло остановить, написано выше в разделе 🔥.`);
-  const it = (s.items || [])[0]; if (it && it.views >= 3) t.push(`Чаще всего смотрят «${it.k}». Стоит держать её в наличии и иметь готовое предложение.`);
-  if (ses < 30) t.push(`Посещений пока мало (${ses}), поэтому эти выводы приблизительные.`);
-  return t;
-}
-function plainSummary(kind: string, a: string, b: string, s: Stats, plat: any[], daily: any[], links: any[] = []) {
-  const p = s.prev || {}; const ses = s.sessions || 0, leads = s.leads || 0, hot = (s.hot || []) as any[];
-  const head = `📊 Arahet · отчёт ${PERIODRU[kind] || ""} (${span(a, b)})`.replace("  ", " ");
-  const short = `Коротко: ${n(s.visitors)} чел. зашли на сайт, заявок ${leads ? n(leads) : "нет"}` + (hot.length ? `, ещё ${hot.length} чел. были близки к заявке.` : ".");
-  const devs = Object.entries(s.devices || {}).sort((x: any, y: any) => y[1] - x[1]).map(([k, v]) => `${DEVRU[k] || k} ${n(v)}`).join(", ");
-  const srcs = (s.sources || []).slice(0, 4).map((x: any) => `${src(x.k)} — ${n(x.n)}`).join("; ");
-  const cons = Object.entries(s.contacts_by || {}).map(([k, v]) => `${CONRU[k] || k} ${n(v)}`).join(", ");
-  const items = (s.items || []).slice(0, 5).map((x: any) => `• ${x.k} — ${x.views} раз`).join("\n");
-  const L: (string | null)[] = [head, "", short, "",
-    "👥 Посетители",
-    `• Заходов на сайт: ${n(ses)}${chg(ses, p.sessions)}`,
-    `• Разных людей: ${n(s.visitors)}, из них вернулись повторно: ${n(s.returning)}`,
-    devs ? `• Заходили ${devs}` : null,
-    srcs ? `• Откуда пришли: ${srcs}` : null,
-    "", "📩 Заявки и звонки",
-    `• Отправили заявку: ${n(leads)}`,
-    s.form_starts ? `• Начали заполнять заявку, но не отправили: ${n(Math.max(0, (s.form_starts || 0) - leads))}` : null,
-    `• Нажали ${cons ? cons : "на контакты: 0"}`,
-    items ? "\n☕ Что смотрели чаще всего\n" + items : null,
-    hot.length ? "\n🔥 Были близки к заявке\n" + hot.slice(0, 5).map(plainHot).join("\n") + "\nИмён и телефонов этих людей у нас нет, видим только их действия на сайте." : null,
-  ];
-  const lb = linksBlock(links); if (lb) L.push("", lb);
-  const tips = plainTips(s, daily);
-  if (tips.length) L.push("", "💡 Что можно улучшить (наши догадки, не факты)", ...tips.map((x) => "• " + x));
-  const pl = (plat || []).filter((r: any) => r.status === "ok"); if (pl.length) L.push("", "📱 Соцсети и Google", platformBlock(plat));
-  L.push("", "", `Подробнее: ${SITE}ai/  ·  команды: /day /week /hot`);
-  return L.filter((x) => x !== null).join("\n").replace(/\n{3,}/g, "\n\n");
-}
 /* ---------------- tracking links / QR codes ---------------- */
-const LSRC: [RegExp, string, string, string][] = [[/^(insta|инста)/i, "instagram", "social", "Instagram"], [/^(face|фейс|fb)/i, "facebook", "social", "Facebook"], [/^(linked|линк)/i, "linkedin", "social", "LinkedIn"], [/^(tik|тик)/i, "tiktok", "social", "TikTok"], [/^(tele|теле|tg)/i, "telegram", "social", "Telegram"], [/^(whats|ватс|вотс)/i, "whatsapp", "messenger", "WhatsApp"], [/^(email|почт|письм|рассыл)/i, "email", "email", "Письмо"], [/^(листов|флаер|leaf)/i, "leaflet", "qr", "Листовка"], [/^(визит|card)/i, "card", "qr", "Визитка"], [/^(баннер|плакат|banner)/i, "banner", "qr", "Баннер"], [/^(выстав|expo)/i, "expo", "qr", "Выставка"], [/^(машин|кофемаш|автомат|наклей|machine)/i, "machine", "qr", "QR на кофемашине"]];
-const LNAME: Record<string, string> = Object.fromEntries(LSRC.map((x) => [x[1], x[3]]));
+const LSRC: [RegExp, string, string][] = [[/^(insta|инста|ինստ)/i, "instagram", "social"], [/^(face|фейс|fb|ֆեյս)/i, "facebook", "social"], [/^(linked|линк)/i, "linkedin", "social"], [/^(tik|тик)/i, "tiktok", "social"], [/^(tele|теле|tg|տելե)/i, "telegram", "social"], [/^(whats|ватс|вотс)/i, "whatsapp", "messenger"], [/^(e?mail|почт|письм|рассыл|նամակ)/i, "email", "email"], [/^(листов|флаер|leaf|flyer|թռուց)/i, "leaflet", "qr"], [/^(визит|card|այցեք)/i, "card", "qr"], [/^(баннер|плакат|banner|poster|բաներ)/i, "banner", "qr"], [/^(выстав|expo|ցուցահ)/i, "expo", "qr"], [/^(машин|кофемаш|автомат|наклей|machine|մեքենա)/i, "machine", "qr"]];
 const TRL: Record<string, string> = { а: "a", б: "b", в: "v", г: "g", д: "d", е: "e", ё: "e", ж: "zh", з: "z", и: "i", й: "y", к: "k", л: "l", м: "m", н: "n", о: "o", п: "p", р: "r", с: "s", т: "t", у: "u", ф: "f", х: "h", ц: "ts", ч: "ch", ш: "sh", щ: "sch", ъ: "", ы: "y", ь: "", э: "e", ю: "yu", я: "ya" };
+Object.assign(TRL, Object.fromEntries("ա a,բ b,գ g,դ d,ե e,զ z,է e,ը y,թ t,ժ zh,ի i,լ l,խ kh,ծ ts,կ k,հ h,ձ dz,ղ gh,ճ ch,մ m,յ y,ն n,շ sh,ո o,չ ch,պ p,ջ j,ռ r,ս s,վ v,տ t,ր r,ց ts,ւ v,փ p,ք k,և ev,օ o,ֆ f".split(",").map((x) => x.split(" "))));
 const slugify = (t: string) => t.toLowerCase().split("").map((c) => TRL[c] ?? c).join("").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40);
 async function makeLink(arg: string) {
   const words = arg.trim().split(/\s+/); const hit = LSRC.find((x) => x[0].test(words[0] || ""));
@@ -250,76 +175,28 @@ async function sendQr(chat: Dest, url: string, caption: string) {
   const file = new Blob([qrGif(url)], { type: "image/gif" }); // sent as a file: a photo would be recompressed
   await deliver(chat, "sendDocument", { caption, document: file, file_name: "qr.gif" });
 }
-function linksBlock(rows: any[], max = 6) {
-  const r = (rows || []).filter((x: any) => x.sessions > 0); if (!r.length) return null;
-  const best = r.slice().sort((x: any, y: any) => (y.leads * 10 + y.contacts * 3 + y.sessions) - (x.leads * 10 + x.contacts * 3 + x.sessions))[0];
-  return "🔗 Ссылки и QR-коды\n" + r.slice(0, max).map((x: any) => `• ${x.name || x.campaign} (${LNAME[x.source] || x.source}): заходов ${x.sessions}, звонков и сообщений ${x.contacts}, заявок ${x.leads}`).join("\n") + (r.length > 1 ? `\nЛучше всего работает: ${best.name || best.campaign}.` : "");
-}
-async function buildReport(kind: string, a: string, b: string) {
-  const [s, daily, plat, links] = await Promise.all([
-    rpc("ai_period_stats", { p_from: startOf(a).toISOString(), p_to: startOf(b).toISOString() }) as Promise<Stats>,
-    rpc("ai_daily", { p_days: 30 }),
-    db(`ai_platform_daily?select=*&day=gte.${a}&day=lt.${b}&order=day`),
-    rpc("ai_links_stats", { p_from: startOf(a).toISOString(), p_to: startOf(b).toISOString() }).catch(() => []),
-  ]);
-  const title = { day: "Ежедневный отчёт", week: "Недельный отчёт", month: "Месячный отчёт", manual: "Отчёт" }[kind] || "Отчёт";
-  const hyp = hypotheses(s, daily);
-  const summary = [`ARAHET AI · ${title} · ${span(a, b)}`, "", "ФАКТЫ", siteBlock(s), "", platformBlock(plat), seoBlock(plat) ? "\n" + seoBlock(plat) : "",
-    (s.hot || []).length ? `\nГорячие посетители (≥70):\n${(s.hot as any[]).slice(0, 5).map(visitorLine).join("\n")}` : "",
-    "", "ВЫВОДЫ И ПРЕДПОЛОЖЕНИЯ (не факты, проверить)", ...(hyp.length ? hyp.map((x) => "– " + x) : ["– Нет заметных отклонений."]),
-    "", `Подробно: ${SITE}ai/`].join("\n").replace(/\n{3,}/g, "\n\n");
-  const detail = [summary, "", "=== ДЕТАЛИ ===", "Страницы (просмотры / среднее активное время, с):", ...(s.pages || []).map((p: any) => `  ${p.k}: ${p.views} / ${p.sec ?? "—"}`),
-    "Страницы выхода без заявки:", ...(s.exits || []).map((p: any) => `  ${p.k}: ${p.n}`),
-    "Глубина прокрутки (событий):", "  " + obj(s.scroll), "Браузеры/ОС:", "  " + top(s.browsers, "k", "n", 10),
-    "Фильтры каталога:", "  " + top(s.filters, "k", "n", 10), "Клики по кнопкам:", "  " + top(s.clicks, "k", "n", 15),
-    "Ошибки JS:", ...(s.errors || []).map((e: any) => `  ${e.n}× ${e.msg} @ ${e.src}`), "Web Vitals p75: " + JSON.stringify(s.vitals || {}),
-    "Потенциально потерянные:", ...(s.lost || []).map(visitorLine), "Все горячие:", ...(s.hot || []).map(visitorLine),
-    "", "Как читать: «факт» — посчитано по событиям сайта и API платформ. «Предположение» — правило, его надо проверить. Балл интереса — приоритет для менеджера, не вероятность покупки."].join("\n");
-  return { summary: plainSummary(kind, a, b, s, plat, daily, links), detail, stats: s };
-}
-
 /* ---------------- natural-language questions (rule engine over the same facts) ---------------- */
-function parsePeriod(q: string): [string, string, string] {
-  const t = ymd(new Date()); const m = q.match(/(\d+)\s*(дн|день|дня|сут)/);
-  if (m) return [addDays(t, -Math.min(+m[1], 90)), t, `за ${m[1]} дн.`];
-  if (/сегодня/.test(q)) return [t, addDays(t, 1), "сегодня"];
-  if (/вчера/.test(q)) return [addDays(t, -1), t, "вчера"];
-  if (/прошл\w* недел/.test(q)) { const [a, b] = period("week"); return [a, b, "за прошлую неделю"]; }
-  if (/недел/.test(q)) return [addDays(t, -7), addDays(t, 1), "за 7 дней"];
-  if (/прошл\w* месяц/.test(q)) { const [a, b] = period("month"); return [a, b, "за прошлый месяц"]; }
-  if (/месяц|30/.test(q)) return [addDays(t, -30), addDays(t, 1), "за 30 дней"];
-  return [addDays(t, -7), addDays(t, 1), "за 7 дней"];
+function askedDays(p: { key: string; days?: number }): [string, string] {
+  const t = ymd(new Date());
+  if (p.key === "today") return [t, addDays(t, 1)]; if (p.key === "yday") return [addDays(t, -1), t];
+  if (p.key === "week" || p.key === "month") return period(p.key);
+  return [addDays(t, -(p.days || (p.key === "30d" ? 30 : 7))), addDays(t, 1)];
 }
-async function answer(question: string): Promise<{ text: string; facts: any; understood: boolean }> {
-  const q = question.toLowerCase().replace(/ё/g, "е");
-  const vid = question.match(/\b((?:s-)?[A-Za-z0-9]{8,30})\b/);
-  if (/визитор|посетител[ья] [a-z0-9]|карточк|\/v /.test(q) && vid) {
-    const prof = await rpc("ai_profiles", { p_from: new Date(Date.now() - 90 * 864e5).toISOString(), p_to: new Date().toISOString() });
-    const p = (prof as any[]).find((x) => x.visitor_id.startsWith(vid[1]));
-    if (!p) return { text: "Посетитель с таким ID не найден за 90 дней.", facts: null, understood: true };
-    const evs = await rpc("ai_visitor_events", { p_visitor: p.visitor_id, p_limit: 60 });
-    const tl = (evs as any[]).reverse().map((e) => `${new Date(e.created_at).toLocaleString("ru-RU", { timeZone: TZ, day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })} ${EVRU[e.event] || e.event} ${e.item_name || e.page || ""}${e.event === "page_time" ? " " + Math.round((e.props?.ms || 0) / 1000) + " с" : ""}`).join("\n");
-    return { text: `ФАКТЫ\n${visitorLine(p)}\nВизитов: ${p.sessions}, активное время: ${p.active_s} с, страниц: ${p.pages}, последняя: ${p.last_page}\nПричины балла: ${(p.reasons || []).map((r: any) => r.label + " +" + r.w).join(", ")}\nClarity: фильтр Custom tag arahet_sid = ${(p.sids || []).slice(-1)[0]}\n\nДействия:\n${tl}`, facts: p, understood: true };
+async function answer(question: string, lang: string | null): Promise<{ text: string; facts: any; understood: boolean }> {
+  await P.loadNames(SITE); const no = P.askedPerson(P.norm(question));
+  if (no) {
+    const id = await priv(NO(no)); const p = id ? (await rpc("ai_profiles", { p_from: iso(Date.now() - 90 * 864e5), p_to: iso(Date.now()), p_visitor: id }) as any[])[0] : null;
+    const evs = p ? await rpc("ai_visitor_events", { p_visitor: id, p_limit: 40 }) as any[] : [];
+    P.setLang(lang); return { text: p ? P.personCard({ ...p, no }, evs) : P.noPerson(), facts: null, understood: true };
   }
-  const [a, b, label] = parsePeriod(q);
-  const s: Stats = await rpc("ai_period_stats", { p_from: startOf(a).toISOString(), p_to: startOf(b).toISOString() });
-  const out: string[] = []; let hit = false;
-  const add = (re: RegExp, f: () => string) => { if (re.test(q)) { out.push(f()); hit = true; } };
-  add(/сколько|посещ|визит|трафик|посетител|людей|пользовател/, () => `${label[0].toUpperCase() + label.slice(1)}: заходов на сайт ${n(s.sessions)}${chg(s.sessions, s.prev?.sessions)}, разных людей ${n(s.visitors)}, вернулись повторно ${n(s.returning)}.`);
-  add(/откуда|источник|канал|реклам|utm|кампан|публикац|instagram|инстаграм|facebook|фейсбук|linkedin|tiktok|тикток|телеграм|telegram/, () => `Откуда пришли ${label}: ${(s.sources || []).slice(0, 8).map((x: any) => `${src(x.k)} — ${n(x.n)}`).join("; ") || "нет данных"}.${(s.campaigns || []).length ? "\nПо публикациям/кампаниям: " + top(s.campaigns, "k", "n", 8) : " Публикаций с UTM-метками не было."}`);
-  add(/товар|модел|смотр|оборудован|кофемаш|интерес|популяр|прогноз/, () => `Что смотрели ${label}:\n${(s.items || []).slice(0, 8).map((x: any) => `• ${x.k}: открывали ${x.views} раз` + (x.price ? `, смотрели цену ${x.price}` : "") + (x.cmp ? `, сравнивали ${x.cmp}` : "")).join("\n") || "никто ничего не открывал"}`);
-  add(/лид|горяч|балл|скоринг|score|клиент|кто\b/, () => `Были близки к заявке ${label}: ${(s.hot || []).length}.\n${(s.hot || []).slice(0, 8).map(plainHot).join("\n") || "никого"}`);
-  add(/ушел|ушли|уход|выход|потер|бросил|отказ/, () => `С каких страниц уходили без заявки ${label}: ${(s.exits || []).slice(0, 6).map((x: any) => `${pg(x.k)} — ${n(x.n)}`).join("; ") || "нет данных"}.\nБрошенные формы: ${(s.form_abandon || []).map((f: any) => `на поле «${FLDRU[f.field] || f.field}» ${f.n} раз`).join("; ") || "нет"}.\nОчень заинтересованные, но без заявки:\n${(s.lost || []).slice(0, 6).map(plainHot).join("\n") || "нет"}`);
-  add(/заявк|конверс|продаж|форм|контакт|звон|whatsapp|ватсап/, () => `Заявки ${label}: отправили ${n(s.leads)}, начали заполнять ${n(s.form_starts)}, нажали на контакты ${n(s.contacts)}${Object.keys(s.contacts_by || {}).length ? " (" + Object.entries(s.contacts_by).map(([k, v]) => `${CONRU[k] || k} ${v}`).join(", ") + ")" : ""}.`);
-  add(/устройств|телефон|мобил|компьют|браузер|экран|язык|географ|город|стран/, () => `Устройства: ${obj(s.devices)}. Языки: ${obj(s.langs)}. Браузеры: ${top(s.browsers, "k", "n", 5)}. Часовые пояса: ${top(s.tz, "k", "n", 5)}. Город и страну точнее показывают GA4 и Clarity.`);
-  add(/страниц|время|долго|прокрут|скролл/, () => `Страницы (просмотры, среднее активное время): ${(s.pages || []).slice(0, 8).map((p: any) => `${p.k} ${p.views} (${p.sec ?? "—"} с)`).join("; ")}. Прокрутка: ${obj(s.scroll)}.`);
-  add(/ошибк|техн|скорост|аномал|сломал|не работ|vitals|аптайм|доступн/, () => `Технические ошибки на сайте ${label}: ${(s.errors || []).reduce((a: number, e: any) => a + e.n, 0) || "не было"}.\nСкорость: ${Number(s.vitals?.LCP || 0) > 2500 ? "загружается чуть медленнее нормы" : s.vitals?.LCP ? "в норме" : "нет данных"}.\nДоступность: сайт проверяли ${s.uptime?.checks || 0} раз, не открылся ${s.uptime?.fail || 0} раз.`);
-  add(/сегмент|аудитор|офис|отел|кафе|азс|вендинг/, () => `Сценарии, которые выбирали посетители ${label}: ${obj(s.segments)}. Это выбор на сайте, а не данные о компании посетителя.`);
-  add(/сравн/, () => `Сравнения ${label}: ${(s.items || []).filter((x: any) => x.cmp).map((x: any) => `${x.k} ${x.cmp}`).join("; ") || "не было"}.`);
-  add(/seo|поиск|google|гугл|запрос/, () => "SEO: используйте /seo — данные Search Console приходят с задержкой 2–3 дня.");
-  add(/совет|рекоменд|улучш|ux|ui|что делать|что исправ/, () => "Что можно улучшить (наши догадки):\n" + (plainTips(s).map((x) => "– " + x).join("\n") || "– Явных проблем по данным нет."));
-  if (!hit) return { text: `Не понял вопрос. Примеры:\n— сколько посетителей вчера?\n— откуда приходят за неделю?\n— какие кофемашины смотрят?\n— кто горячий клиент?\n— где уходят с сайта?\n— есть ошибки?\n— что улучшить?\n— карточка посетителя ab12cd34\nКоманды: /day /week /month /hot /seo /status`, facts: null, understood: false };
-  return { text: out.join("\n\n"), facts: s, understood: true };
+  const q = P.norm(question), per = P.askedPeriod(q), [a, b] = askedDays(per), from = +startOf(a), to = Math.min(+startOf(b), Date.now());
+  const [s, act, leads, pages] = await Promise.all([stats(from, to).then(named), activity(from, to), leadCounts(from, to, null), P.asksPages(q) ? pageRows(from, to) : []]);
+  P.setLang(lang); const text = P.reply(question, per, s, act, leads, pages);
+  return text ? { text, facts: s, understood: true } : { text: P.unknown(), facts: null, understood: false };
+}
+async function hot(lang: string | null) {
+  await P.loadNames(SITE); const [a, b] = askedDays({ key: "7d" }); const s = await stats(+startOf(a), Math.min(+startOf(b), Date.now())).then(named); const none = { searches: 0, empty: 0, queries: [], starters: 0, lost: 0, calc: 0, calcLost: 0, social: {} };
+  P.setLang(lang); return P.reply("горячие", { key: "7d" }, s, none, { got: 0, base: null, waiting: 0, oldest: null, won: 0, wonBase: null }, []) || "";
 }
 
 /* ---------------- platform collectors (read-only) ---------------- */
@@ -355,9 +232,7 @@ const COLLECT: Record<string, { need: string[]; run: (day: string) => Promise<an
   } },
   "Clarity": { need: ["CLARITY_TOKEN"], run: async () => {
     const m = await getJ("https://www.clarity.ms/export-data/api/v1/project-live-insights?numOfDays=1", { headers: { Authorization: "Bearer " + env("CLARITY_TOKEN") } });
-    const pick: Record<string, number> = {};
-    for (const x of m || []) { const i = x.information?.[0] || {}; const name = String(x.metricName || ""); for (const k of ["totalSessionCount", "sessionsCount", "subTotal", "averageScrollDepth", "sessionsWithMetricPercentage"]) if (i[k] !== undefined && !isNaN(+i[k])) { pick[name + (k === "sessionsWithMetricPercentage" ? ", %" : "")] = +i[k]; break; } }
-    return { totals: {}, snapshot: pick, raw: m, note: "окно последних 24 часов" };
+    return { totals: {}, snapshot: {}, raw: m, note: "окно последних 24 часов" };
   } },
   "Instagram": { need: ["META_TOKEN", "IG_ID"], run: async (day) => {
     const v = env("META_VERSION") || "v24.0", tok = env("META_TOKEN"), id = env("IG_ID");
@@ -415,17 +290,19 @@ async function collect(day = addDays(ymd(new Date()), -1)) {
 
 /* ---------------- tasks ---------------- */
 async function owner() { return await priv("tg_owner_chat"); }
+const langOf = async (chat: string): Promise<P.Lang> => { const l = chat ? await priv("tglang:" + chat) : null; return l === "hy" || l === "en" ? l : "ru"; };
+async function sendReport(to: Dest, r: { summary: string; detail: string; file: string; lang: string | null }) { P.setLang(r.lang); await say(to, r.summary + "\n\n" + P.inFile()); await sendFile(to, r.file, r.detail); }
 async function runReports(force?: string) {
   const today = ymd(new Date()); const d = new Date(today + "T12:00:00Z"); const kinds = force ? [force] : ["day"];
   if (!force && d.getUTCDay() === 1) kinds.push("week");
   if (!force && today.endsWith("-01")) kinds.push("month");
-  const chat = await owner(); const res: any[] = [];
+  const chat = await owner(), lang = await langOf(chat || ""); const res: any[] = [];
   for (const k of kinds) {
     const [a, b] = period(k, today);
     const ex = await db(`ai_reports?select=id,sent_at&kind=eq.${k}&p_from=eq.${a}`);
     if (ex?.[0]?.sent_at && !force) { res.push({ k, skip: "already sent" }); continue; }
-    const r = await buildReport(k, a, b); let err: string | null = null, sent: string | null = null;
-    if (chat && env("TG_TOKEN")) { try { await say(chat, r.summary); await sendFile(chat, `arahet-${k}-${a}.txt`, r.detail); sent = new Date().toISOString(); } catch (e) { err = String(e); } } else err = "Telegram не подключён";
+    const r = await buildReport(k, a, b, lang); let err: string | null = null, sent: string | null = null;
+    if (chat && env("TG_TOKEN")) { try { await sendReport(chat, r); sent = new Date().toISOString(); } catch (e) { err = String(e); } } else err = "Telegram не подключён";
     await db("ai_reports" + (ex?.[0] ? `?id=eq.${ex[0].id}` : ""), { method: ex?.[0] ? "PATCH" : "POST", body: JSON.stringify({ kind: k, p_from: a, p_to: b, summary: r.summary, detail: r.detail, stats: r.stats, sent_at: sent, error: err }) });
     res.push({ k, a, b, sent: !!sent, err });
   }
@@ -433,11 +310,12 @@ async function runReports(force?: string) {
 }
 async function runAlerts() {
   const chat = await owner(); if (!chat || !env("TG_TOKEN")) return { skip: "no telegram" };
-  const list = await rpc("ai_alert_candidates", { p_minutes: 15 }) as any[]; const out: any[] = [];
+  await P.loadNames(SITE); const list = await rpc("ai_alert_candidates", { p_minutes: 15 }) as any[]; const out: any[] = [];
   for (const p of list) {
     const lead = await db(`crm_leads?select=id,status,created_at&visitor_id=eq.${encodeURIComponent(p.visitor_id)}&order=created_at.desc&limit=1`).catch(() => []);
-    const text = `🔥 Сейчас на сайте заинтересованный посетитель (интерес ${p.score} из 100)\n\n${plainHot(p, 0).replace(/^1\) /, "")}\nНа сайте был ${p.sessions} раз(а), смотрел ${p.pages} стр., последняя: «${pg(p.last_page)}».\nЧто он делал: ${(p.reasons || []).map((r: any) => r.label.toLowerCase()).join(", ")}.\n${lead?.[0] ? "Он уже оставил заявку, она в CRM." : "Заявку пока не оставил."}\n\nКто это, мы не знаем: имени и телефона нет.\nПодробнее: ${SITE}ai/#v=${encodeURIComponent(p.visitor_id)}`;
-    let ok = true; try { await say(chat, text); } catch { ok = false; }
+    const no = (await numbers([p.visitor_id]).catch(() => ({} as Record<string, number>)))[p.visitor_id], lang = await langOf(chat);
+    P.setLang(lang); const text = P.alert({ ...p, no, lead: p.lead || !!lead?.[0] }), markup = { inline_keyboard: [[{ text: P.openDetails(), url: `${SITE}ai/#v=${encodeURIComponent(p.visitor_id)}` }]] };
+    let ok = true; try { await say(chat, text, markup); } catch { ok = false; }
     await db("ai_alerts?on_conflict=visitor_id", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify({ visitor_id: p.visitor_id, sent_at: new Date().toISOString(), score: p.score, ok }) });
     out.push({ v: p.visitor_id, ok });
   }
@@ -445,8 +323,6 @@ async function runAlerts() {
 }
 
 /* ---------------- telegram webhook ---------------- */
-const HELP = "Я ИИ-аналитик Arahet. Отчёты: каждый день в 11:00, по понедельникам за неделю, 1-го числа за месяц, и сразу при 70+ баллах интереса.\n\nКоманды:\n/day — вчера\n/today — сегодня\n/week — прошлая неделя\n/month — прошлый месяц\n/hot — горячие посетители за 7 дней\n/seo — Search Console\n/status — что подключено\n/link — создать ссылку и QR-код\n/links — какие ссылки и QR работают лучше\n\nИли спросите обычным языком через /ask: «откуда приходят за неделю?», «какие кофемашины смотрят?», «где уходят?», «что улучшить?»";
-const GROUP_NOTE = " Ежедневные отчёты и уведомления видят все участники группы. Вопросы через команды и ответы на них видит только спросивший.";
 async function crmAdmin(body: Record<string, unknown>) {
   const r = await fetch(SB + "/functions/v1/crm-admin", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "tg", token: await priv("cron_token"), ...body }) });
   if (!r.ok) throw new Error("crm-admin " + r.status + " " + (await r.text()).slice(0, 200));
@@ -468,19 +344,38 @@ async function bindChat(chat: string, own: string | null) {
   try { await botProfile(); } catch (e) { console.error(e); }
   return true;
 }
+async function toCrm(body: Record<string, unknown>, chat: string, lang: string) {
+  try { const j = await crmAdmin({ ...body, lang }); if (j?.reply) await tg("sendMessage", { chat_id: chat, text: String(j.reply).slice(0, 4000), reply_markup: j.markup, protect_content: true }); }
+  catch (e) { console.error(e); P.setLang(lang); await tg("sendMessage", { chat_id: chat, text: P.crmDown() }); }
+}
+async function askLang(to: Dest, lang: string, group: boolean) {
+  const row = (g: string) => P.LANGS.map(([k, text]) => ({ text, callback_data: g + "lang_" + k }));
+  P.setLang(lang); const a = P.langAsk(), b = P.langGroup();
+  await say(to, a, { inline_keyboard: [row("")] }); if (group) await say(to, b, { inline_keyboard: [row("g")] });
+}
 async function onTelegram(upd: any) {
   // Reports go to ONE team group (the owner adds colleagues to the group in Telegram) or to one private chat.
   const cb = upd.callback_query;
-  if (cb) { if (/^crm_/.test(cb.data || "")) await crmAdmin({ callback: { id: cb.id, data: cb.data, from: cb.from, message: cb.message && { chat: { id: cb.message.chat.id }, message_id: cb.message.message_id } } }); return; }
+  if (cb) {
+    const id = String(cb.from?.id || ""), lc = String(cb.data || "").match(/^(g?)lang_(ru|hy|en)$/);
+    if (lc) {
+      const own = await owner(), group = !!lc[1]; if (group && !(own && isGroup(own) && await isStaff(id, own))) { P.setLang(await langOf(id)); await tg("answerCallbackQuery", { callback_query_id: cb.id, text: P.denied() }); return; }
+      await setPriv("tglang:" + (group ? own : id), lc[2]); P.setLang(lc[2]); const text = group ? P.langGroupSet() : P.langSet();
+      await tg("answerCallbackQuery", { callback_query_id: cb.id, text }).catch(() => {});
+      if (cb.message?.chat?.type === "private") { const st = await isStaff(id, own); P.setLang(lc[2]); await say(String(cb.message.chat.id), text + (st ? "\n\n" + P.help() : "")); if (!st) await toCrm({ text: "/start", chat_type: "private", from: cb.from }, String(cb.message.chat.id), lc[2]); }
+      return;
+    }
+    if (/^crm_/.test(cb.data || "")) await crmAdmin({ callback: { id: cb.id, data: cb.data, from: cb.from, message: cb.message && { chat: { id: cb.message.chat.id }, message_id: cb.message.message_id } } });
+    return;
+  }
   const m = upd.message || upd.edited_message;
   if (m?.migrate_to_chat_id) { if (String(m.chat.id) === await owner()) await setPriv("tg_owner_chat", String(m.migrate_to_chat_id)); return; } // Telegram gives an upgraded group a new id
   if (!m?.text || !["private", "group", "supergroup"].includes(m.chat?.type)) return;
-  const chat = String(m.chat.id); let text = String(m.text).trim().slice(0, 500); const own = await owner(); const priv1 = m.chat.type === "private"; const code1 = /^\/start(?:@\w+)?\s+[a-f0-9]{8,}$/i.test(text);
+  const chat = String(m.chat.id); let text = String(m.text).trim().slice(0, 500); const own = await owner(), user = String(m.from?.id || ""), lg = await langOf(user); const priv1 = m.chat.type === "private"; const code1 = /^\/start(?:@\w+)?\s+[a-f0-9]{8,}$/i.test(text);
   if (priv1 && !code1 && (/^\/(login|register)\b/i.test(text) || /^\/start\s+(bind_|join_|login$)/i.test(text) || (chat !== own && (/^\/start\b/i.test(text) || !(await isStaff(chat, own)))))) { // CRM sign-in, access requests and every other private chat: handled by crm-admin, no access to reports here
-    try {
-      const j = await crmAdmin({ text, chat_type: m.chat.type, from: { id: m.from?.id, username: m.from?.username, first_name: m.from?.first_name, last_name: m.from?.last_name } });
-      if (j?.reply) await tg("sendMessage", { chat_id: chat, text: String(j.reply).slice(0, 4000), reply_markup: j.markup, protect_content: true });
-    } catch (e) { console.error(e); await tg("sendMessage", { chat_id: chat, text: "Не удалось связаться с панелью. Попробуйте ещё раз через минуту." }); }
+    if (/^\/lang\b/i.test(text)) return askLang(chat, lg, false);
+    await toCrm({ text, chat_type: m.chat.type, from: { id: m.from?.id, username: m.from?.username, first_name: m.from?.first_name, last_name: m.from?.last_name } }, chat, lg);
+    if (/^\/start\b/i.test(text) && !(await priv("tglang:" + user))) await askLang(chat, lg, false);
     return;
   }
   const mm = text.match(/^\/start(?:@\w+)?\s+([a-f0-9]{8,})$/i);
@@ -488,8 +383,8 @@ async function onTelegram(upd: any) {
     const code = await priv("tg_pair_code");
     if (code && eq(mm[1].toLowerCase(), code.split(":")[0]) && Date.now() < +code.split(":")[1]) {
       await setPriv("tg_pair_code", null); const main = await bindChat(chat, own);
-      await say(chat, (main ? "✅ Чат привязан. Теперь отчёты будут приходить сюда." : "✅ Готово. Здесь можно задавать вопросы и запрашивать отчёты. Ежедневные отчёты по-прежнему приходят в группу.") + (priv1 ? "" : GROUP_NOTE) + "\n\n" + HELP);
-    } else if (priv1) await say(chat, "Ссылка устарела или уже использована. Создайте новую в CRM: «Подключения и ключи» → «Ссылка для группы».");
+      P.setLang(lg); await say(chat, (main ? P.bound(!priv1) : P.boundPrivate()) + "\n\n" + P.help());
+    } else if (priv1) { P.setLang(lg); await say(chat, P.pairOld()); }
     return;
   }
   if (!priv1) { // in a group answer only commands or messages that mention/reply to the bot
@@ -498,37 +393,35 @@ async function onTelegram(upd: any) {
     if (!toBot) return; if (/^\/\w+@/.test(text) && at && !at.test(text.split(/\s/)[0])) return; // a command for another bot
     if (at) text = text.replace(at, "").trim();
     if (/^\/connect\b/i.test(text)) {
-      if (chat === own) return say(chat, "✅ Группа уже подключена. Команды: /help");
-      if (!(await isStaff(String(m.from?.id || ""), own))) return say(chat, "Подключить группу может только сотрудник с доступом в CRM. Если доступ есть, пишите от своего имени, а не анонимно от имени группы. Получить доступ: напишите мне в личные сообщения /register");
-      await bindChat(chat, own); return say(chat, "✅ Группа подключена. Отчёты теперь приходят сюда." + GROUP_NOTE + "\n\n" + HELP);
+      const staff = chat === own || await isStaff(user, own); if (staff && chat !== own) await bindChat(chat, own);
+      P.setLang(lg); return say(chat, chat === own ? P.already() : staff ? P.bound(true) + "\n\n" + P.help() : P.onlyStaff());
     }
-    if (chat !== own) return say(chat, "Эта группа не подключена к отчётам, поэтому я здесь не отвечаю на вопросы. Чтобы подключить, сотрудник с доступом в CRM должен написать здесь /connect"); // no data for unknown groups
+    if (chat !== own) { P.setLang(lg); return say(chat, P.notBound()); } // no data for unknown groups
   }
   const eph = Number(m.ephemeral_message_id) || 0;
-  const to: Dest = priv1 ? chat : { chat, user: String(m.from?.id || ""), eph };
+  const to: Dest = priv1 ? chat : { chat, user, eph, lang: lg };
   // Hide a question that was typed openly. Works only if the bot may delete messages in the group.
   if (!priv1 && !eph && m.message_id) try { await tg("deleteMessage", { chat_id: chat, message_id: m.message_id }); } catch { /* no such right */ }
-  const cmd = text.split(/\s|@/)[0].toLowerCase();
+  const cmd = text.split(/\s|@/)[0].toLowerCase(), arg = text.replace(/^\/\w+(@\w+)?/, "").trim();
+  const tell = (f: () => string) => { P.setLang(lg); return say(to, f()); }; // builds the text in the asker's language
   try {
-    if (cmd === "/start" || cmd === "/help") return say(to, HELP);
-    if (["/day", "/today", "/week", "/month"].includes(cmd)) { const k = cmd.slice(1); const [a, b] = period(k); const r = await buildReport(k === "today" ? "manual" : k, a, b); await say(to, r.summary); return sendFile(to, `arahet-${k}-${a}.txt`, r.detail); }
-    if (cmd === "/status") return say(to, "Подключения:\n" + connectors().map((c) => `${c.ready ? "✅" : "⚪"} ${c.platform}${c.ready ? "" : " — нужно: " + c.need.join(", ")}`).join("\n") + "\n✅ Сайт Arahet — события пишутся в Supabase");
-    if (cmd === "/seo") { const [a, b] = period("30d"); const rows = await db(`ai_platform_daily?select=*&day=gte.${a}&day=lt.${b}&platform=eq.Search%20Console`); return say(to, seoBlock(rows) || "Search Console пока не подключён или данных нет."); }
+    if (cmd === "/start" || cmd === "/help") return await tell(P.help);
+    if (cmd === "/lang") return await askLang(to, lg, isGroup(own) && await isStaff(user, own));
+    if (["/day", "/today", "/week", "/month"].includes(cmd)) { const k = cmd.slice(1); const [a, b] = period(k); return await sendReport(to, await buildReport(k === "today" ? "manual" : k, a, b, lg)); }
+    if (cmd === "/status") return await tell(() => P.status(connectors()));
+    if (cmd === "/seo") { const [a, b] = period("30d"); const rows = await db(`ai_platform_daily?select=*&day=gte.${a}&day=lt.${b}&platform=eq.Search%20Console`); return await tell(() => P.search(rows)); }
     if (cmd === "/link" || cmd === "/qr") {
-      const arg = text.replace(/^\/\w+(@\w+)?/, "").trim();
-      const L = arg ? await makeLink(arg) : null;
-      if (!L) return say(to, "Как сделать ссылку и QR-код:\n/link где название\n\nПримеры:\n/link машина Офис Ucom 3 этаж\n/link instagram Пост про WMF 950\n/link листовка Выставка HoReCa\n\n«где» — instagram, facebook, linkedin, tiktok, telegram, whatsapp, почта, листовка, визитка, баннер, выставка, машина. В отчётах будет видно, сколько людей пришло по каждой ссылке.");
-      await say(to, `Готово: «${L.name}» (${LNAME[L.src] || "другое"}).\nСсылка для публикации:\n${L.url}\n\nQR-код ниже, его можно печатать. Статистика: /links`);
-      return sendQr(to, L.url, L.name);
+      const L = arg ? await makeLink(arg) : null; if (!L) return await tell(P.linkHelp);
+      await tell(() => P.linkDone(L.name, L.src, L.url)); return await sendQr(to, L.url, L.name);
     }
-    if (cmd === "/links") { const [a, b] = period("30d"); const rows = await rpc("ai_links_stats", { p_from: startOf(a).toISOString(), p_to: startOf(addDays(b, 1)).toISOString() }); return say(to, (linksBlock(rows, 20) || "За 30 дней по ссылкам и QR никто не приходил.") + "\n\nНовая ссылка: /link где название"); }
-    if (cmd === "/hot") { const r = await answer("горячие лиды за 7 дней"); return say(to, r.text); }
-    if (cmd === "/ask") { text = text.slice(4).trim(); if (!text) return say(to, "Напишите вопрос после команды, например:\n/ask откуда приходят за неделю?"); }
-    const llm = !!env("LOCAL_AI") && priv1 && chat === own; // its late answer goes to the main chat, so never for a question asked in a group
-    const r = await answer(cmd === "/v" ? "карточка " + text.slice(3) : text);
-    await db("ai_chat", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ channel: "telegram", question: text, answer: r.text, status: r.understood ? "answered" : (llm ? "pending_llm" : "not_understood") }) });
-    await say(to, r.text + (!r.understood && llm ? "\n\nВопрос передан локальной нейросети, ответ придёт, когда включён компьютер с Ollama." : ""));
-  } catch (e) { await say(to, "Не получилось ответить: " + String((e as Error).message).slice(0, 200)); }
+    if (cmd === "/links") { const [a, b] = period("30d"); const rows = await rpc("ai_links_stats", { p_from: startOf(a).toISOString(), p_to: startOf(addDays(b, 1)).toISOString() }); return await tell(() => (P.linksBlock(rows, 20) || P.noLinks()) + "\n\n" + P.newLink()); }
+    if (cmd === "/hot") return await say(to, await hot(lg));
+    if (cmd === "/ask") { if (!arg) return await tell(P.askHint); text = arg; }
+    const r = await answer(cmd === "/v" ? "посетитель " + arg : text, lg);
+    const llm = !r.understood && !!env("LOCAL_AI") && priv1 && chat === own; // its late answer goes to the main chat, so never for a question asked in a group
+    await db("ai_chat", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ channel: "telegram", question: text, answer: r.text, status: r.understood ? "answered" : llm ? "pending_llm" : "not_understood" }) });
+    await say(to, r.text);
+  } catch (e) { console.error(e); await tell(() => P.failed("")); }
 }
 
 /* ---------------- admin API (CRM login) ---------------- */
@@ -538,15 +431,17 @@ async function isAdmin(req: Request) {
   return r.ok && (await r.json()) === true;
 }
 // Bot menu and the text people see before pressing Start. Report commands are listed only in the staff chat.
-const STAFF_CMD = [["ask", "Задать вопрос"], ["day", "Отчёт за вчера"], ["link", "Создать ссылку и QR-код"], ["links", "Какие ссылки и QR работают"], ["today", "Сегодня"], ["week", "Прошлая неделя"], ["month", "Прошлый месяц"], ["hot", "Горячие посетители"], ["seo", "Поиск Google"], ["status", "Подключения"], ["help", "Помощь"]];
 async function botProfile() {
   // is_ephemeral: other group members see neither the command nor the answer.
-  const cmds = (l: string[][], hidden = false) => l.map(([command, description]) => hidden ? { command, description, is_ephemeral: true } : { command, description }); const own = await owner();
-  if (own) await tg("setMyCommands", { commands: cmds(STAFF_CMD, isGroup(own)), scope: { type: "chat", chat_id: own } });
-  await tg("setMyCommands", { commands: cmds([["login", "Войти в CRM"]]) });
-  await tg("setMyCommands", { commands: cmds([["connect", "Подключить группу к отчётам"]]), scope: { type: "all_group_chats" } });
-  await tg("setMyDescription", { description: "Бот для сотрудников Arahet. Нажмите «Старт», чтобы войти в CRM или запросить доступ." });
-  for (const l of ["ru", "hy"]) { await tg("deleteMyCommands", { language_code: l }); await tg("setMyDescription", { description: "", language_code: l }); }
+  const own = await owner();
+  for (const [lang] of P.LANGS) { // Russian is the default; Armenian and English are shown to people with that Telegram language
+    P.setLang(lang); const code = lang === "ru" ? {} : { language_code: lang }, hidden = isGroup(own) ? { is_ephemeral: true } : {};
+    const staff = P.CMDS.map(([command]) => ({ command, description: P.cmdText(command), ...hidden })), priv0 = [{ command: "login", description: P.loginCmd() }, { command: "lang", description: P.cmdText("lang") }], conn = [{ command: "connect", description: P.connectCmd() }], about = P.about();
+    if (own) await tg("setMyCommands", { commands: staff, scope: { type: "chat", chat_id: own }, ...code });
+    await tg("setMyCommands", { commands: priv0, ...code });
+    await tg("setMyCommands", { commands: conn, scope: { type: "all_group_chats" }, ...code });
+    await tg("setMyDescription", { description: about, ...code });
+  }
   if (!isGroup(own)) return { ok: true };
   const me = await tg("getMe", {}); const mem = await tg("getChatMember", { chat_id: own, user_id: me.id }).catch(() => null); const list = await tg("getMyCommands", { scope: { type: "chat", chat_id: own } });
   return { ok: true, group: { role: mem?.status || null, can_delete: !!mem?.can_delete_messages, hidden_commands: list.filter((c: any) => c.is_ephemeral).length } };
@@ -561,8 +456,14 @@ async function onAdmin(body: any) {
   if (a === "pair") { if (!env("TG_TOKEN")) throw new Error("Сначала добавьте секрет TG_TOKEN"); const code = rnd(6); await setPriv("tg_pair_code", code + ":" + (Date.now() + 60 * 60e3)); const me = await tg("getMe", {}); await setPriv("tg_bot_username", me.username); return { code, bot: me.username, link: `https://t.me/${me.username}?start=${code}`, group_link: `https://t.me/${me.username}?startgroup=${code}` }; }
   if (a === "unpair") { await setPriv("tg_owner_chat", null); await db("ai_private?k=like.tgstaff:*", { method: "DELETE" }); return { ok: true }; }
   if (a === "webhook") { let sec = await priv("tg_webhook_secret"); if (!sec) { sec = rnd(24); await setPriv("tg_webhook_secret", sec); } await tg("setWebhook", { url: SB + "/functions/v1/ai-analyst/tg", secret_token: sec, allowed_updates: ["message", "callback_query"], drop_pending_updates: true }); return await botProfile(); }
-  if (a === "chat") { const q = String(body.q || "").slice(0, 500); const r = await answer(q); await db("ai_chat", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ channel: "admin", question: q, answer: r.text, status: r.understood ? "answered" : "not_understood" }) }); return r; }
-  if (a === "preview") { const k = ["day", "week", "month", "today", "7d", "30d"].includes(body.kind) ? body.kind : "day"; const [x, y] = period(k); return buildReport(["day", "week", "month"].includes(k) ? k : "manual", x, y); }
+  if (a === "chat") { const q = String(body.q || "").slice(0, 500); const r = await answer(q, null); await db("ai_chat", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ channel: "admin", question: q, answer: r.text, status: r.understood ? "answered" : "not_understood" }) }); return r; }
+  if (a === "preview") { const k = ["day", "week", "month", "today", "7d", "30d"].includes(body.kind) ? body.kind : "day"; const [x, y] = period(k); return buildReport(["day", "week", "month"].includes(k) ? k : "manual", x, y, null); }
+  if (a === "words") { // plain names for the panel instead of codes
+    const people = (Array.isArray(body.people) ? body.people : []).slice(0, 1000); await P.loadNames(SITE); const no = await numbers(people.map((p: any) => String(p.visitor_id || "")));
+    for (const p of people) p.no = no[p.visitor_id]; P.setLang(null);
+    const pages = Object.fromEntries((Array.isArray(body.pages) ? body.pages : []).slice(0, 500).map((k: any) => [String(k), P.pageName(String(k))]));
+    return { pages, stats: body.stats ? P.plainStats(body.stats) : null, people: P.plainPeople(people).map((p, i) => ({ ...p, no: people[i].no })), platforms: Array.isArray(body.platforms) ? Object.fromEntries(body.platforms.slice(0, 20).map((x: any) => [x.platform, P.platforms([x])])) : null };
+  }
   if (a === "send_now") { return runReports(["day", "week", "month"].includes(body.kind) ? body.kind : "day"); }
   if (a === "test") { const c = await owner(); if (!c) throw new Error("Чат не привязан"); await say(c, "Тест: связь с ИИ-аналитиком Arahet работает ✅"); return { ok: true }; }
   if (a === "collect") return collect(body.day);
@@ -578,7 +479,7 @@ async function onLocal(req: Request, body: any) {
   return json({ error: "unknown" }, 400);
 }
 
-export const _test = { buildReport, answer, hypotheses, period, onTelegram, runAlerts, runReports, parsePeriod };
+export const _test = { buildReport, answer, period, onTelegram, runAlerts, runReports };
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
   await loadSecrets();
@@ -596,6 +497,7 @@ Deno.serve(async (req) => {
       if (task === "reports") return json(await runReports());
       if (task === "pair") return json({ webhook: await onAdmin({ action: "webhook" }), pair: await onAdmin({ action: "pair" }) });
       if (task === "webhook") return json(await onAdmin({ action: "webhook" }));
+      if (task === "preview") { const q = new URL(req.url).searchParams, k = q.get("kind") || "day", [x, y] = period(k), r = await buildReport(k, x, y, q.get("lang")); return json({ summary: r.summary, detail: r.detail, file: r.file }); } // reads only, sends nothing
       if (task === "test") return json(await onAdmin({ action: "test" }));
       if (task === "gsc_token" || task === "gsc_verify" || task === "gsc_check") { // fallback when GSC "Add user" refuses a new service account: the SA verifies itself as owner (FILE method)
         try {
