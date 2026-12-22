@@ -129,18 +129,11 @@ async function leadCounts(from: number, to: number, base: [number, number] | nul
   const wait = rows.filter((r) => r.status === "new").sort((a, b) => t(a.created_at) - t(b.created_at)), won = (a: number, b: number) => rows.filter((r) => r.status === "won" && inn(r.updated_at, a, b)).length;
   return { got: rows.filter((r) => inn(r.created_at, from, to)).length, base: base ? rows.filter((r) => inn(r.created_at, ...base)).length : null, waiting: wait.length, oldest: wait[0]?.created_at || null, won: won(from, to), wonBase: base ? won(...base) : null };
 }
-// Every interested visitor gets a permanent short number («Посетитель №3») instead of the browser code. The key is unique,
-// so two runs at the same time cannot give one number to two people.
+// Every visitor gets a permanent short number («Посетитель №3») instead of the browser code; the database gives them out one by one.
 const NO = (x: number) => "vno:" + String(x).padStart(6, "0");
 async function numbers(ids: string[]): Promise<Record<string, number>> {
-  const out: Record<string, number> = {}; const want = [...new Set(ids.filter(Boolean))];
-  for (let i = 0; i < want.length; i += 60) for (const r of await db(`ai_private?select=k,v&k=like.vno:*&order=k.desc&v=in.(${want.slice(i, i + 60).map((x) => `"${encodeURIComponent(x)}"`).join(",")})`)) out[r.v] = Number(r.k.slice(4));
-  const fresh = want.filter((x) => !out[x]); if (!fresh.length) return out;
-  let next = Number((await db("ai_private?select=k&k=like.vno:*&order=k.desc&limit=1"))?.[0]?.k.slice(4) || 0) + 1;
-  for (const id of fresh) {
-    for (let t = 0; t < 20 && !out[id]; t++, next++) try { await db("ai_private", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ k: NO(next), v: id }) }); out[id] = next; } catch (e) { if (!/^Error: db 409/.test(String(e))) throw e; }
-  }
-  return out;
+  const want = [...new Set(ids.filter(Boolean))]; if (!want.length) return {};
+  return Object.fromEntries((await rpc("ai_visitor_numbers", { p_ids: want }) as any[]).map((x) => [x.visitor_id, x.no]));
 }
 const lands = async (ids: string[]): Promise<Record<string, string>> => ids.length ? Object.fromEntries((await rpc("ai_visitor_country", { p_ids: [...new Set(ids)] }).catch((e) => { console.error("country", String(e)); return []; }) as any[]).map((x) => [x.visitor_id, x.country])) : {};
 // Adds the readable number and the country to each visitor.

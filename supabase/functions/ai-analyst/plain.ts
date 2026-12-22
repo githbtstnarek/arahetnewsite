@@ -1,7 +1,7 @@
 // Everything the bot says about site data, in plain words and three languages (ru, hy, en).
 // Wording rules (Narek): understandable to someone who has never opened an analytics tool: no visitor codes, page codes,
 // event names or metric jargon; facts and guesses are separated.
-import { COUNTRY } from "./zones.ts";
+import { COUNTRY, HY } from "./zones.ts";
 export type Lang = "ru" | "hy" | "en";
 let L: Lang = "ru";
 // The language is module state, so a caller must set it and build its text WITHOUT an await in between.
@@ -62,7 +62,7 @@ const CON: Record<string, Tr> = { click_phone: ["на телефон", "հեռա
 const FLD: Record<string, Tr> = { n: ["Имя", "Անուն", "Name"], p: ["Телефон", "Հեռախոս", "Phone"], c: ["Компания", "Ընկերություն", "Company"], a: ["Адрес", "Հասցե", "Address"], e: ["Почта", "Էլ. հասցե", "Email"], i: ["Что интересует", "Ինչն է հետաքրքրում", "Interested in"], t: ["Тип", "Տեսակ", "Type"], v: ["Объём", "Ծավալ", "Volume"] };
 const field = (f: string) => FLD[f] ? pick(FLD[f]) : "?";
 const CN: Record<string, Intl.DisplayNames> = {};
-const country = (c: string) => { try { return (CN[L] = CN[L] || new Intl.DisplayNames([L], { type: "region" })).of(c) || c; } catch { return c; } };
+const country = (c: string) => { if (L === "hy" && HY[c]) return HY[c]; if (L === "ru" && (c === "US" || c === "AE")) return c === "US" ? "США" : "ОАЭ"; try { return (CN[L] = CN[L] || new Intl.DisplayNames([L], { type: "region" })).of(c) || c; } catch { return c; } };
 const flag = (c: string) => String.fromCodePoint(...[...c].map((x) => 127397 + x.charCodeAt(0)));
 const place = (k: string) => COUNTRY[k] ? country(COUNTRY[k]) : T("страна неизвестна", "երկիրը հայտնի չէ", "country unknown");
 // The recorded country, or a guess by the clock of the device (a VPN or a trip can make both wrong).
