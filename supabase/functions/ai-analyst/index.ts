@@ -497,6 +497,7 @@ Deno.serve(async (req) => {
       if (task === "reports") return json(await runReports());
       if (task === "pair") return json({ webhook: await onAdmin({ action: "webhook" }), pair: await onAdmin({ action: "pair" }) });
       if (task === "webhook") return json(await onAdmin({ action: "webhook" }));
+      if (task === "preview") { const q = new URL(req.url).searchParams, k = q.get("kind") || "day", [x, y] = period(k), r = await buildReport(k, x, y, q.get("lang")); return json({ summary: r.summary, detail: r.detail, file: r.file }); } // reads only, sends nothing
       if (task === "test") return json(await onAdmin({ action: "test" }));
       if (task === "gsc_token" || task === "gsc_verify" || task === "gsc_check") { // fallback when GSC "Add user" refuses a new service account: the SA verifies itself as owner (FILE method)
         try {
