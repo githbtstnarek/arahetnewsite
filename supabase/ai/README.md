@@ -17,3 +17,8 @@
 
 ## Откат
 `select cron.unschedule(jobid) from cron.job where jobname like 'ai_%';` — останавливает отчёты и оповещения. Таблицы `ai_*` не удалять без решения владельца. Сбор на сайте — вернуть прежний `js/arahet-crm.js`.
+
+## Вход в CRM через Telegram
+
+Личные сообщения боту и нажатия кнопок `crm_*` функция `ai-analyst` передаёт в `crm-admin` (action `tg`). Там же приглашения (`crm_invite`), заявки (`tgreq:<id>`), одобрение и вход.
+После изменений: запушить ветку, затем развернуть `crm-admin` и `ai-analyst` с импортом `index.ts` по хешу коммита. Если менялись команды бота или типы событий, вызвать `ai-analyst/cron?task=webhook`.
