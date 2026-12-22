@@ -417,18 +417,37 @@ async function runAlerts() {
 
 /* ---------------- telegram webhook ---------------- */
 const HELP = "Я ИИ-аналитик Arahet. Отчёты: каждый день в 11:00, по понедельникам за неделю, 1-го числа за месяц, и сразу при 70+ баллах интереса.\n\nКоманды:\n/day — вчера\n/today — сегодня\n/week — прошлая неделя\n/month — прошлый месяц\n/hot — горячие посетители за 7 дней\n/seo — Search Console\n/status — что подключено\n/link — создать ссылку и QR-код\n/links — какие ссылки и QR работают лучше\n\nИли спросите обычным языком: «откуда приходят за неделю?», «какие кофемашины смотрят?», «где уходят?», «что улучшить?»";
+const GROUP_NOTE = " Всё, что пишет бот, видят все участники группы: добавляйте только своих сотрудников.";
 async function crmAdmin(body: Record<string, unknown>) {
   const r = await fetch(SB + "/functions/v1/crm-admin", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "tg", token: await priv("cron_token"), ...body }) });
   if (!r.ok) throw new Error("crm-admin " + r.status + " " + (await r.text()).slice(0, 200));
   return await r.json();
 }
+// tg_owner_chat is the one chat that receives reports and alerts. Other private chats may still ask questions
+// if they were paired with a code from the panel (tgstaff:<chat>) or belong to a current CRM admin.
+const isGroup = (chat: string | null) => !!chat && chat.startsWith("-");
+async function crmPerson(id: string) {
+  const uid = id && await priv("tgid:" + id); if (!uid) return false;
+  return !!(await db("crm_admins?select=user_id&user_id=eq." + encodeURIComponent(uid)))?.length;
+}
+async function isStaff(id: string, own: string | null) { return !!id && (id === own || !!(await priv("tgstaff:" + id)) || await crmPerson(id)); }
+async function bindChat(chat: string, own: string | null) {
+  // Pairing a private chat must not disconnect the team group; moving to a group keeps the private chat working.
+  if (!isGroup(chat) && isGroup(own)) { await setPriv("tgstaff:" + chat, "1"); return false; }
+  if (own && own !== chat && !isGroup(own)) await setPriv("tgstaff:" + own, "1");
+  await setPriv("tg_owner_chat", chat);
+  try { await botProfile(); } catch (e) { console.error(e); }
+  return true;
+}
 async function onTelegram(upd: any) {
-  // Works in a private chat or in ONE team group (the owner adds colleagues to the group in Telegram).
+  // Reports go to ONE team group (the owner adds colleagues to the group in Telegram) or to one private chat.
   const cb = upd.callback_query;
   if (cb) { if (/^crm_/.test(cb.data || "")) await crmAdmin({ callback: { id: cb.id, data: cb.data, from: cb.from, message: cb.message && { chat: { id: cb.message.chat.id }, message_id: cb.message.message_id } } }); return; }
-  const m = upd.message || upd.edited_message; if (!m?.text || !["private", "group", "supergroup"].includes(m.chat?.type)) return;
-  const chat = String(m.chat.id); let text = String(m.text).trim().slice(0, 500); const own = await owner();
-  if (m.chat.type === "private" && (/^\/login(@\w+)?$/i.test(text) || /^\/start\s+(bind_|join_|login$)/i.test(text) || (chat !== own && !/^\/start\s+[a-f0-9]{8,}$/i.test(text)))) { // CRM sign-in, access requests and every other private chat: handled by crm-admin, no access to reports here
+  const m = upd.message || upd.edited_message;
+  if (m?.migrate_to_chat_id) { if (String(m.chat.id) === await owner()) await setPriv("tg_owner_chat", String(m.migrate_to_chat_id)); return; } // Telegram gives an upgraded group a new id
+  if (!m?.text || !["private", "group", "supergroup"].includes(m.chat?.type)) return;
+  const chat = String(m.chat.id); let text = String(m.text).trim().slice(0, 500); const own = await owner(); const priv1 = m.chat.type === "private"; const code1 = /^\/start(?:@\w+)?\s+[a-f0-9]{8,}$/i.test(text);
+  if (priv1 && !code1 && (/^\/(login|register)\b/i.test(text) || /^\/start\s+(bind_|join_|login$)/i.test(text) || (chat !== own && (/^\/start\b/i.test(text) || !(await isStaff(chat, own)))))) { // CRM sign-in, access requests and every other private chat: handled by crm-admin, no access to reports here
     try {
       const j = await crmAdmin({ text, chat_type: m.chat.type, from: { id: m.from?.id, username: m.from?.username, first_name: m.from?.first_name, last_name: m.from?.last_name } });
       if (j?.reply) await tg("sendMessage", { chat_id: chat, text: String(j.reply).slice(0, 4000), reply_markup: j.markup, protect_content: true });
@@ -438,14 +457,23 @@ async function onTelegram(upd: any) {
   const mm = text.match(/^\/start(?:@\w+)?\s+([a-f0-9]{8,})$/i);
   if (mm) { // a valid one-time code (re)binds the chat, e.g. moving reports from a private chat to a team group
     const code = await priv("tg_pair_code");
-    if (code && eq(mm[1].toLowerCase(), code.split(":")[0]) && Date.now() < +code.split(":")[1]) { await setPriv("tg_owner_chat", chat); await setPriv("tg_pair_code", null); await say(chat, "✅ Чат привязан. Теперь отчёты будут приходить сюда." + (m.chat.type === "private" ? "" : " Всё, что пишет бот, видят все участники группы: добавляйте только своих сотрудников.") + "\n\n" + HELP); }
+    if (code && eq(mm[1].toLowerCase(), code.split(":")[0]) && Date.now() < +code.split(":")[1]) {
+      await setPriv("tg_pair_code", null); const main = await bindChat(chat, own);
+      await say(chat, (main ? "✅ Чат привязан. Теперь отчёты будут приходить сюда." : "✅ Готово. Здесь можно задавать вопросы и запрашивать отчёты. Ежедневные отчёты по-прежнему приходят в группу.") + (priv1 ? "" : GROUP_NOTE) + "\n\n" + HELP);
+    } else if (priv1) await say(chat, "Ссылка устарела или уже использована. Создайте новую в CRM: «Подключения и ключи» → «Ссылка для группы».");
     return;
   }
-  if (!own || chat !== own) return; // nobody else gets an answer
-  if (m.chat.type !== "private") { // in a group answer only commands or messages that mention/reply to the bot
+  if (!priv1) { // in a group answer only commands or messages that mention/reply to the bot
     const me = (await priv("tg_bot_username")) || (await tg("getMe", {})).username || ""; const at = me ? new RegExp("@" + me + "\\b", "i") : null;
     const toBot = text.startsWith("/") || (at && at.test(text)) || m.reply_to_message?.from?.is_bot;
-    if (!toBot) return; if (at) text = text.replace(at, "").trim();
+    if (!toBot) return; if (/^\/\w+@/.test(text) && at && !at.test(text.split(/\s/)[0])) return; // a command for another bot
+    if (at) text = text.replace(at, "").trim();
+    if (/^\/connect\b/i.test(text)) {
+      if (chat === own) return say(chat, "✅ Группа уже подключена. Команды: /help");
+      if (!(await isStaff(String(m.from?.id || ""), own))) return say(chat, "Подключить группу может только сотрудник с доступом в CRM. Если доступ есть, пишите от своего имени, а не анонимно от имени группы. Получить доступ: напишите мне в личные сообщения /register");
+      await bindChat(chat, own); return say(chat, "✅ Группа подключена. Отчёты и ответы теперь здесь." + GROUP_NOTE + "\n\n" + HELP);
+    }
+    if (chat !== own) return say(chat, "Эта группа не подключена к отчётам, поэтому я здесь не отвечаю на вопросы. Чтобы подключить, сотрудник с доступом в CRM должен написать здесь /connect"); // no data for unknown groups
   }
   const cmd = text.split(/\s|@/)[0].toLowerCase();
   try {
@@ -480,6 +508,7 @@ async function botProfile() {
   const cmds = (l: string[][]) => l.map(([command, description]) => ({ command, description })); const own = await owner();
   if (own) await tg("setMyCommands", { commands: cmds(STAFF_CMD), scope: { type: "chat", chat_id: own } });
   await tg("setMyCommands", { commands: cmds([["login", "Войти в CRM"]]) });
+  await tg("setMyCommands", { commands: cmds([["connect", "Подключить группу к отчётам"]]), scope: { type: "all_group_chats" } });
   await tg("setMyDescription", { description: "Бот для сотрудников Arahet. Нажмите «Старт», чтобы войти в CRM или запросить доступ." });
   for (const l of ["ru", "hy"]) { await tg("deleteMyCommands", { language_code: l }); await tg("setMyDescription", { description: "", language_code: l }); }
   return { ok: true };
@@ -489,10 +518,10 @@ async function onAdmin(body: any) {
   if (a === "status") {
     const own = await owner(); let hook: any = null; if (env("TG_TOKEN")) try { hook = await tg("getWebhookInfo", {}); } catch (e) { hook = { error: String(e) }; }
     let me: any = null; if (env("TG_TOKEN")) try { me = await tg("getMe", {}); } catch { /* */ }
-    return { telegram: { token: !!env("TG_TOKEN"), bot: me?.username || null, owner: !!own, webhook: hook?.url ? true : false, hook_error: hook?.last_error_message || hook?.error || null }, connectors: connectors(), local_ai: !!env("LOCAL_AI") };
+    return { telegram: { token: !!env("TG_TOKEN"), bot: me?.username || null, owner: !!own, group: isGroup(own), webhook: hook?.url ? true : false, hook_error: hook?.last_error_message || hook?.error || null }, connectors: connectors(), local_ai: !!env("LOCAL_AI") };
   }
   if (a === "pair") { if (!env("TG_TOKEN")) throw new Error("Сначала добавьте секрет TG_TOKEN"); const code = rnd(6); await setPriv("tg_pair_code", code + ":" + (Date.now() + 60 * 60e3)); const me = await tg("getMe", {}); await setPriv("tg_bot_username", me.username); return { code, bot: me.username, link: `https://t.me/${me.username}?start=${code}`, group_link: `https://t.me/${me.username}?startgroup=${code}` }; }
-  if (a === "unpair") { await setPriv("tg_owner_chat", null); return { ok: true }; }
+  if (a === "unpair") { await setPriv("tg_owner_chat", null); await db("ai_private?k=like.tgstaff:*", { method: "DELETE" }); return { ok: true }; }
   if (a === "webhook") { let sec = await priv("tg_webhook_secret"); if (!sec) { sec = rnd(24); await setPriv("tg_webhook_secret", sec); } await tg("setWebhook", { url: SB + "/functions/v1/ai-analyst/tg", secret_token: sec, allowed_updates: ["message", "callback_query"], drop_pending_updates: true }); await botProfile(); return { ok: true }; }
   if (a === "chat") { const q = String(body.q || "").slice(0, 500); const r = await answer(q); await db("ai_chat", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ channel: "admin", question: q, answer: r.text, status: r.understood ? "answered" : "not_understood" }) }); return r; }
   if (a === "preview") { const k = ["day", "week", "month", "today", "7d", "30d"].includes(body.kind) ? body.kind : "day"; const [x, y] = period(k); return buildReport(["day", "week", "month"].includes(k) ? k : "manual", x, y); }
