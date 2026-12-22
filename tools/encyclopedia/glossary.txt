@@ -1,0 +1,31 @@
+Американо|Ամերիկանո|Americano|Эспрессо, в который долили горячей воды.|Էսպրեսո, որին տաք ջուր են ավելացրել։|Espresso with hot water added.|51
+Арабика|Արաբիկա|Arabica|Самый распространённый вид кофе. Вкус мягкий, часто с кислинкой.|Սուրճի ամենատարածված տեսակը։ Համը մեղմ է, հաճախ թեթև թթվությամբ։|The most common coffee species. Soft taste, often with a light tang.|j-arabika-i-robusta
+Бленд|Բլենդ, սուրճի խառնուրդ|Blend|Смесь разных зёрен ради нужного вкуса.|Տարբեր հատիկների խառնուրդ՝ ցանկալի համի համար։|A mix of different beans made for a certain taste.|j-chto-takoe-blend
+Гейзерная кофеварка|Գեյզերային սրճեփ|Moka pot|Кофеварка для плиты: пар толкает воду наверх через кофе.|Սալօջախի սրճեփ. գոլորշին ջուրը սուրճի միջով մղում է վերև։|A stovetop pot where steam pushes water up through coffee.|58
+Горечь|Դառնություն|Bitterness|Один из основных вкусов кофе. Сильнее в тёмной обжарке.|Սուրճի հիմնական համերից մեկը։ Ավելի ուժեղ է մուգ բովման մեջ։|One of the main tastes of coffee, stronger in dark roasts.|97
+Декаф|Դեկաֆ, սուրճ առանց կոֆեինի|Decaf|Кофе, из которого убрали почти весь кофеин.|Սուրճ, որից հեռացրել են գրեթե ամբողջ կոֆեինը։|Coffee with almost all caffeine removed.|35
+Джезва|Սրճեփ, ջազվե|Jazzve, cezve|Маленький ковшик с ручкой для варки кофе.|Կոթով փոքր անոթ սուրճ եփելու համար։|A small pot with a handle for brewing coffee.|59
+Капсула|Կապսուլ|Capsule|Порция молотого кофе в маленькой закрытой упаковке.|Աղացած սուրճի բաժին փոքր փակ փաթեթում։|A portion of ground coffee in a small sealed pack.|79
+Капучино|Կապուչինո|Cappuccino|Эспрессо с молоком и пышной пеной.|Էսպրեսո կաթով և փարթամ փրփուրով։|Espresso with milk and airy foam.|66
+Кислотность|Թթվություն|Acidity|Приятная свежая кислинка, как у фруктов.|Հաճելի թարմ թթվություն, ինչպես մրգերինը։|A pleasant fresh tang, like fruit.|96
+Колд-брю|Սառը թրմված սուրճ|Cold brew|Кофе, который много часов настаивали в холодной воде.|Սուրճ, որը երկար ժամեր թրմել են սառը ջրում։|Coffee steeped in cold water for many hours.|62
+Кофеин|Կոֆեին|Caffeine|Вещество в кофе, которое бодрит.|Սուրճի նյութը, որն աշխուժացնում է։|The substance in coffee that keeps you alert.|74
+Крема|Կրեմա, էսպրեսոյի փրփուր|Crema|Золотистая пенка на свежем эспрессо.|Թարմ էսպրեսոյի ոսկեգույն փրփուրը։|The golden foam on fresh espresso.|52
+Крепость|Թնդություն|Strength|Сколько растворённого кофе в чашке.|Որքան լուծված սուրճ կա բաժակում։|How much dissolved coffee is in the cup.|73
+Латте|Լատե|Latte|Эспрессо с большим количеством молока.|Էսպրեսո շատ կաթով։|Espresso with a lot of milk.|66
+Лунго|Լունգո|Lungo|Длинный эспрессо: через кофе прошло больше воды.|Երկար էսպրեսո. սուրճի միջով ավելի շատ ջուր է անցել։|A long espresso: more water has passed through the coffee.|51
+Макиато|Մակիատո|Macchiato|Эспрессо с ложкой молочной пены.|Էսպրեսո մեկ գդալ կաթի փրփուրով։|Espresso with a spoonful of milk foam.|66
+Моносорт|Մոնոսորտ, մեկ ծագման սուրճ|Single origin|Кофе из одной страны, района или фермы, без смешивания.|Սուրճ մեկ երկրից, շրջանից կամ ֆերմայից՝ առանց խառնելու։|Coffee from one country, region or farm, not mixed.|j-chto-takoe-blend
+Накипь|Կրային նստվածք|Limescale|Твёрдый белый налёт из жёсткой воды внутри машины.|Մեքենայի ներսի կոշտ սպիտակ նստվածք՝ կոշտ ջրից։|A hard white deposit from hard water inside the machine.|40
+Обжарка|Բովում|Roasting|Нагрев зелёного зерна, при котором появляется вкус кофе.|Կանաչ հատիկի տաքացում, որի ընթացքում առաջանում է սուրճի համը։|Heating green beans, which creates the taste of coffee.|j-obzharka-kofe
+Помол|Աղացվածք|Grind|Насколько мелко смолото зерно.|Որքան մանր է աղացված հատիկը։|How finely the beans are ground.|j-pomol-kofe
+Послевкусие|Հետհամ|Aftertaste|Вкус, который остаётся после глотка.|Համը, որը մնում է կումից հետո։|The taste that stays after a sip.|j-otkuda-beretsya-kofe
+Ристретто|Ռիստրետո|Ristretto|Очень короткий и густой эспрессо.|Շատ կարճ և խիտ էսպրեսո։|A very short, thick espresso.|51
+Робуста|Ռոբուստա|Robusta|Вид кофе с крепким вкусом. Кофеина почти вдвое больше, чем в арабике.|Թունդ համով սուրճի տեսակ։ Կոֆեինը գրեթե երկու անգամ ավելի շատ է, քան արաբիկայում։|A strong-tasting species with almost twice the caffeine of arabica.|j-arabika-i-robusta
+Сорт, разновидность|Սորտ, տարատեսակ|Variety|Разные «породы» одного вида, как сорта яблок.|Մեկ տեսակի տարբեր «ցեղատեսակներ», ինչպես խնձորի սորտերը։|Different types within one species, like apple varieties.|j-sorta-kofe
+Сублимированный кофе|Սուբլիմացված սուրճ|Freeze-dried coffee|Растворимый кофе, высушенный замораживанием.|Լուծվող սուրճ՝ չորացրած սառեցման միջոցով։|Instant coffee dried by freezing.|36
+Фильтр-кофе|Ֆիլտր-սուրճ|Filter coffee|Кофе, который медленно проходит через бумажный фильтр.|Սուրճ, որը դանդաղ անցնում է թղթե ֆիլտրով։|Coffee that slowly passes through a paper filter.|54
+Флэт уайт|Ֆլեթ ուայթ|Flat white|Кофе с молоком покрепче латте, с тонкой пеной.|Լատեից ավելի թունդ կաթով սուրճ՝ բարակ փրփուրով։|A milk coffee stronger than a latte, with thin foam.|66
+Френч-пресс|Ֆրենչ-պրես|French press|Колба с сеткой на поршне. Кофе настаивается, как чай.|Մխոցի վրա ցանցով անոթ։ Սուրճը թրմվում է թեյի պես։|A jug with a mesh plunger. Coffee steeps like tea.|56
+Чалды|Չալդներ|Coffee pods (E.S.E.)|Прессованный кофе в круглом бумажном фильтре.|Սեղմված սուրճ կլոր թղթե ֆիլտրում։|Pressed coffee in a round paper filter.|79
+Эспрессо|Էսպրեսո|Espresso|Маленький крепкий кофе, приготовленный под давлением.|Փոքր թունդ սուրճ՝ պատրաստված ճնշման տակ։|A small strong coffee made under pressure.|49

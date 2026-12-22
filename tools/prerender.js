@@ -6,8 +6,8 @@ const SITE='https://githbtstnarek.github.io/arahetnewsite/';const BASE=new URL(S
 const LOC={ru:'ru_RU',hy:'hy_AM',en:'en_US'};const HOME={ru:'Главная',hy:'Գլխավոր',en:'Home'};
 const esc=s=>String(s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
 (async()=>{const tpl=fs.readFileSync('index.html','utf8');const b=await chromium.launch();
-const ctx=await b.newContext({viewport:{width:1366,height:900}});await ctx.route(/supabase\.co|clarity|yandex|googletag|facebook|sentry/,r=>r.abort());
-const pg=await ctx.newPage();await pg.goto('http://localhost:8765/index.html#home',{waitUntil:'networkidle'});await pg.waitForFunction(()=>window.__URL);
+const open=async()=>{const ctx=await b.newContext({viewport:{width:1366,height:900}});await ctx.route(/supabase\.co|clarity|yandex|googletag|facebook|sentry|coffee-globe/,r=>r.abort());return ctx.newPage()};
+const pg=await open();await pg.goto('http://localhost:8765/index.html#home',{waitUntil:'networkidle'});await pg.waitForFunction(()=>window.__URL);
 const routes=await pg.evaluate(()=>{const r=['home','catalog','equipment','solutions','sub','install','service','smart','pick','contacts','brands','privacy','journal','coffeeblog','faq','about','coffeesub','coffeetest','shop','seg-office','seg-cafe','seg-hotel','seg-vend','seg-fuel','seg-inst','seg-retail'];
  document.querySelectorAll('#nav a[href^="#c-"], .ft a[href^="#c-"]').forEach(a=>r.push(a.getAttribute('href').slice(1)));
  return r});
@@ -17,12 +17,14 @@ const prods=await pg.evaluate(()=>{location.hash='#catalog';return 1});await pg.
 // products: collect ids from all category pages
 let pids=new Set();for(const r of ['catalog',...routes.filter(x=>x.startsWith('c-'))]){await pg.evaluate(h=>{location.hash='#'+h},r);await pg.waitForTimeout(250);(await pg.evaluate(()=>[...document.querySelectorAll('#app a[href^="#p-"]')].map(a=>a.getAttribute('href').slice(1)))).forEach(x=>pids.add(x))}
 await pg.evaluate(()=>{location.hash='#journal'});await pg.waitForTimeout(300);const arts=await pg.evaluate(()=>[...document.querySelectorAll('#app a[href^="#j-"]')].map(a=>a.getAttribute('href').slice(1)));
-const all=[...new Set([...routes,...brands,...arts,...pids])];console.log('routes',all.length);
+const enc=['enc','enc-slovar',...JSON.parse(fs.readFileSync('content/encyclopedia/ru.json','utf8')).a.map(a=>'e-'+a.g)];
+const all=[...new Set([...routes,...brands,...arts,...enc,...pids])];console.log('routes',all.length);
 const pages={};// route -> {lang:{path,title,desc,html,ld}}
-for(const L of LANGS){await pg.evaluate(l=>{localStorage.setItem('arahet-lang',l)},L);await pg.goto('http://localhost:8765/index.html?l='+L+'#home',{waitUntil:'networkidle'});await pg.waitForFunction(()=>window.__URL);
- for(const r of all){await pg.evaluate(h=>{location.hash='#'+h},r);await pg.waitForFunction(h=>window.__URL&&document.querySelector('#app').innerHTML.length>50&&(location.hash==='#'+h),r);await pg.waitForTimeout(60);
+// each language in its own browser context (own localStorage), all three at once
+await Promise.all(LANGS.map(async L=>{const pg=await open();await pg.goto('http://localhost:8765/index.html',{waitUntil:'domcontentloaded'});await pg.evaluate(l=>{localStorage.setItem('arahet-lang',l)},L);await pg.goto('http://localhost:8765/index.html?l='+L+'#home',{waitUntil:'networkidle'});await pg.waitForFunction(()=>window.__URL);
+ for(const r of all){await pg.evaluate(h=>{location.hash='#'+h},r);await pg.waitForFunction(h=>window.__URL&&document.querySelector('#app').innerHTML.length>50&&!document.querySelector('#app [data-wait]')&&(location.hash==='#'+h),r);await pg.waitForTimeout(60);
   const d=await pg.evaluate(()=>{const it=null;return {dt:(document.querySelector('#app .jart')||{dataset:{}}).dataset.dt||'',url:window.__URL,title:document.title,desc:(document.querySelector('meta[name=description]')||{}).content||'',html:document.querySelector('#app').innerHTML,h1:(document.querySelector('#app h1')||{}).textContent||'',crumbs:[...document.querySelectorAll('#app .crumb a')].map(a=>[a.textContent.trim(),a.getAttribute('href')]),img:(document.querySelector('#app .pp img, #app .gal img, #app .jhero')||{}).src||'',faq:[...document.querySelectorAll('#app .faqp details')].map(x=>[x.querySelector('summary').textContent.trim(),x.querySelector('p').textContent.trim()])}});
-  const p=d.url.replace(/^arahet\.com\/ru\/?/,'').replace(/ .*/,'');(pages[r]=pages[r]||{})[L]={...d,path:p}}}
+  const p=d.url.replace(/^arahet\.com\/ru\/?/,'').replace(/ .*/,'');(pages[r]=pages[r]||{})[L]={...d,path:p}}}));
 await b.close();
 // clean old output
 for(const L of LANGS)fs.rmSync(L,{recursive:true,force:true});
@@ -34,7 +36,7 @@ let n=0;for(const r of all)for(const L of LANGS){const d=pages[r][L];const url=S
   ld.push({'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:items.map((x,i)=>({'@type':'ListItem',position:i+1,name:x.n,item:x.u}))})}
  if(r.startsWith('p-')){const p=byId[r.slice(2)];const o={'@context':'https://schema.org','@type':'Product',name:d.h1.trim(),description:d.desc,url};if(p){if(p.brand&&p.brand!=='Под модель')o.brand={'@type':'Brand',name:p.brand};if(p.img)o.image=SITE+p.img;o.sku=p.id;if(p.price)o.offers={'@type':'Offer',price:p.price,priceCurrency:'AMD',url,seller:{'@id':SITE+'#org'}}}ld.push(o)}
  if(r==='faq'&&d.faq.length)ld.push({'@context':'https://schema.org','@type':'FAQPage',mainEntity:d.faq.map(([q,a])=>({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}}))});
- if(r.startsWith('j-'))ld.push({'@context':'https://schema.org','@type':'Article',headline:d.h1.trim(),description:d.desc,inLanguage:L,url,image:d.img?SITE+d.img.replace(/^https?:\/\/[^/]+\//,''):undefined,datePublished:d.dt||'2026-12-15',author:{'@id':SITE+'#org'},publisher:{'@id':SITE+'#org'}});
+ if(r.startsWith('j-')||r.startsWith('e-'))ld.push({'@context':'https://schema.org','@type':'Article',headline:d.h1.trim(),description:d.desc,inLanguage:L,url,image:d.img?SITE+d.img.replace(/^https?:\/\/[^/]+\//,''):undefined,datePublished:d.dt||(r.startsWith('e-')?'2026-12-22':'2026-12-15'),author:{'@id':SITE+'#org'},publisher:{'@id':SITE+'#org'}});
  let h=tpl.replace('<html lang="ru">',`<html lang="${L}">`).replace('<head>',`<head>\n<base href="${BASE}">\n<script>window.__ROUTE=${JSON.stringify(r)};window.__LANG0=${JSON.stringify(L)}</script>`);
  h=h.replace(/<title>[^<]*<\/title>/,`<title>${esc(d.title)}</title>`).replace(/<meta name="description" content="[^"]*">/,`<meta name="description" content="${esc(d.desc)}">`).replace(/<meta name="claude:search"[^>]*>\n?/,'');
  h=h.replace(/<link rel="canonical"[^>]*>/,`<link rel="canonical" href="${url}">`).replace(/(<link rel="alternate" hreflang="[^"]+" href="[^"]*">)+/,alt(r));
