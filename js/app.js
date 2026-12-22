@@ -588,7 +588,7 @@ const jBlock=([k,t])=>k==='h'?`<h2>${t}</h2>`:k==='map'?cofMap():k==='pr'?`<h2>�
 pages.coffeeblog=()=>`<section class="band"><div class="w"><div class="crumb"><a href="#home">Главная</a> / <a href="#catalog">Кофе</a> / Блог о кофе</div><h1>Блог о кофе</h1><p class="mu" style="margin-top:12px;max-width:46em">Объясняем с нуля: что такое арабика и робуста, зачем кофе смешивают, как его обжаривают и где он растёт.</p><h2 class="nh">Как выбрать кофе</h2><p class="mu" style="max-width:46em">Начните со вкуса: карта покажет, откуда такой кофе, и подскажет, что взять.</p>${cofMap()}<h2 class="nh">Статьи о кофе</h2><div class="jgrid">${blogArts().map(jCard).join('')}</div>${encTeaser()}</div></section>`;
 /* 2026-12-22 Простые ответы о кофе (#enc, #enc-slovar, #e-<slug>): тексты в tools/encyclopedia, сборка tools/encyclopedia/build.py
    → content/encyclopedia/<язык>.json, файл языка грузится только при открытии раздела или поиске. */
-const ENV='0edf99ae';const ENC={};
+const ENV='e60dc799';const ENC={};
 const encLoad=()=>{const l=LANG;return ENC[l]?Promise.resolve(ENC[l]):(encLoad[l]=encLoad[l]||fetch('content/encyclopedia/'+l+'.json?v='+ENV).then(r=>{if(!r.ok)throw r.status;return r.json()}).then(d=>ENC[l]=d).catch(e=>{encLoad[l]=null;throw e}))};
 const encRe=h=>location.hash==='#'+h||(!location.hash&&window.__ROUTE===h);
 /* пока файл грузится, оставляем готовый HTML страницы (prerender) или короткую надпись */
