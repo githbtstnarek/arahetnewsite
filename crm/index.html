@@ -125,7 +125,7 @@ function login(tg){
 // Меню. Пункты «ed:…» открывают редактор сайта (/admin/), «ai:…» — ИИ-аналитика (/ai/).
 const NAV=[
  ['',[['dash','Сводка']]],
- ['Клиенты',[['leads','Заявки'],['subs','Подписчики']]],
+ ['Клиенты',[['leads','Заявки'],['clients','Клиенты сайта'],['subs','Подписчики']]],
  ['Сайт',[['ed:vis','Редактор сайта'],['ed:site','Быстрая правка'],['ed:price','Цены'],['ed:prod','Товары'],['ed:ban','Баннеры'],['ed:txt','Тексты'],['ed:con','Контакты'],['ed:his','История правок']]],
  ['Аналитика',[['products','Интерес к товарам'],['sources','Откуда приходят'],['ux','Поведение'],['ai:ov','ИИ: обзор'],['ai:vis','Посетители'],['ai:rep','Отчёты'],['ai:chat','Чат с ИИ'],['ai:link','Ссылки и QR'],['ai:plat','Соцсети и Google']]],
  ['Контроль',[['ctl','Состояние систем'],['tech','Скорость и ошибки'],['log','Журнал']]],
@@ -278,6 +278,14 @@ async subs(){
   document.querySelectorAll('[data-u]').forEach(b=>b.onclick=async()=>{const r=rows.find(x=>x.id===b.dataset.u);b.disabled=true;try{await api('crm_subscribers?id=eq.'+encodeURIComponent(r.id),{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({unsubscribed:!r.unsubscribed})});r.unsubscribed=!r.unsubscribed;draw()}catch(e){b.disabled=false;b.textContent='Не сохранилось'}})};
  $('#sf').onchange=draw;$('#ss').oninput=draw;draw();
  $('#sx').onclick=()=>{const L=rows.filter(r=>!r.unsubscribed);const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const csv='\ufeff'+['email,name,language,subscribed_at',...L.map(r=>[r.email,r.name,r.lang,r.created_at].map(q).join(','))].join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='arahet-subscribers.csv';a.click()}},
+
+async clients(){
+ const rows=await api('crm_clients?select=*&order=created_at.desc&limit=5000');
+ const LN={ru:'Русский',hy:'Армянский',en:'Английский'},wk=rows.filter(r=>Date.parse(r.created_at)>Date.now()-7*864e5).length;
+ $('#m').innerHTML=`<h1>Клиенты сайта</h1><p class="mu">Кто вошёл на сайт через Telegram. Доступа к этой панели у них нет.</p><div class="kpis">${kpi(fmtN(rows.length),'Всего')}${kpi(fmtN(wk),'Новых за 7 дней')}${kpi(fmtN(rows.filter(r=>r.phone).length),'Оставили номер')}${kpi(fmtN(rows.filter(r=>r.news).length),'Согласны на новости')}</div>
+ <div class="row" style="margin:18px 0 14px"><input class="f" id="cs" placeholder="Поиск по имени, нику или телефону" style="flex:1;min-width:200px"></div><div id="ct"></div>`;
+ const draw=()=>{const q=$('#cs').value.toLowerCase();$('#ct').innerHTML=tbl([{h:'Когда',f:r=>dt(r.created_at)},{h:'Имя',f:r=>esc(r.name||'—')},{h:'Telegram',f:r=>/^\w+$/.test(r.username||'')?`<a href="https://t.me/${r.username}" target="_blank" rel="noopener">@${r.username}</a>`:'—'},{h:'Телефон',f:r=>r.phone?`<a href="tel:${esc(r.phone)}">${esc(r.phone)}</a>`:'—'},{h:'Язык',f:r=>esc(LN[r.lang]||'—')},{h:'Новости',f:r=>r.news?'Да':'Нет'},{h:'Последний вход',f:r=>dt(r.last_login_at)}],rows.filter(r=>!q||[r.name,r.username,r.phone].join(' ').toLowerCase().includes(q)),{empty:'Пока никто не вошёл.'})};
+ $('#cs').oninput=draw;draw()},
 
 async ux(){
  const [pages,drop,evs]=await Promise.all([safe('crm_pages?select=*&order=views.desc.nullslast&limit=60'),safe('crm_form_dropoff?select=*&order=abandons.desc'),safe('crm_events_summary?select=*&order=total.desc')]);
