@@ -551,7 +551,7 @@ const COFT=[["choc",["br","mx","gt","hn","ni","pe","cn"],"Шоколад и ор
 const COFREG={la:['Латинская Америка','7 62 320 258'],af:['Африка','364 20 320 258'],as:['Азия','676 30 320 258']};
 /* Карта: режим m (c страны, v сорта, t вкус) и выбор в каждом. Плоская карта (SVG) видна сразу и остаётся запасной,
    глобус (js/coffee-globe.js) подгружается, когда карта близко к экрану. */
-const GLV='43bc00e0';
+const GLV='dcfd8196';
 let COFS={m:'c',c:'br',v:'bourbon',t:'choc',flat:false,foc:''},COFG=null;
 const cofC=id=>COF.find(c=>c[0]===id);
 const cofIds=()=>COFS.m==='c'?[COFS.c]:COFS.m==='v'?COFV.find(v=>v[0]===COFS.v)[2]:COFT.find(t=>t[0]===COFS.t)[1];

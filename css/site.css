@@ -1174,20 +1174,20 @@ body.has-cmp .ckb{bottom:calc(148px + env(safe-area-inset-bottom))}
 /* 2026-12-22 coffee blog: country map, tables, illustrations */
 .jcard .jim img[src*="/blog/"]{object-fit:cover;padding:0}
 .jart .jhero[src*="/blog/"]{object-fit:cover;max-height:420px;padding:0}
-.cmap{--cma:#C2410C;--cmr:#6B4430;--cml:#E7E0D8;--cmbg:#FBF8F4;margin-top:22px}
-html.th-dark .cmap{--cma:#D9622B;--cmr:#A9785A;--cml:#3A2D24;--cmbg:#1B120D}
-.cmb{fill:#F4A261;opacity:.16}
-.cml{fill:var(--cml)}
+.cmap{--cma:#FF5414;--cmr:#8A35E0;--cml:#E7E0D8;--cmbg:#FBF8F4;--cmland:#7CCB5B;--cmoff:#B4E39C;--cmsea:#4DBFF2;--cmblt:#8FDDF8;--cmsky:linear-gradient(180deg,#D3EFFF,#FFF6E6);margin-top:22px}
+html.th-dark .cmap{--cma:#FF6A2B;--cmr:#A65CF5;--cml:#3A2D24;--cmbg:#1B120D;--cmland:#4FA648;--cmoff:#7DBF6C;--cmsea:#1565B0;--cmblt:#2F86CC;--cmsky:linear-gradient(180deg,#0A1F40,#1C1440)}
+.cmb{fill:var(--cmblt)}
+.cml{fill:var(--cmland)}
 .cmc{cursor:pointer;stroke:var(--cmbg);stroke-width:.8;transition:opacity .2s ease}
 .cmc.a{fill:var(--cma)}.cmc.r{fill:var(--cmr)}
-.cmc:not(.on){opacity:.62}.cmc:hover{opacity:.85}
+.cmc:not(.on){opacity:.84}.cmc:hover{opacity:1}
 .cmc.on{stroke:var(--ink);stroke-width:1.4}
 .cmt,.cmyt{font:500 9.5px Inter,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--cmbg);stroke-width:2.6px;stroke-linejoin:round}
 .cmt{cursor:pointer}.cmt.on{font-weight:700}
 .cmy{fill:var(--ink)}.cmyt{font-size:8.5px;pointer-events:none}
 .cmap .cmk{display:flex;flex-wrap:wrap;gap:6px 20px;margin:12px 0 0;font-size:14px;line-height:1.4;color:var(--mu)}
 .cmk span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:7px;vertical-align:-1px}
-.cmk .a::before{background:var(--cma)}.cmk .r::before{background:var(--cmr)}.cmk .b::before{background:rgba(244,162,97,.4)}
+.cmk .a::before{background:var(--cma)}.cmk .r::before{background:var(--cmr)}.cmk .b::before{background:var(--cmblt)}
 .cmp{border:1px solid var(--ln);border-radius:20px;padding:22px 24px}
 .cmap .cmp h3{margin:0 0 8px;font-size:22px}
 .cmap .cmp p{margin:0 0 8px;font-size:16px;line-height:1.55}
@@ -1206,7 +1206,8 @@ html.th-dark .cmap .cmp .cmn b{color:#F08A3E}
 .jart .jpr h3{font-size:18px}
 @media(max-width:760px){.cmp{padding:18px}.jt{font-size:14px}.jt th,.jt td{padding:10px}}
 .cmap{container-type:inline-size;display:block}
-.cmst{position:relative;aspect-ratio:1.08;border-radius:20px;overflow:hidden;background:var(--cmbg);border:1px solid var(--ln)}
+.cmst{position:relative;aspect-ratio:1.08;border-radius:20px;overflow:hidden;background:var(--cmsea);border:1px solid var(--ln)}
+.g3 .cmst{background:var(--cmsky)}
 .cmst>svg{display:block;width:100%;height:100%}
 .cgl{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:pan-y;-webkit-user-select:none;user-select:none}.cgl:active{cursor:grabbing}
 .cgt{position:absolute;padding:6px 10px;border-radius:10px;background:#26221F;color:#fff;font-size:13px;line-height:1.3;white-space:nowrap;pointer-events:none}
@@ -1215,9 +1216,9 @@ html.th-dark .cmap .cmp .cmn b{color:#F08A3E}
 .cmz button:hover,.cmf:hover{border-color:var(--cma)}
 .cmz svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;vertical-align:middle}
 .cmf{position:absolute;left:12px;bottom:12px;padding:0 16px;font-size:14px}.cmf[hidden]{display:none}
-.cmk .h{display:none}.g3[data-m=c] .cmk .h{display:inline}.cmk .h::before{width:6px;height:14px;border-radius:3px;background:linear-gradient(90deg,#E0895F,#9A3209);vertical-align:-2px}
+.cmk .h{display:none}.g3[data-m=c] .cmk .h{display:inline}.cmk .h::before{width:6px;height:14px;border-radius:3px;background:linear-gradient(90deg,#FF8A5C,#C93A05);vertical-align:-2px}
 .cmap[data-m=v] .cmk .a,.cmap[data-m=v] .cmk .r{display:none}
-.cmap:not([data-m=c]) .cmc:not(.on){opacity:.18}
+.cmap:not([data-m=c]) .cmc:not(.on){opacity:1;fill:var(--cmoff)}
 .cmap[data-m=v] .cmc.on{fill:var(--cma)}
 .cmw{margin-top:22px}
 .cmtabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:999px;background:var(--cml);margin-bottom:20px}

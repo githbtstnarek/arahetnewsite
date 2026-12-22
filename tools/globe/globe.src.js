@@ -5,8 +5,8 @@ import {geoOrthographic,geoPath,geoGraticule10,geoContains,geoDistance} from 'd3
 import GEO from 'globe-data';
 const RAD=Math.PI/180,calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 const mix=(a,b,t)=>{const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));const x=p(a),y=p(b);return 'rgb('+x.map((v,i)=>Math.round(v+(y[i]-v)*t)).join(',')+')'};
-const LIGHT={sea0:'#FFFDFA',sea1:'#F3E8DA',sea2:'#D9C6B0',land:'#DCCDBB',line:'#FBF6EF',grid:'rgba(120,90,60,.10)',belt:'rgba(244,162,97,.20)',a:'#C2410C',r:'#6B4430',ink:'#26221F',halo:'#FBF8F4'};
-const DARK={sea0:'#3A2A20',sea1:'#241812',sea2:'#120B07',land:'#4A3A2F',line:'#241812',grid:'rgba(255,230,210,.07)',belt:'rgba(244,162,97,.14)',a:'#E0692F',r:'#B08366',ink:'#F3ECE6',halo:'#1B120D'};
+const LIGHT={sea0:'#8FE3FF',sea1:'#2FB4F0',sea2:'#0B6FC2',land:'#7CCB5B',off:'#B4E39C',line:'#FFFFFF',grid:'rgba(255,255,255,.20)',belt:'rgba(190,250,255,.42)',glow:'70,180,250',a:'#FF5414',r:'#8A35E0',ink:'#1F1A17',halo:'#FFFFFF'};
+const DARK={sea0:'#4FB9F5',sea1:'#1677CC',sea2:'#07336F',land:'#4FA648',off:'#7DBF6C',line:'#0B2B55',grid:'rgba(255,255,255,.13)',belt:'rgba(150,235,255,.30)',glow:'60,150,255',a:'#FF6A2B',r:'#A65CF5',ink:'#FFFFFF',halo:'#0A1F40'};
 const BELT={type:'MultiPolygon',coordinates:[-180,-90,0,90].map(o=>{const r=[];for(let x=0;x<=90;x+=5)r.push([o+x,23.4]);for(let x=90;x>=0;x-=5)r.push([o+x,-23.4]);r.push(r[0]);return [r]})};
 function mount(stage,o){
   const cv=document.createElement('canvas');cv.className='cgl';cv.setAttribute('role','img');cv.setAttribute('aria-label',o.label);stage.appendChild(cv);
@@ -21,7 +21,8 @@ function mount(stage,o){
   const shape=(f,s)=>{pr.scale(s);g.beginPath();path(f)};
   function draw(){
     const C=o.dark()?DARK:LIGHT,s=R*z,cx=W/2,cy=H/2;g.clearRect(0,0,W,H);pr.translate([cx,cy]).rotate([rot[0],rot[1]]).scale(s);
-    if(z<1.15){const sh=g.createRadialGradient(cx,cy+s*1.07,0,cx,cy+s*1.07,s*.8);sh.addColorStop(0,'rgba(40,20,8,.26)');sh.addColorStop(1,'rgba(40,20,8,0)');g.save();g.translate(0,(cy+s*1.07)*.9);g.scale(1,.1);g.fillStyle=sh;g.fillRect(0,0,W,H*3);g.restore()}
+    const at=g.createRadialGradient(cx,cy,s*.97,cx,cy,s*1.16);at.addColorStop(0,'rgba('+C.glow+',.55)');at.addColorStop(1,'rgba('+C.glow+',0)');g.fillStyle=at;g.beginPath();g.arc(cx,cy,s*1.16,0,7);g.fill();
+    if(z<1.15){const sh=g.createRadialGradient(cx,cy+s*1.07,0,cx,cy+s*1.07,s*.8);sh.addColorStop(0,'rgba(10,50,110,.28)');sh.addColorStop(1,'rgba(10,50,110,0)');g.save();g.translate(0,(cy+s*1.07)*.9);g.scale(1,.1);g.fillStyle=sh;g.fillRect(0,0,W,H*3);g.restore()}
     const sea=g.createRadialGradient(cx-s*.38,cy-s*.42,s*.05,cx,cy,s);sea.addColorStop(0,C.sea0);sea.addColorStop(.62,C.sea1);sea.addColorStop(1,C.sea2);
     g.beginPath();g.arc(cx,cy,s,0,7);g.fillStyle=sea;g.fill();
     shape(BELT,s);g.fillStyle=C.belt;g.fill();
@@ -30,11 +31,11 @@ function mount(stage,o){
     const focusOnly=st.mode!=='c',up=[];
     for(const c of L){const on=st.ids.includes(c.id),k=lift[c.id]||0,col=st.mode==='v'?C[st.kind]:C[c.k];
       if(k>.02){up.push([c,k,col]);continue}
-      shape(c.f,s);g.fillStyle=focusOnly&&!on?mix(C.land,C[c.k],.18):mix(C.land,C[c.k],.62);g.fill();g.strokeStyle=C.line;g.lineWidth=.8;g.stroke()}
+      shape(c.f,s);g.fillStyle=focusOnly&&!on?C.off:mix(C[c.k],'#FFFFFF',.16);g.fill();g.strokeStyle=C.line;g.lineWidth=.8;g.stroke()}
     // выбранные страны приподняты над шаром
     for(const [c,k,col] of up){const h=.045*k;for(let i=0;i<6;i++){shape(c.f,s*(1+h*i/6));g.fillStyle=mix(col,'#1B0D05',.5);g.fill()}shape(c.f,s*(1+h));g.fillStyle=col;g.fill();g.strokeStyle=mix(col,'#FFFFFF',.45);g.lineWidth=1.1;g.stroke()}
     // тень по краю шара
-    const li=g.createRadialGradient(cx-s*.35,cy-s*.4,s*.2,cx,cy,s*1.02);li.addColorStop(0,'rgba(255,255,255,.12)');li.addColorStop(.6,'rgba(0,0,0,0)');li.addColorStop(1,'rgba(50,25,10,.30)');g.beginPath();g.arc(cx,cy,s,0,7);g.fillStyle=li;g.fill();
+    const li=g.createRadialGradient(cx-s*.35,cy-s*.4,s*.2,cx,cy,s*1.02);li.addColorStop(0,'rgba(255,255,255,.20)');li.addColorStop(.6,'rgba(0,0,0,0)');li.addColorStop(1,'rgba(0,25,80,.34)');g.beginPath();g.arc(cx,cy,s,0,7);g.fillStyle=li;g.fill();
     // столбики: высота = доля в мировом урожае
     const tops={};const order=L.filter(c=>vis(c.at)).sort((a,b)=>ang(b.at)-ang(a.at));
     for(const c of order){const on=st.ids.includes(c.id),k=lift[c.id]||0,b0=1+.045*k;pr.scale(s*b0);const a=pr(c.at);let t=a;
