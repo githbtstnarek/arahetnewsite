@@ -142,18 +142,23 @@ async function numbers(ids: string[]): Promise<Record<string, number>> {
   }
   return out;
 }
-async function named(s: Stats) { const l = [...(s.hot || []), ...(s.lost || [])]; const no = await numbers(l.map((p: any) => p.visitor_id)).catch((e) => { console.error("numbers", String(e)); return {} as Record<string, number>; }); for (const p of l) p.no = no[p.visitor_id]; return s; }
+const lands = async (ids: string[]): Promise<Record<string, string>> => ids.length ? Object.fromEntries((await rpc("ai_visitor_country", { p_ids: [...new Set(ids)] }).catch((e) => { console.error("country", String(e)); return []; }) as any[]).map((x) => [x.visitor_id, x.country])) : {};
+// Adds the readable number and the country to each visitor.
+async function known(l: any[]) { const ids = l.map((p) => String(p.visitor_id || "")).filter(Boolean); const [no, c] = await Promise.all([numbers(ids).catch((e) => { console.error("numbers", String(e)); return {} as Record<string, number>; }), lands(ids)]); for (const p of l) { p.no = no[p.visitor_id]; p.country = c[p.visitor_id]; } return l; }
+async function peopleOf(from: number, to: number): Promise<any[]> { return known(await rpc("ai_profiles", { p_from: iso(from), p_to: iso(to) }) as any[]); }
+async function named(s: Stats) { await known([...(s.hot || []), ...(s.lost || [])]); return s; }
 const stats = (from: number, to: number) => rpc("ai_period_stats", { p_from: iso(from), p_to: iso(to) }) as Promise<Stats>;
 const pageRows = (from: number, to: number): Promise<P.PageRow[]> => all(`crm_events?select=page,lang&event=eq.page_view_spa&${between(from, to)}&order=id`);
 async function buildReport(kind: string, a: string, b: string, lang: string | null) {
   // Compared with the same days a week earlier (a day or a week), or with the previous period of the same length.
   const from = +startOf(a), to = Math.min(+startOf(b), Date.now()), week = to - from <= 7 * 864e5, shift = week ? 7 * 864e5 : to - from, old: [number, number] = [from - shift, to - shift], has = old[0] >= TRACKED;
-  const [s, base, plat, links, pages, act, actBase, leads] = await Promise.all([
-    stats(from, to).then(named), has ? stats(...old) : null, db(`ai_platform_daily?select=*&day=gte.${a}&day=lt.${b}&order=day`),
+  const [ppl, base, plat, links, pages, act, actBase, leads] = await Promise.all([
+    peopleOf(from, to), has ? stats(...old) : null, db(`ai_platform_daily?select=*&day=gte.${a}&day=lt.${b}&order=day`),
     rpc("ai_links_stats", { p_from: iso(from), p_to: iso(to) }).catch((e) => { console.warn("links", String(e)); return []; }),
     pageRows(from, to), activity(from, to), old[0] >= CLICKS ? activity(...old) : null, leadCounts(from, to, has ? old : null), P.loadNames(SITE)]);
+  const s = await stats(from, to).then(named); // after the list of people: both give out visitor numbers
   P.setLang(lang); // no await between this line and the end of the text
-  const r = P.report({ kind, from: ru(a), to: ru(addDays(b, -1)), s, base, week, plat, links, pages, act, actBase, leads });
+  const r = P.report({ kind, from: ru(a), to: ru(addDays(b, -1)), s, base, week, plat, links, people: ppl, pages, act, actBase, leads });
   return { summary: r.summary, detail: r.detail, file: P.fileName(kind, a), stats: s, lang };
 }
 
@@ -187,11 +192,12 @@ async function answer(question: string, lang: string | null): Promise<{ text: st
   if (no) {
     const id = await priv(NO(no)); const p = id ? (await rpc("ai_profiles", { p_from: iso(Date.now() - 90 * 864e5), p_to: iso(Date.now()), p_visitor: id }) as any[])[0] : null;
     const evs = p ? await rpc("ai_visitor_events", { p_visitor: id, p_limit: 40 }) as any[] : [];
-    P.setLang(lang); return { text: p ? P.personCard({ ...p, no }, evs) : P.noPerson(), facts: null, understood: true };
+    if (p) await known([p]);
+    P.setLang(lang); return { text: p ? P.personCard(p, evs) : P.noPerson(), facts: null, understood: true };
   }
   const q = P.norm(question), per = P.askedPeriod(q), [a, b] = askedDays(per), from = +startOf(a), to = Math.min(+startOf(b), Date.now());
-  const [s, act, leads, pages] = await Promise.all([stats(from, to).then(named), activity(from, to), leadCounts(from, to, null), P.asksPages(q) ? pageRows(from, to) : []]);
-  P.setLang(lang); const text = P.reply(question, per, s, act, leads, pages);
+  const [s, act, leads, pages] = await Promise.all([stats(from, to).then(named), activity(from, to), leadCounts(from, to, null), P.asksPages(q) ? pageRows(from, to) : []]), ppl = P.asksPeople(q) ? await peopleOf(from, to) : [];
+  P.setLang(lang); const text = P.reply(question, per, s, act, leads, pages, ppl);
   return text ? { text, facts: s, understood: true } : { text: P.unknown(), facts: null, understood: false };
 }
 async function hot(lang: string | null) {
@@ -313,8 +319,8 @@ async function runAlerts() {
   await P.loadNames(SITE); const list = await rpc("ai_alert_candidates", { p_minutes: 15 }) as any[]; const out: any[] = [];
   for (const p of list) {
     const lead = await db(`crm_leads?select=id,status,created_at&visitor_id=eq.${encodeURIComponent(p.visitor_id)}&order=created_at.desc&limit=1`).catch(() => []);
-    const no = (await numbers([p.visitor_id]).catch(() => ({} as Record<string, number>)))[p.visitor_id], lang = await langOf(chat);
-    P.setLang(lang); const text = P.alert({ ...p, no, lead: p.lead || !!lead?.[0] }), markup = { inline_keyboard: [[{ text: P.openDetails(), url: `${SITE}ai/#v=${encodeURIComponent(p.visitor_id)}` }]] };
+    await known([p]); const lang = await langOf(chat);
+    P.setLang(lang); const text = P.alert({ ...p, lead: p.lead || !!lead?.[0] }), markup = { inline_keyboard: [[{ text: P.openDetails(), url: `${SITE}ai/#v=${encodeURIComponent(p.visitor_id)}` }]] };
     let ok = true; try { await say(chat, text, markup); } catch { ok = false; }
     await db("ai_alerts?on_conflict=visitor_id", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify({ visitor_id: p.visitor_id, sent_at: new Date().toISOString(), score: p.score, ok }) });
     out.push({ v: p.visitor_id, ok });
@@ -415,6 +421,7 @@ async function onTelegram(upd: any) {
       await tell(() => P.linkDone(L.name, L.src, L.url)); return await sendQr(to, L.url, L.name);
     }
     if (cmd === "/links") { const [a, b] = period("30d"); const rows = await rpc("ai_links_stats", { p_from: startOf(a).toISOString(), p_to: startOf(addDays(b, 1)).toISOString() }); return await tell(() => (P.linksBlock(rows, 20) || P.noLinks()) + "\n\n" + P.newLink()); }
+    if (cmd === "/visitors") return await say(to, (await answer("страна " + (arg || "за неделю"), lg)).text);
     if (cmd === "/hot") return await say(to, await hot(lg));
     if (cmd === "/ask") { if (!arg) return await tell(P.askHint); text = arg; }
     const r = await answer(cmd === "/v" ? "посетитель " + arg : text, lg);
@@ -459,8 +466,7 @@ async function onAdmin(body: any) {
   if (a === "chat") { const q = String(body.q || "").slice(0, 500); const r = await answer(q, null); await db("ai_chat", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ channel: "admin", question: q, answer: r.text, status: r.understood ? "answered" : "not_understood" }) }); return r; }
   if (a === "preview") { const k = ["day", "week", "month", "today", "7d", "30d"].includes(body.kind) ? body.kind : "day"; const [x, y] = period(k); return buildReport(["day", "week", "month"].includes(k) ? k : "manual", x, y, null); }
   if (a === "words") { // plain names for the panel instead of codes
-    const people = (Array.isArray(body.people) ? body.people : []).slice(0, 1000); await P.loadNames(SITE); const no = await numbers(people.map((p: any) => String(p.visitor_id || "")));
-    for (const p of people) p.no = no[p.visitor_id]; P.setLang(null);
+    const people = (Array.isArray(body.people) ? body.people : []).slice(0, 1000); await P.loadNames(SITE); await known(people); P.setLang(null);
     const pages = Object.fromEntries((Array.isArray(body.pages) ? body.pages : []).slice(0, 500).map((k: any) => [String(k), P.pageName(String(k))]));
     return { pages, stats: body.stats ? P.plainStats(body.stats) : null, people: P.plainPeople(people).map((p, i) => ({ ...p, no: people[i].no })), platforms: Array.isArray(body.platforms) ? Object.fromEntries(body.platforms.slice(0, 20).map((x: any) => [x.platform, P.platforms([x])])) : null };
   }
