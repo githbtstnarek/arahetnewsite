@@ -98,7 +98,7 @@ const SK='arahet-crm-s';
 function saveS(){localStorage.setItem(SK,JSON.stringify(S));syncFrames()}
 function syncFrames(){document.querySelectorAll('#fr iframe').forEach(f=>{try{f.contentWindow.eval("S=JSON.parse(localStorage.getItem('"+SK+"')||'null')")}catch(e){}})}
 function adopt(){try{const L=JSON.parse(localStorage.getItem(SK)||'null');if(L&&(!S||L.exp>S.exp))S=L}catch(e){}}
-addEventListener('storage',e=>{if(e.key!==SK)return;try{S=JSON.parse(e.newValue||'null')}catch(x){S=null}if(!S){render();return}syncFrames()});
+addEventListener('storage',e=>{if(e.key!==SK)return;try{S=JSON.parse(e.newValue||'null')}catch(x){S=null}if(!S||!$('#shell')){render();return}syncFrames()});
 async function auth(body,grant){const r=await fetch(SB+'/auth/v1/token?grant_type='+grant,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error_description||j.msg||'Ошибка входа');S={t:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expires_in-60)*1000,email:j.user&&j.user.email};saveS();return S}
 async function fresh(){adopt();if(S&&Date.now()>S.exp){try{await auth({refresh_token:S.rt},'refresh_token')}catch(e){adopt();if(Date.now()>S.exp){logout();throw e}}}}
 async function api(path,opt={},retry=true){
@@ -112,15 +112,25 @@ const safe=p=>api(p).catch(e=>{console.warn(p,e);return null});
 function logout(){S=null;localStorage.removeItem(SK);render()}
 
 const BOT='arahet_ai_analyst_bot';
-function login(tg){
- $('#root').innerHTML=tg?`<form class="card login" id="lf"><h1>Вход через Telegram</h1><p class="sm" style="margin-top:-6px">1. Откройте бота <a href="https://t.me/${BOT}" target="_blank" rel="noopener">@${BOT}</a> и отправьте ему <b>/login</b>.<br>2. Введите код, который он пришлёт.</p><input class="f" name="c" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Код из 6 цифр" required style="font-size:20px;letter-spacing:.3em;text-align:center"><button class="btn pri" style="width:100%">Войти</button><p id="le" class="err sm" role="alert"></p><p class="sm mu" style="margin:6px 0 0">Бот даёт код только тем, кто привязал Telegram в разделе «Команда». <a href="#" id="lp">Войти по паролю</a></p></form>`
- :`<form class="card login" id="lf"><h1>Arahet</h1><p class="mu sm" style="margin-top:-10px">Панель управления: заявки, сайт, аналитика и сервисы</p><input class="f" name="e" type="email" autocomplete="username" placeholder="Почта" required><input class="f" name="p" type="password" autocomplete="current-password" placeholder="Пароль" required><button class="btn pri" style="width:100%">Войти</button><p id="le" class="err sm" role="alert"></p><button type="button" class="btn" id="lt" style="width:100%;margin-top:4px">Войти через Telegram</button></form>`;
- if(tg){$('#lp').onclick=e=>{e.preventDefault();login()};$('#lf').c.focus();
-  $('#lf').onsubmit=async e=>{e.preventDefault();const f=e.target,b=f.querySelector('button');$('#le').textContent='';b.disabled=true;b.textContent='Проверяю…';
-   try{const r=await fetch(SB+'/functions/v1/crm-admin',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({action:'tg_verify',code:f.c.value})});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Не получилось войти');
-    S={t:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expires_in-60)*1000,email:j.email};saveS();render()}catch(x){b.disabled=false;b.textContent='Войти';$('#le').textContent=x.message}};return}
- $('#lt').onclick=()=>login(1);
- $('#lf').onsubmit=async e=>{e.preventDefault();const f=e.target;$('#le').textContent='';try{await auth({email:f.e.value.trim(),password:f.p.value},'password');render()}catch(x){$('#le').textContent=x.message==='Invalid login credentials'?'Неверная почта или пароль':x.message}}}
+const crmAuth=async b=>{const r=await fetch(SB+'/functions/v1/crm-admin',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(b)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Не получилось войти');S={t:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expires_in-60)*1000,email:j.email};saveS()};
+// Экран входа: Telegram (кнопка в боте или код), запасной способ — почта и пароль.
+function login(pw,err){
+ $('#root').innerHTML=pw?`<form class="card login" id="lf"><h1>Вход по паролю</h1><input class="f" name="e" type="email" autocomplete="username" placeholder="Почта" aria-label="Почта" required><input class="f" name="p" type="password" autocomplete="current-password" placeholder="Пароль" aria-label="Пароль" required><button class="btn pri" style="width:100%">Войти</button><p id="le" class="err sm" role="alert"></p><button type="button" class="btn" id="lt" style="width:100%">Войти через Telegram</button></form>`
+ :`<form class="card login" id="lf"><h1>Arahet CRM</h1><a class="btn pri" id="lg" style="width:100%;box-sizing:border-box;text-align:center;justify-content:center" href="https://t.me/${BOT}?start=login" target="_blank" rel="noopener">Войти через Telegram</a><p class="sm mu" style="margin:0">Нажмите «Старт» в боте, затем «Открыть в браузере».</p><p class="sm mu" style="margin:10px 0 0">Telegram на другом устройстве? Введите код от бота:</p><input class="f" name="c" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Код из 6 цифр" aria-label="Код из 6 цифр" style="font-size:18px;text-align:center"><p id="le" class="err sm" role="alert"></p><button type="button" class="btn" id="lt" style="width:100%">Войти по паролю</button></form>`;
+ if(err)$('#le').textContent=err;
+ $('#lt').onclick=()=>login(!pw);const f=$('#lf');
+ if(!pw){const go=async()=>{if(f.c.disabled)return;$('#le').textContent='';f.c.disabled=true;try{await crmAuth({action:'tg_verify',code:f.c.value});render()}catch(x){f.c.disabled=false;f.c.value='';f.c.focus();$('#le').textContent=x.message}};
+  f.c.oninput=()=>{f.c.value=f.c.value.replace(/\D/g,'');if(f.c.value.length===6)go()};f.onsubmit=e=>{e.preventDefault();if(f.c.value.length===6)go();else $('#le').textContent='Введите 6 цифр из бота'};return}
+ f.onsubmit=async e=>{e.preventDefault();$('#le').textContent='';try{await auth({email:f.e.value.trim(),password:f.p.value},'password');render()}catch(x){$('#le').textContent=x.message==='Invalid login credentials'?'Неверная почта или пароль':x.message}}}
+// Запуск: панель открыта внутри Telegram, по одноразовой ссылке из бота или обычным способом.
+async function start(){
+ const h=location.hash.slice(1),q=new URLSearchParams(h),init=q.get('tgWebAppData'),one=q.get('tg');
+ if(init||one)history.replaceState(null,'',location.pathname+location.search);
+ if(init){VIEW='dash';const sc=document.createElement('script');sc.src='https://telegram.org/js/telegram-web-app.js';sc.onload=()=>{try{Telegram.WebApp.ready();Telegram.WebApp.expand()}catch(e){}};document.head.appendChild(sc)}
+ if(one)VIEW='dash';
+ if(!one&&!(init&&!S)){render();return}
+ $('#root').innerHTML='<div class="card login"><p class="mu" role="status" style="margin:0">Вхожу…</p></div>';
+ try{await crmAuth(one?{action:'tg_verify',code:one}:{action:'tg_app',init});render()}catch(e){if(S)render();else login(false,e.message)}}
 
 // Меню. Пункты «ed:…» открывают редактор сайта (/admin/), «ai:…» — ИИ-аналитика (/ai/).
 const NAV=[
@@ -213,14 +223,20 @@ async conn(){
  if($('#tgt'))$('#tgt').onclick=async()=>{tgm('Отправляю…');try{await call('ai-analyst/admin',{action:'test'});tgm('<span class="ok">Отправлено, проверьте группу</span>')}catch(e){tgm('<span class="err">'+esc(e.message)+'</span>')}}},
 
 async team(){
- const j=await call('crm-admin',{action:'team'});const T=j.team||[];
+ const [j,inv]=await Promise.all([call('crm-admin',{action:'team'}),call('crm-admin',{action:'invite'}).catch(e=>({error:e.message,requests:[]}))]);const T=j.team||[],Q=inv.requests||[],my=T.find(r=>r.me)||{};
  $('#m').innerHTML=`<h1>Команда</h1><p class="mu">Кто может входить в панель. У всех одинаковый доступ: заявки, сайт, аналитика и настройки.</p>
- <div style="margin-top:14px">${tbl([{h:'Имя',f:r=>esc(r.name||'—')+(r.me?' <span class="pill">это вы</span>':'')},{h:'Почта для входа',f:r=>esc(r.email||'логин удалён')},{h:'Последний вход',f:r=>dt(r.last_sign_in_at)},{h:'Telegram',f:r=>r.tg?esc(r.tg.username?'@'+r.tg.username:(r.tg.name||'привязан'))+(r.me?` <button class="btn sm" data-tu="${esc(r.user_id)}">Отвязать</button>`:''):(r.me?'<button class="btn sm" id="tgb">Привязать Telegram</button>':'<span class="mu">не привязан</span>')},{h:'',f:r=>`<div class="row" style="justify-content:flex-end"><button class="btn sm" data-pw="${esc(r.user_id)}">Сменить пароль</button>${r.me?'':`<button class="btn sm" data-rm="${esc(r.user_id)}">Убрать доступ</button>`}</div>`}],T)}</div>
- <p class="sm" id="tmsg"></p><p class="hint">Привязанный Telegram позволяет входить без пароля: в боте @${BOT} отправьте /login и введите код на странице входа. Каждый человек привязывает свой Telegram сам, войдя в панель под своим логином.</p>
- <h2>Добавить человека</h2><div class="card"><div class="kv"><label for="tn">Имя</label><input class="f" id="tn" placeholder="Например: Ани, менеджер"><span></span>
+ ${Q.length?`<h2>Просят доступ</h2>${tbl([{h:'Имя',f:r=>esc(r.name||'—')},{h:'Telegram',f:r=>/^\w+$/.test(r.username||'')?`<a href="https://t.me/${r.username}" target="_blank" rel="noopener">@${r.username}</a>`:'—'},{h:'Когда',f:r=>dt(r.at)},{h:'',f:r=>`<div class="row" style="justify-content:flex-end"><button class="btn sm pri" data-ro="${esc(r.id)}">Дать доступ</button><button class="btn sm" data-rn="${esc(r.id)}">Отклонить</button></div>`}],Q)}`:''}
+ <h2>Пригласить коллег</h2><div class="card">${inv.link?`<p style="margin:0 0 10px">Отправьте эту ссылку коллегам. Человек нажмёт «Старт» в боте, а вы одобрите заявку ${my.tg?'в Telegram или ':''}на этой странице.</p><div class="row"><input class="f" id="il" readonly value="${esc(inv.link)}" aria-label="Ссылка-приглашение" style="flex:1;min-width:200px"><button class="btn pri" id="ic">Скопировать</button><button class="btn" id="ir">Заменить ссылку</button></div><p class="hint">Одна ссылка для всех, действует до ${dt(inv.until)}. Без вашего одобрения доступ не откроется.${my.tg?'':' Чтобы одобрять заявки прямо в Telegram, привяжите свой Telegram в таблице ниже.'}</p>`:`<p class="err" style="margin:0">${esc(inv.error||'Не удалось получить ссылку')}</p>`}</div>
+ <h2>У кого есть доступ</h2><div>${tbl([{h:'Имя',f:r=>esc(r.name||'—')+(r.me?' <span class="pill">это вы</span>':'')},{h:'Почта для входа',f:r=>/@telegram\.arahet$/.test(r.email||'')?'<span class="mu">через Telegram</span>':esc(r.email||'логин удалён')},{h:'Последний вход',f:r=>dt(r.last_sign_in_at)},{h:'Telegram',f:r=>r.tg?esc(r.tg.username?'@'+r.tg.username:(r.tg.name||'привязан'))+(r.me?` <button class="btn sm" data-tu="${esc(r.user_id)}">Отвязать</button>`:''):(r.me?'<button class="btn sm" id="tgb">Привязать Telegram</button>':'<span class="mu">не привязан</span>')},{h:'',f:r=>`<div class="row" style="justify-content:flex-end"><button class="btn sm" data-pw="${esc(r.user_id)}">Сменить пароль</button>${r.me?'':`<button class="btn sm" data-rm="${esc(r.user_id)}">Убрать доступ</button>`}</div>`}],T)}</div>
+ <p class="sm" id="tmsg"></p><p class="hint">С привязанным Telegram панель открывается кнопкой «CRM» в боте @${BOT}, пароль не нужен.</p>
+ <details style="margin-top:22px"><summary style="cursor:pointer">Добавить человека без Telegram, по почте и паролю</summary><div class="card" style="margin-top:10px"><div class="kv"><label for="tn">Имя</label><input class="f" id="tn" placeholder="Например: Ани, менеджер"><span></span>
  <label for="te">Почта для входа</label><input class="f" id="te" type="email" placeholder="name@arahet.am" autocomplete="off"><span></span>
  <label for="tp">Пароль</label><input class="f" id="tp" autocomplete="new-password" placeholder="Минимум 8 символов"><button class="btn sm" id="tg">Придумать</button></div>
- <div class="row" style="margin-top:12px"><button class="btn pri" id="ta">Добавить</button><span id="tam" class="sm"></span></div><p class="hint">Передайте человеку почту, пароль и адрес панели: <a href="${esc(SITE)}crm/">${esc(SITE)}crm/</a></p></div>`;
+ <div class="row" style="margin-top:12px"><button class="btn pri" id="ta">Добавить</button><span id="tam" class="sm"></span></div><p class="hint">Передайте человеку почту, пароль и адрес панели: <a href="${esc(SITE)}crm/">${esc(SITE)}crm/</a></p></div></details>`;
+ const fail=e=>{$('#tmsg').innerHTML='<span class="err">'+esc(e.message)+'</span>'};
+ document.querySelectorAll('[data-ro],[data-rn]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{await call('crm-admin',{action:b.dataset.ro?'req_ok':'req_no',id:b.dataset.ro||b.dataset.rn});PAGES.team()}catch(e){b.disabled=false;fail(e)}});
+ if($('#ic')){$('#ic').onclick=async()=>{const l=$('#il');try{await navigator.clipboard.writeText(l.value)}catch(e){l.select();document.execCommand('copy')}$('#ic').textContent='Скопировано'};
+ $('#ir').onclick=async()=>{if(!confirmBox(null,'Создать новую ссылку? Старая перестанет работать.'))return;try{await call('crm-admin',{action:'invite',renew:true});PAGES.team()}catch(e){fail(e)}}}
  const gen=()=>{const a='abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789',r=crypto.getRandomValues(new Uint32Array(12));return [...r].map(x=>a[x%a.length]).join('')};
  $('#tg').onclick=()=>{$('#tp').value=gen()};
  if($('#tgb'))$('#tgb').onclick=async()=>{$('#tmsg').textContent='Создаю ссылку…';try{const j=await call('crm-admin',{action:'tg_bind'});$('#tmsg').innerHTML=`Откройте <a href="${esc(j.link)}" target="_blank" rel="noopener">эту ссылку</a> на телефоне или компьютере с вашим Telegram и нажмите «Start». Ссылка действует 15 минут. Потом обновите эту страницу.`}catch(e){$('#tmsg').innerHTML='<span class="err">'+esc(e.message)+'</span>'}};
@@ -396,7 +412,7 @@ async function lead(r){
  $('#dr').classList.add('on');$('#dx').onclick=()=>$('#dr').classList.remove('on');
  let st=r.status;document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{st=b.dataset.s;document.querySelectorAll('[data-s]').forEach(x=>x.classList.toggle('pri',x===b))});
  $('#dsv').onclick=async()=>{$('#dmsg').textContent='Сохраняю…';try{await api('crm_leads?id=eq.'+r.id,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({status:st,manager:$('#dm').value.trim()||null,notes:$('#dn').value.trim()||null})});Object.assign(r,{status:st,manager:$('#dm').value.trim()||null,notes:$('#dn').value.trim()||null});$('#dmsg').innerHTML='<span class="ok">Сохранено</span>';if(VIEW==='leads')setTimeout(()=>{$('#dr').classList.remove('on');PAGES.leads()},600)}catch(e){$('#dmsg').innerHTML='<span class="err">Не сохранилось: '+esc(e.message).slice(0,120)+'</span>'}}}
-render();
+start();
 </script>
 </body>
 </html>
