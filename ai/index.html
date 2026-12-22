@@ -171,7 +171,7 @@ async rep(){const rows=await api('ai_reports?select=id,kind,p_from,p_to,created_
  $('#snd').onclick=async()=>{$('#snd').disabled=true;try{const r=await fn({action:'send_now',kind:'day'});alertBox(r[0]&&r[0].sent?'Отчёт отправлен в Telegram':'Не отправлено: '+(r[0]&&r[0].err||'?'))}catch(e){alertBox(e.message)}$('#snd').disabled=false};
  document.querySelectorAll('tr.click').forEach(tr=>tr.onclick=()=>{const r=rows[+tr.dataset.i];$('#pv').innerHTML=`<pre class="rep">${esc(r.summary)}</pre>`;scrollTo({top:0,behavior:'smooth'})})},
 
-async chat(){const hist=await api('ai_chat?select=channel,question,answer,status,created_at&order=id.desc&limit=30').catch(()=>[]);
+async chat(){const hist=await api('ai_chat?select=channel,question,answer,status,created_at&channel=eq.admin&order=id.desc&limit=30').catch(()=>[]);
  $('#m').innerHTML=`<h1>Чат с ИИ-аналитиком</h1><p class="mu">Ответы строятся по накопленной статистике сайта. Факты — из базы. Локальная нейросеть (по желанию) только пересказывает и предлагает гипотезы, это помечено.</p>
  <form id="cf" class="row" style="margin:14px 0"><input class="f" id="cq" style="flex:1;min-width:240px" placeholder="Например: откуда приходят за неделю? какие модели смотрят? где уходят?" autocomplete="off"><button class="btn pri">Спросить</button></form>
  <div class="row sm" style="margin-bottom:12px"><label><input type="checkbox" id="llm"> Пересказ локальной нейросетью в браузере (Qwen 2.5, бесплатно, ~1 ГБ загрузки один раз, нужен Chrome с WebGPU)</label><span id="llms" class="mu"></span></div>

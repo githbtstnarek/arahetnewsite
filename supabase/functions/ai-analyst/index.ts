@@ -62,16 +62,45 @@ async function tg(method: string, body: Record<string, unknown> | FormData) {
   if (!j.ok) throw new Error("telegram " + (j.description || r.status));
   return j.result;
 }
-async function say(chat: string, text: string) {
+// Where an answer goes. A string is a plain chat. An object is a question asked in the team group: only the asker may
+// see the answer (Telegram ephemeral message; if refused, a private chat; if the bot can't write there, a hint without data).
+type Dest = string | { chat: string; user: string; eph?: number; mode?: "dm" | "off" };
+async function deliver(to: Dest, method: string, fields: Record<string, unknown>) {
+  const send = (extra: Record<string, unknown>) => {
+    const all = { ...fields, ...extra };
+    if (!Object.values(all).some((v) => v instanceof Blob)) return tg(method, all);
+    const f = new FormData();
+    for (const [k, v] of Object.entries(all)) { if (v instanceof Blob) f.append(k, v, String(fields.file_name || "file")); else if (k !== "file_name") f.append(k, typeof v === "object" ? JSON.stringify(v) : String(v)); }
+    return tg(method, f);
+  };
+  if (typeof to === "string") return send({ chat_id: to });
+  if (to.mode === "off") return;
+  if (!to.mode) {
+    const only = { chat_id: to.chat, ephemeral_message_parameters: { receiver_user_id: Number(to.user) } };
+    for (const extra of to.eph ? [{ ...only, reply_parameters: { ephemeral_message_id: to.eph } }, only] : [only]) {
+      try {
+        const sent = await send(extra);
+        if (sent?.ephemeral_message_id) return;
+        if (sent?.message_id) await tg("deleteMessage", { chat_id: to.chat, message_id: sent.message_id }); // became public: take it back
+        break;
+      } catch (e) { console.warn("ephemeral", String(e)); }
+    }
+    to.mode = "dm";
+  }
+  try { await send({ chat_id: to.user }); }
+  catch (e) {
+    console.warn("dm", String(e)); to.mode = "off"; const bot = await priv("tg_bot_username");
+    await tg("sendMessage", { chat_id: to.chat, text: "Отвечаю так, чтобы ответ видел только спросивший. Откройте меня в личных сообщениях, нажмите «Старт» и повторите вопрос. В группе пишите от своего имени, не анонимно.", reply_markup: bot ? { inline_keyboard: [[{ text: "Открыть бота", url: `https://t.me/${bot}?start=login` }]] } : undefined });
+  }
+}
+async function say(chat: Dest, text: string) {
   const parts: string[] = []; let t = text;
   while (t.length > 3900) { const cut = t.lastIndexOf("\n", 3900) > 2000 ? t.lastIndexOf("\n", 3900) : 3900; parts.push(t.slice(0, cut)); t = t.slice(cut); }
   parts.push(t);
-  for (const p of parts) await tg("sendMessage", { chat_id: chat, text: p, link_preview_options: { is_disabled: true }, protect_content: true });
+  for (const p of parts) await deliver(chat, "sendMessage", { text: p, link_preview_options: { is_disabled: true }, protect_content: true });
 }
-async function sendFile(chat: string, name: string, text: string) {
-  const f = new FormData(); f.append("chat_id", chat); f.append("protect_content", "true");
-  f.append("document", new Blob([text], { type: "text/plain;charset=utf-8" }), name);
-  await tg("sendDocument", f);
+async function sendFile(chat: Dest, name: string, text: string) {
+  await deliver(chat, "sendDocument", { protect_content: true, document: new Blob([text], { type: "text/plain;charset=utf-8" }), file_name: name });
 }
 
 /* ---------------- report text ---------------- */
@@ -217,9 +246,9 @@ async function makeLink(arg: string) {
   return { src, name, url };
 }
 function qrGif(url: string) { const q = (qrcode as any)(0, "M"); q.addData(url); q.make(); const b64 = q.createDataURL(10, 40).split(",")[1]; return Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)); }
-async function sendQr(chat: string, url: string, caption: string) {
-  const f = new FormData(); f.append("chat_id", chat); f.append("caption", caption); f.append("photo", new Blob([qrGif(url)], { type: "image/gif" }), "qr.gif");
-  try { await tg("sendPhoto", f); } catch { const g = new FormData(); g.append("chat_id", chat); g.append("caption", caption); g.append("document", new Blob([qrGif(url)], { type: "image/gif" }), "qr.gif"); await tg("sendDocument", g); }
+async function sendQr(chat: Dest, url: string, caption: string) {
+  const file = new Blob([qrGif(url)], { type: "image/gif" }); // sent as a file: a photo would be recompressed
+  await deliver(chat, "sendDocument", { caption, document: file, file_name: "qr.gif" });
 }
 function linksBlock(rows: any[], max = 6) {
   const r = (rows || []).filter((x: any) => x.sessions > 0); if (!r.length) return null;
@@ -416,8 +445,8 @@ async function runAlerts() {
 }
 
 /* ---------------- telegram webhook ---------------- */
-const HELP = "Я ИИ-аналитик Arahet. Отчёты: каждый день в 11:00, по понедельникам за неделю, 1-го числа за месяц, и сразу при 70+ баллах интереса.\n\nКоманды:\n/day — вчера\n/today — сегодня\n/week — прошлая неделя\n/month — прошлый месяц\n/hot — горячие посетители за 7 дней\n/seo — Search Console\n/status — что подключено\n/link — создать ссылку и QR-код\n/links — какие ссылки и QR работают лучше\n\nИли спросите обычным языком: «откуда приходят за неделю?», «какие кофемашины смотрят?», «где уходят?», «что улучшить?»";
-const GROUP_NOTE = " Всё, что пишет бот, видят все участники группы: добавляйте только своих сотрудников.";
+const HELP = "Я ИИ-аналитик Arahet. Отчёты: каждый день в 11:00, по понедельникам за неделю, 1-го числа за месяц, и сразу при 70+ баллах интереса.\n\nКоманды:\n/day — вчера\n/today — сегодня\n/week — прошлая неделя\n/month — прошлый месяц\n/hot — горячие посетители за 7 дней\n/seo — Search Console\n/status — что подключено\n/link — создать ссылку и QR-код\n/links — какие ссылки и QR работают лучше\n\nИли спросите обычным языком через /ask: «откуда приходят за неделю?», «какие кофемашины смотрят?», «где уходят?», «что улучшить?»";
+const GROUP_NOTE = " Ежедневные отчёты и уведомления видят все участники группы. Вопросы через команды и ответы на них видит только спросивший.";
 async function crmAdmin(body: Record<string, unknown>) {
   const r = await fetch(SB + "/functions/v1/crm-admin", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "tg", token: await priv("cron_token"), ...body }) });
   if (!r.ok) throw new Error("crm-admin " + r.status + " " + (await r.text()).slice(0, 200));
@@ -471,29 +500,35 @@ async function onTelegram(upd: any) {
     if (/^\/connect\b/i.test(text)) {
       if (chat === own) return say(chat, "✅ Группа уже подключена. Команды: /help");
       if (!(await isStaff(String(m.from?.id || ""), own))) return say(chat, "Подключить группу может только сотрудник с доступом в CRM. Если доступ есть, пишите от своего имени, а не анонимно от имени группы. Получить доступ: напишите мне в личные сообщения /register");
-      await bindChat(chat, own); return say(chat, "✅ Группа подключена. Отчёты и ответы теперь здесь." + GROUP_NOTE + "\n\n" + HELP);
+      await bindChat(chat, own); return say(chat, "✅ Группа подключена. Отчёты теперь приходят сюда." + GROUP_NOTE + "\n\n" + HELP);
     }
     if (chat !== own) return say(chat, "Эта группа не подключена к отчётам, поэтому я здесь не отвечаю на вопросы. Чтобы подключить, сотрудник с доступом в CRM должен написать здесь /connect"); // no data for unknown groups
   }
+  const eph = Number(m.ephemeral_message_id) || 0;
+  const to: Dest = priv1 ? chat : { chat, user: String(m.from?.id || ""), eph };
+  // Hide a question that was typed openly. Works only if the bot may delete messages in the group.
+  if (!priv1 && !eph && m.message_id) try { await tg("deleteMessage", { chat_id: chat, message_id: m.message_id }); } catch { /* no such right */ }
   const cmd = text.split(/\s|@/)[0].toLowerCase();
   try {
-    if (cmd === "/start" || cmd === "/help") return say(chat, HELP);
-    if (["/day", "/today", "/week", "/month"].includes(cmd)) { const k = cmd.slice(1); const [a, b] = period(k); const r = await buildReport(k === "today" ? "manual" : k, a, b); await say(chat, r.summary); return sendFile(chat, `arahet-${k}-${a}.txt`, r.detail); }
-    if (cmd === "/status") return say(chat, "Подключения:\n" + connectors().map((c) => `${c.ready ? "✅" : "⚪"} ${c.platform}${c.ready ? "" : " — нужно: " + c.need.join(", ")}`).join("\n") + "\n✅ Сайт Arahet — события пишутся в Supabase");
-    if (cmd === "/seo") { const [a, b] = period("30d"); const rows = await db(`ai_platform_daily?select=*&day=gte.${a}&day=lt.${b}&platform=eq.Search%20Console`); return say(chat, seoBlock(rows) || "Search Console пока не подключён или данных нет."); }
+    if (cmd === "/start" || cmd === "/help") return say(to, HELP);
+    if (["/day", "/today", "/week", "/month"].includes(cmd)) { const k = cmd.slice(1); const [a, b] = period(k); const r = await buildReport(k === "today" ? "manual" : k, a, b); await say(to, r.summary); return sendFile(to, `arahet-${k}-${a}.txt`, r.detail); }
+    if (cmd === "/status") return say(to, "Подключения:\n" + connectors().map((c) => `${c.ready ? "✅" : "⚪"} ${c.platform}${c.ready ? "" : " — нужно: " + c.need.join(", ")}`).join("\n") + "\n✅ Сайт Arahet — события пишутся в Supabase");
+    if (cmd === "/seo") { const [a, b] = period("30d"); const rows = await db(`ai_platform_daily?select=*&day=gte.${a}&day=lt.${b}&platform=eq.Search%20Console`); return say(to, seoBlock(rows) || "Search Console пока не подключён или данных нет."); }
     if (cmd === "/link" || cmd === "/qr") {
       const arg = text.replace(/^\/\w+(@\w+)?/, "").trim();
       const L = arg ? await makeLink(arg) : null;
-      if (!L) return say(chat, "Как сделать ссылку и QR-код:\n/link где название\n\nПримеры:\n/link машина Офис Ucom 3 этаж\n/link instagram Пост про WMF 950\n/link листовка Выставка HoReCa\n\n«где» — instagram, facebook, linkedin, tiktok, telegram, whatsapp, почта, листовка, визитка, баннер, выставка, машина. В отчётах будет видно, сколько людей пришло по каждой ссылке.");
-      await say(chat, `Готово: «${L.name}» (${LNAME[L.src] || "другое"}).\nСсылка для публикации:\n${L.url}\n\nQR-код ниже, его можно печатать. Статистика: /links`);
-      return sendQr(chat, L.url, L.name);
+      if (!L) return say(to, "Как сделать ссылку и QR-код:\n/link где название\n\nПримеры:\n/link машина Офис Ucom 3 этаж\n/link instagram Пост про WMF 950\n/link листовка Выставка HoReCa\n\n«где» — instagram, facebook, linkedin, tiktok, telegram, whatsapp, почта, листовка, визитка, баннер, выставка, машина. В отчётах будет видно, сколько людей пришло по каждой ссылке.");
+      await say(to, `Готово: «${L.name}» (${LNAME[L.src] || "другое"}).\nСсылка для публикации:\n${L.url}\n\nQR-код ниже, его можно печатать. Статистика: /links`);
+      return sendQr(to, L.url, L.name);
     }
-    if (cmd === "/links") { const [a, b] = period("30d"); const rows = await rpc("ai_links_stats", { p_from: startOf(a).toISOString(), p_to: startOf(addDays(b, 1)).toISOString() }); return say(chat, (linksBlock(rows, 20) || "За 30 дней по ссылкам и QR никто не приходил.") + "\n\nНовая ссылка: /link где название"); }
-    if (cmd === "/hot") { const r = await answer("горячие лиды за 7 дней"); return say(chat, r.text); }
+    if (cmd === "/links") { const [a, b] = period("30d"); const rows = await rpc("ai_links_stats", { p_from: startOf(a).toISOString(), p_to: startOf(addDays(b, 1)).toISOString() }); return say(to, (linksBlock(rows, 20) || "За 30 дней по ссылкам и QR никто не приходил.") + "\n\nНовая ссылка: /link где название"); }
+    if (cmd === "/hot") { const r = await answer("горячие лиды за 7 дней"); return say(to, r.text); }
+    if (cmd === "/ask") { text = text.slice(4).trim(); if (!text) return say(to, "Напишите вопрос после команды, например:\n/ask откуда приходят за неделю?"); }
+    const llm = !!env("LOCAL_AI") && priv1 && chat === own; // its late answer goes to the main chat, so never for a question asked in a group
     const r = await answer(cmd === "/v" ? "карточка " + text.slice(3) : text);
-    await db("ai_chat", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ channel: "telegram", question: text, answer: r.text, status: r.understood ? "answered" : (env("LOCAL_AI") ? "pending_llm" : "not_understood") }) });
-    await say(chat, r.text + (!r.understood && env("LOCAL_AI") ? "\n\nВопрос передан локальной нейросети, ответ придёт, когда включён компьютер с Ollama." : ""));
-  } catch (e) { await say(chat, "Не получилось ответить: " + String((e as Error).message).slice(0, 200)); }
+    await db("ai_chat", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ channel: "telegram", question: text, answer: r.text, status: r.understood ? "answered" : (llm ? "pending_llm" : "not_understood") }) });
+    await say(to, r.text + (!r.understood && llm ? "\n\nВопрос передан локальной нейросети, ответ придёт, когда включён компьютер с Ollama." : ""));
+  } catch (e) { await say(to, "Не получилось ответить: " + String((e as Error).message).slice(0, 200)); }
 }
 
 /* ---------------- admin API (CRM login) ---------------- */
@@ -503,15 +538,18 @@ async function isAdmin(req: Request) {
   return r.ok && (await r.json()) === true;
 }
 // Bot menu and the text people see before pressing Start. Report commands are listed only in the staff chat.
-const STAFF_CMD = [["day", "Отчёт за вчера"], ["link", "Создать ссылку и QR-код"], ["links", "Какие ссылки и QR работают"], ["today", "Сегодня"], ["week", "Прошлая неделя"], ["month", "Прошлый месяц"], ["hot", "Горячие посетители"], ["seo", "Поиск Google"], ["status", "Подключения"], ["help", "Помощь"]];
+const STAFF_CMD = [["ask", "Задать вопрос"], ["day", "Отчёт за вчера"], ["link", "Создать ссылку и QR-код"], ["links", "Какие ссылки и QR работают"], ["today", "Сегодня"], ["week", "Прошлая неделя"], ["month", "Прошлый месяц"], ["hot", "Горячие посетители"], ["seo", "Поиск Google"], ["status", "Подключения"], ["help", "Помощь"]];
 async function botProfile() {
-  const cmds = (l: string[][]) => l.map(([command, description]) => ({ command, description })); const own = await owner();
-  if (own) await tg("setMyCommands", { commands: cmds(STAFF_CMD), scope: { type: "chat", chat_id: own } });
+  // is_ephemeral: other group members see neither the command nor the answer.
+  const cmds = (l: string[][], hidden = false) => l.map(([command, description]) => hidden ? { command, description, is_ephemeral: true } : { command, description }); const own = await owner();
+  if (own) await tg("setMyCommands", { commands: cmds(STAFF_CMD, isGroup(own)), scope: { type: "chat", chat_id: own } });
   await tg("setMyCommands", { commands: cmds([["login", "Войти в CRM"]]) });
   await tg("setMyCommands", { commands: cmds([["connect", "Подключить группу к отчётам"]]), scope: { type: "all_group_chats" } });
   await tg("setMyDescription", { description: "Бот для сотрудников Arahet. Нажмите «Старт», чтобы войти в CRM или запросить доступ." });
   for (const l of ["ru", "hy"]) { await tg("deleteMyCommands", { language_code: l }); await tg("setMyDescription", { description: "", language_code: l }); }
-  return { ok: true };
+  if (!isGroup(own)) return { ok: true };
+  const me = await tg("getMe", {}); const mem = await tg("getChatMember", { chat_id: own, user_id: me.id }).catch(() => null); const list = await tg("getMyCommands", { scope: { type: "chat", chat_id: own } });
+  return { ok: true, group: { role: mem?.status || null, can_delete: !!mem?.can_delete_messages, hidden_commands: list.filter((c: any) => c.is_ephemeral).length } };
 }
 async function onAdmin(body: any) {
   const a = body.action;
@@ -522,7 +560,7 @@ async function onAdmin(body: any) {
   }
   if (a === "pair") { if (!env("TG_TOKEN")) throw new Error("Сначала добавьте секрет TG_TOKEN"); const code = rnd(6); await setPriv("tg_pair_code", code + ":" + (Date.now() + 60 * 60e3)); const me = await tg("getMe", {}); await setPriv("tg_bot_username", me.username); return { code, bot: me.username, link: `https://t.me/${me.username}?start=${code}`, group_link: `https://t.me/${me.username}?startgroup=${code}` }; }
   if (a === "unpair") { await setPriv("tg_owner_chat", null); await db("ai_private?k=like.tgstaff:*", { method: "DELETE" }); return { ok: true }; }
-  if (a === "webhook") { let sec = await priv("tg_webhook_secret"); if (!sec) { sec = rnd(24); await setPriv("tg_webhook_secret", sec); } await tg("setWebhook", { url: SB + "/functions/v1/ai-analyst/tg", secret_token: sec, allowed_updates: ["message", "callback_query"], drop_pending_updates: true }); await botProfile(); return { ok: true }; }
+  if (a === "webhook") { let sec = await priv("tg_webhook_secret"); if (!sec) { sec = rnd(24); await setPriv("tg_webhook_secret", sec); } await tg("setWebhook", { url: SB + "/functions/v1/ai-analyst/tg", secret_token: sec, allowed_updates: ["message", "callback_query"], drop_pending_updates: true }); return await botProfile(); }
   if (a === "chat") { const q = String(body.q || "").slice(0, 500); const r = await answer(q); await db("ai_chat", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ channel: "admin", question: q, answer: r.text, status: r.understood ? "answered" : "not_understood" }) }); return r; }
   if (a === "preview") { const k = ["day", "week", "month", "today", "7d", "30d"].includes(body.kind) ? body.kind : "day"; const [x, y] = period(k); return buildReport(["day", "week", "month"].includes(k) ? k : "manual", x, y); }
   if (a === "send_now") { return runReports(["day", "week", "month"].includes(body.kind) ? body.kind : "day"); }
