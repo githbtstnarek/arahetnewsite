@@ -419,8 +419,8 @@ async function runAlerts() {
 const HELP = "Я ИИ-аналитик Arahet. Отчёты: каждый день в 11:00, по понедельникам за неделю, 1-го числа за месяц, и сразу при 70+ баллах интереса.\n\nКоманды:\n/day — вчера\n/today — сегодня\n/week — прошлая неделя\n/month — прошлый месяц\n/hot — горячие посетители за 7 дней\n/seo — Search Console\n/status — что подключено\n/link — создать ссылку и QR-код\n/links — какие ссылки и QR работают лучше\n\nИли спросите обычным языком: «откуда приходят за неделю?», «какие кофемашины смотрят?», «где уходят?», «что улучшить?»";
 async function onTelegram(upd: any) {
   // Works in a private chat or in ONE team group (the owner adds colleagues to the group in Telegram).
-  const m = upd.message || upd.edited_message; if (!(m?.text || m?.contact) || !["private", "group", "supergroup"].includes(m.chat?.type)) return;
-  const chat = String(m.chat.id); let text = String(m.text || "").trim().slice(0, 500); const own = await owner();
+  const m = upd.message || upd.edited_message; if (!m?.text || !["private", "group", "supergroup"].includes(m.chat?.type)) return;
+  const chat = String(m.chat.id); let text = String(m.text).trim().slice(0, 500); const own = await owner();
   if (m.chat.type === "private" && (/^\/login(@\w+)?$/i.test(text) || /^\/start\s+bind_/i.test(text))) { // CRM panel sign-in via Telegram: handled by crm-admin
     try {
       const r = await fetch(SB + "/functions/v1/crm-admin", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "tg", token: await priv("cron_token"), text, chat_type: m.chat.type, from: { id: m.from?.id, username: m.from?.username, first_name: m.from?.first_name } }) });
@@ -428,15 +428,6 @@ async function onTelegram(upd: any) {
     } catch (_) { await tg("sendMessage", { chat_id: chat, text: "Не удалось связаться с панелью. Попробуйте ещё раз через минуту." }); }
     return;
   }
-  if (m.chat.type === "private" && (m.contact || chat !== own || /^\/start\s+reg_/.test(text)) && !/^\/start\s+[a-f0-9]{8,}$/i.test(text)) { // clients signing in to the website: handled by site-auth, no access to reports
-    try {
-      const r = await fetch(SB + "/functions/v1/site-auth", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "tg", token: await priv("cron_token"), text, contact: m.contact, chat_type: m.chat.type, from: m.from }) });
-      const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error("site-auth " + r.status);
-      if (j.reply) await tg("sendMessage", { chat_id: chat, text: j.reply, reply_markup: j.markup, link_preview_options: { is_disabled: true } });
-    } catch (e) { console.error(e); await tg("sendMessage", { chat_id: chat, text: "Не получилось. Попробуйте ещё раз через минуту.\nՉստացվեց։ Փորձեք կրկին մեկ րոպեից։\nSomething went wrong. Please try again in a minute." }); }
-    return;
-  }
-  if (!text) return;
   const mm = text.match(/^\/start(?:@\w+)?\s+([a-f0-9]{8,})$/i);
   if (mm) { // a valid one-time code (re)binds the chat, e.g. moving reports from a private chat to a team group
     const code = await priv("tg_pair_code");
@@ -476,24 +467,6 @@ async function isAdmin(req: Request) {
   const r = await fetch(SB + "/rest/v1/rpc/is_crm_admin", { method: "POST", headers: { apikey: ANON || SRK, Authorization: "Bearer " + tok, "Content-Type": "application/json" }, body: "{}" });
   return r.ok && (await r.json()) === true;
 }
-// Bot menu and the text people see before pressing Start. Report commands are listed only in the staff chat.
-const STAFF_CMD = [["day", "Отчёт за вчера"], ["link", "Создать ссылку и QR-код"], ["links", "Какие ссылки и QR работают"], ["today", "Сегодня"], ["week", "Прошлая неделя"], ["month", "Прошлый месяц"], ["hot", "Горячие посетители"], ["seo", "Поиск Google"], ["status", "Подключения"], ["help", "Помощь"]];
-const CLIENT_CMD: Record<string, string[][]> = {
-  "": [["stop", "Unsubscribe from news"], ["logout", "Sign out everywhere"], ["delete", "Delete my data"], ["login", "Staff only"]],
-  ru: [["stop", "Отписаться от новостей"], ["logout", "Выйти на всех устройствах"], ["delete", "Удалить мои данные"], ["login", "Вход для сотрудников"]],
-  hy: [["stop", "Չեղարկել նորությունները"], ["logout", "Դուրս գալ բոլոր սարքերում"], ["delete", "Ջնջել իմ տվյալները"], ["login", "Աշխատակիցների մուտք"]],
-};
-const ABOUT: Record<string, string> = {
-  "": "Press Start to sign in to the Arahet website. No password needed.\n\nWe will receive your Telegram name and username. Privacy policy: " + SITE + "en/privacy/",
-  ru: "Нажмите «Старт», чтобы войти на сайт Arahet. Пароль не нужен.\n\nМы получим ваше имя и ник в Telegram. Политика конфиденциальности: " + SITE + "ru/privacy/",
-  hy: "Սեղմեք «Start»՝ Arahet-ի կայք մուտք գործելու համար։ Գաղտնաբառ պետք չէ։\n\nՄենք կստանանք ձեր անունն ու Telegram-ի օգտանունը։ Գաղտնիության քաղաքականություն՝ " + SITE + "hy/privacy/",
-};
-async function botProfile() {
-  const cmds = (l: string[][]) => l.map(([command, description]) => ({ command, description })); const own = await owner();
-  if (own) await tg("setMyCommands", { commands: cmds(STAFF_CMD), scope: { type: "chat", chat_id: own } });
-  for (const l of Object.keys(ABOUT)) { await tg("setMyCommands", { commands: cmds(CLIENT_CMD[l]), language_code: l }); await tg("setMyDescription", { description: ABOUT[l], language_code: l }); }
-  return { ok: true };
-}
 async function onAdmin(body: any) {
   const a = body.action;
   if (a === "status") {
@@ -503,7 +476,7 @@ async function onAdmin(body: any) {
   }
   if (a === "pair") { if (!env("TG_TOKEN")) throw new Error("Сначала добавьте секрет TG_TOKEN"); const code = rnd(6); await setPriv("tg_pair_code", code + ":" + (Date.now() + 60 * 60e3)); const me = await tg("getMe", {}); await setPriv("tg_bot_username", me.username); return { code, bot: me.username, link: `https://t.me/${me.username}?start=${code}`, group_link: `https://t.me/${me.username}?startgroup=${code}` }; }
   if (a === "unpair") { await setPriv("tg_owner_chat", null); return { ok: true }; }
-  if (a === "webhook") { let sec = await priv("tg_webhook_secret"); if (!sec) { sec = rnd(24); await setPriv("tg_webhook_secret", sec); } await tg("setWebhook", { url: SB + "/functions/v1/ai-analyst/tg", secret_token: sec, allowed_updates: ["message"], drop_pending_updates: true }); await botProfile(); return { ok: true }; }
+  if (a === "webhook") { let sec = await priv("tg_webhook_secret"); if (!sec) { sec = rnd(24); await setPriv("tg_webhook_secret", sec); } await tg("setWebhook", { url: SB + "/functions/v1/ai-analyst/tg", secret_token: sec, allowed_updates: ["message"], drop_pending_updates: true }); await tg("setMyCommands", { commands: [["day", "Отчёт за вчера"], ["login", "Код для входа в панель"], ["link", "Создать ссылку и QR-код"], ["links", "Какие ссылки и QR работают"], ["today", "Сегодня"], ["week", "Прошлая неделя"], ["month", "Прошлый месяц"], ["hot", "Горячие посетители"], ["seo", "Поиск Google"], ["status", "Подключения"], ["help", "Помощь"]].map(([command, description]) => ({ command, description })) }); return { ok: true }; }
   if (a === "chat") { const q = String(body.q || "").slice(0, 500); const r = await answer(q); await db("ai_chat", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ channel: "admin", question: q, answer: r.text, status: r.understood ? "answered" : "not_understood" }) }); return r; }
   if (a === "preview") { const k = ["day", "week", "month", "today", "7d", "30d"].includes(body.kind) ? body.kind : "day"; const [x, y] = period(k); return buildReport(["day", "week", "month"].includes(k) ? k : "manual", x, y); }
   if (a === "send_now") { return runReports(["day", "week", "month"].includes(body.kind) ? body.kind : "day"); }
@@ -538,7 +511,6 @@ Deno.serve(async (req) => {
       if (task === "collect") return json(await collect());
       if (task === "reports") return json(await runReports());
       if (task === "pair") return json({ webhook: await onAdmin({ action: "webhook" }), pair: await onAdmin({ action: "pair" }) });
-      if (task === "bot_profile") return json(await botProfile());
       if (task === "test") return json(await onAdmin({ action: "test" }));
       if (task === "gsc_token" || task === "gsc_verify" || task === "gsc_check") { // fallback when GSC "Add user" refuses a new service account: the SA verifies itself as owner (FILE method)
         try {
