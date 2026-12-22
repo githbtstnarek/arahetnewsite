@@ -11,6 +11,7 @@
 //   tg_bind     — ссылка t.me/<бот>?start=bind_<код>, чтобы привязать свой Telegram
 //   tg_unbind   — {user_id} отвязать Telegram
 //   invite      — {renew?} общая ссылка-приглашение и список заявок на доступ
+//   token       — одноразовый токен: открывает доступ одному человеку сразу, без заявки
 //   req_ok/req_no — {id} одобрить или отклонить заявку
 // Без входа:
 //   tg          — от бота ai-analyst (token = ai_private.cron_token): личные сообщения и нажатия кнопок
@@ -159,17 +160,28 @@ async function botMsg(b: any) {
     if (/^\/(login|start)\b/i.test(text)) return json({ reply: `Вход в CRM Arahet. Кнопка «Открыть в браузере» и код ${await loginCode(uid)} действуют 5 минут, никому их не пересылайте.`, markup: await loginMarkup(uid) });
     return json({ reply: "Чтобы войти в CRM, нажмите «CRM» внизу этого чата или отправьте /login." });
   }
-  const j = text.match(/^\/start\s+join_([a-z0-9]{24})$/i);
-  if (j) {
-    const inv = await pget("crm_invite"); const d = inv ? JSON.parse(inv) : null;
-    if (!d || !eq(j[1], d.code) || d.exp < Date.now()) return json({ reply: "Эта ссылка больше не действует. Попросите у руководителя новую." });
-    const r = { id: tgid, username: from.username || null, name: [from.first_name, from.last_name].filter(Boolean).join(" ").slice(0, 80) || null, at: new Date().toISOString() };
-    const dup = await pget("tgreq:" + tgid); await pset("tgreq:" + tgid, JSON.stringify(r));
-    if (!dup) await askAdmins(r);
+  const me = { id: tgid, username: from.username || null, name: [from.first_name, from.last_name].filter(Boolean).join(" ").slice(0, 80) || null, at: new Date().toISOString() };
+  // Одноразовый токен из «Команды»: выдан админом, поэтому открывает доступ сразу.
+  const t = text.match(/^\/start\s+join_([a-z0-9]{10})$/i);
+  if (t) {
+    const used = await rest(`/rest/v1/ai_private?k=eq.${encodeURIComponent("crm_tok:" + t[1].toLowerCase())}`, { method: "DELETE", headers: { Prefer: "return=representation" } }); // удаление = использование, второй раз не сработает
+    if (!used?.length || JSON.parse(used[0].v).exp < Date.now()) return json({ reply: "Токен неверный, уже использован или устарел. Попросите новый или отправьте заявку без токена: /register" });
+    await pset("tgreq:" + tgid, JSON.stringify(me)); await approve(tgid);
+    for (const id of await boundAdmins()) if (id !== tgid) await tg("sendMessage", { chat_id: id, text: `${who(me)} теперь имеет доступ к CRM (по токену).` }).catch((e) => console.error(e));
+    return json({});
+  }
+  // Заявка: кнопка «Зарегистрироваться» на странице входа, ссылка-приглашение или команда. Доступ только после одобрения.
+  const j = text.match(/^\/start\s+join(?:_([a-z0-9]{24}))?$/i);
+  if (j || /^\/register\b/i.test(text)) {
+    if (j?.[1]) { const inv = await pget("crm_invite"); const d = inv ? JSON.parse(inv) : null; if (!d || !eq(j[1], d.code) || d.exp < Date.now()) return json({ reply: "Эта ссылка больше не действует. Отправить заявку без неё: /register" }); }
+    const all = await rest(`/rest/v1/ai_private?select=k&k=like.tgreq:*`), dup = all.some((x: any) => x.k === "tgreq:" + tgid);
+    if (!dup && all.length >= 30) return json({ reply: "Сейчас слишком много заявок. Попробуйте позже или попросите у руководителя токен." });
+    await pset("tgreq:" + tgid, JSON.stringify(me));
+    if (!dup) await askAdmins(me);
     return json({ reply: "Заявка на доступ к CRM Arahet отправлена. Когда её одобрят, я пришлю сюда кнопку входа." });
   }
   if (await pget("tgreq:" + tgid)) return json({ reply: "Ваша заявка ещё ждёт решения. Когда её одобрят, я пришлю кнопку входа." });
-  return json({ reply: "Это бот для сотрудников Arahet. Чтобы получить доступ к CRM, откройте ссылку-приглашение от руководителя." });
+  return json({ reply: "Это бот для сотрудников Arahet. У вас пока нет доступа к CRM. Отправить заявку: /register" });
 }
 
 // Вход из панели, открытой внутри Telegram: проверяем подпись данных, которые передал Telegram.
@@ -182,7 +194,7 @@ async function appLogin(b: any) {
   if (!(Number(q.get("auth_date")) * 1000 > Date.now() - 3600e3)) return json({ error: "Вход устарел. Закройте окно и откройте CRM из бота ещё раз." }, 403);
   let id = ""; try { id = String(JSON.parse(q.get("user") || "{}").id || ""); } catch { /* */ }
   const uid = id ? await pget("tgid:" + id) : null;
-  if (!uid || !(await isAdmin(uid))) return json({ error: id && (await pget("tgreq:" + id)) ? "Ваша заявка ещё ждёт решения." : "У этого Telegram нет доступа к CRM. Попросите у руководителя ссылку-приглашение." }, 403);
+  if (!uid || !(await isAdmin(uid))) return json({ error: id && (await pget("tgreq:" + id)) ? "Ваша заявка ещё ждёт решения." : "У этого Telegram пока нет доступа к CRM. Отправьте боту /register." }, 403);
   return await session(uid);
 }
 
@@ -244,6 +256,10 @@ Deno.serve(async (req) => {
       if (!d || b.renew === true || d.exp < Date.now()) { d = { code: rnd(24), exp: Date.now() + 30 * 864e5 }; await pset("crm_invite", JSON.stringify(d)); }
       const reqs = await rest(`/rest/v1/ai_private?select=v&k=like.tgreq:*&order=updated_at`);
       return json({ link: `https://t.me/${bot}?start=join_${d.code}`, until: new Date(d.exp).toISOString(), requests: (reqs || []).map((x: any) => JSON.parse(x.v)) });
+    }
+    if (a === "token") { // одноразовый токен на одного человека, 7 дней
+      const t = rnd(10), exp = Date.now() + 7 * 864e5; await pset("crm_tok:" + t, JSON.stringify({ by: me.id, exp }));
+      return json({ token: t, link: `https://t.me/${await pget("tg_bot_username")}?start=join_${t}`, until: new Date(exp).toISOString() });
     }
     if (a === "req_ok" || a === "req_no") {
       const id = String(b.id || ""); if (!/^\d{1,16}$/.test(id)) return json({ error: "Неверная заявка" }, 400);
