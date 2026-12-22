@@ -6,8 +6,8 @@ const SITE='https://githbtstnarek.github.io/arahetnewsite/';const BASE=new URL(S
 const LOC={ru:'ru_RU',hy:'hy_AM',en:'en_US'};const HOME={ru:'Главная',hy:'Գլխավոր',en:'Home'};
 const esc=s=>String(s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
 (async()=>{const tpl=fs.readFileSync('index.html','utf8');const b=await chromium.launch();
-const ctx=await b.newContext({viewport:{width:1366,height:900}});await ctx.route(/supabase\.co|clarity|yandex|googletag|facebook|sentry/,r=>r.abort());
-const pg=await ctx.newPage();await pg.goto('http://localhost:8765/index.html#home',{waitUntil:'networkidle'});await pg.waitForFunction(()=>window.__URL);
+const open=async()=>{const ctx=await b.newContext({viewport:{width:1366,height:900}});await ctx.route(/supabase\.co|clarity|yandex|googletag|facebook|sentry|coffee-globe/,r=>r.abort());return ctx.newPage()};
+const pg=await open();await pg.goto('http://localhost:8765/index.html#home',{waitUntil:'networkidle'});await pg.waitForFunction(()=>window.__URL);
 const routes=await pg.evaluate(()=>{const r=['home','catalog','equipment','solutions','sub','install','service','smart','pick','contacts','brands','privacy','journal','coffeeblog','faq','about','coffeesub','coffeetest','shop','seg-office','seg-cafe','seg-hotel','seg-vend','seg-fuel','seg-inst','seg-retail'];
  document.querySelectorAll('#nav a[href^="#c-"], .ft a[href^="#c-"]').forEach(a=>r.push(a.getAttribute('href').slice(1)));
  return r});
@@ -19,10 +19,11 @@ let pids=new Set();for(const r of ['catalog',...routes.filter(x=>x.startsWith('c
 await pg.evaluate(()=>{location.hash='#journal'});await pg.waitForTimeout(300);const arts=await pg.evaluate(()=>[...document.querySelectorAll('#app a[href^="#j-"]')].map(a=>a.getAttribute('href').slice(1)));
 const all=[...new Set([...routes,...brands,...arts,...pids])];console.log('routes',all.length);
 const pages={};// route -> {lang:{path,title,desc,html,ld}}
-for(const L of LANGS){await pg.evaluate(l=>{localStorage.setItem('arahet-lang',l)},L);await pg.goto('http://localhost:8765/index.html?l='+L+'#home',{waitUntil:'networkidle'});await pg.waitForFunction(()=>window.__URL);
+// each language in its own browser context (own localStorage), all three at once
+await Promise.all(LANGS.map(async L=>{const pg=await open();await pg.goto('http://localhost:8765/index.html',{waitUntil:'domcontentloaded'});await pg.evaluate(l=>{localStorage.setItem('arahet-lang',l)},L);await pg.goto('http://localhost:8765/index.html?l='+L+'#home',{waitUntil:'networkidle'});await pg.waitForFunction(()=>window.__URL);
  for(const r of all){await pg.evaluate(h=>{location.hash='#'+h},r);await pg.waitForFunction(h=>window.__URL&&document.querySelector('#app').innerHTML.length>50&&(location.hash==='#'+h),r);await pg.waitForTimeout(60);
   const d=await pg.evaluate(()=>{const it=null;return {dt:(document.querySelector('#app .jart')||{dataset:{}}).dataset.dt||'',url:window.__URL,title:document.title,desc:(document.querySelector('meta[name=description]')||{}).content||'',html:document.querySelector('#app').innerHTML,h1:(document.querySelector('#app h1')||{}).textContent||'',crumbs:[...document.querySelectorAll('#app .crumb a')].map(a=>[a.textContent.trim(),a.getAttribute('href')]),img:(document.querySelector('#app .pp img, #app .gal img, #app .jhero')||{}).src||'',faq:[...document.querySelectorAll('#app .faqp details')].map(x=>[x.querySelector('summary').textContent.trim(),x.querySelector('p').textContent.trim()])}});
-  const p=d.url.replace(/^arahet\.com\/ru\/?/,'').replace(/ .*/,'');(pages[r]=pages[r]||{})[L]={...d,path:p}}}
+  const p=d.url.replace(/^arahet\.com\/ru\/?/,'').replace(/ .*/,'');(pages[r]=pages[r]||{})[L]={...d,path:p}}}));
 await b.close();
 // clean old output
 for(const L of LANGS)fs.rmSync(L,{recursive:true,force:true});

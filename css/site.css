@@ -1176,7 +1176,6 @@ body.has-cmp .ckb{bottom:calc(148px + env(safe-area-inset-bottom))}
 .jart .jhero[src*="/blog/"]{object-fit:cover;max-height:420px;padding:0}
 .cmap{--cma:#C2410C;--cmr:#6B4430;--cml:#E7E0D8;--cmbg:#FBF8F4;margin-top:22px}
 html.th-dark .cmap{--cma:#D9622B;--cmr:#A9785A;--cml:#3A2D24;--cmbg:#1B120D}
-.cmap svg{display:block;width:100%;height:auto;background:var(--cmbg);border:1px solid var(--ln);border-radius:20px}
 .cmb{fill:#F4A261;opacity:.16}
 .cml{fill:var(--cml)}
 .cmc{cursor:pointer;stroke:var(--cmbg);stroke-width:.8;transition:opacity .2s ease}
@@ -1189,8 +1188,6 @@ html.th-dark .cmap{--cma:#D9622B;--cmr:#A9785A;--cml:#3A2D24;--cmbg:#1B120D}
 .cmap .cmk{display:flex;flex-wrap:wrap;gap:6px 20px;margin:12px 0 0;font-size:14px;line-height:1.4;color:var(--mu)}
 .cmk span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:7px;vertical-align:-1px}
 .cmk .a::before{background:var(--cma)}.cmk .r::before{background:var(--cmr)}.cmk .b::before{background:rgba(244,162,97,.4)}
-.cmw{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;margin-top:24px;align-items:start}
-.cmr{display:grid;gap:16px}.cmr>div>b{display:block;font-size:14px;margin-bottom:4px}
 .cmp{border:1px solid var(--ln);border-radius:20px;padding:22px 24px}
 .cmap .cmp h3{margin:0 0 8px;font-size:22px}
 .cmap .cmp p{margin:0 0 8px;font-size:16px;line-height:1.55}
@@ -1207,4 +1204,26 @@ html.th-dark .cmap .cmp .cmn b{color:#F08A3E}
 .jart .jpr{margin-top:14px;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px}
 .jg4{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
 .jart .jpr h3{font-size:18px}
-@media(max-width:760px){.cmw{grid-template-columns:1fr;gap:20px}.cmp{padding:18px}.jt{font-size:14px}.jt th,.jt td{padding:10px}}
+@media(max-width:760px){.cmp{padding:18px}.jt{font-size:14px}.jt th,.jt td{padding:10px}}
+.cmap{container-type:inline-size;display:block}
+.cmst{position:relative;aspect-ratio:1.08;border-radius:20px;overflow:hidden;background:var(--cmbg);border:1px solid var(--ln)}
+.cmst>svg{display:block;width:100%;height:100%}
+.cgl{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:pan-y;-webkit-user-select:none;user-select:none}.cgl:active{cursor:grabbing}
+.cgt{position:absolute;padding:6px 10px;border-radius:10px;background:#26221F;color:#fff;font-size:13px;line-height:1.3;white-space:nowrap;pointer-events:none}
+.cmz,.cmf,.cgt{z-index:1}.cmz{position:absolute;right:12px;top:12px;display:grid;gap:8px}.cmz[hidden]{display:none}
+.cmz button,.cmf{min-width:44px;height:44px;border:1px solid var(--ln);border-radius:999px;background:var(--cmbg);color:var(--ink);font:600 20px/1 Inter,sans-serif;cursor:pointer;padding:0}
+.cmz button:hover,.cmf:hover{border-color:var(--cma)}
+.cmz svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;vertical-align:middle}
+.cmf{position:absolute;left:12px;bottom:12px;padding:0 16px;font-size:14px}.cmf[hidden]{display:none}
+.cmk .h{display:none}.g3[data-m=c] .cmk .h{display:inline}.cmk .h::before{width:6px;height:14px;border-radius:3px;background:linear-gradient(90deg,#E0895F,#9A3209);vertical-align:-2px}
+.cmap[data-m=v] .cmk .a,.cmap[data-m=v] .cmk .r{display:none}
+.cmap:not([data-m=c]) .cmc:not(.on){opacity:.18}
+.cmap[data-m=v] .cmc.on{fill:var(--cma)}
+.cmw{margin-top:22px}
+.cmtabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:999px;background:var(--cml);margin-bottom:20px}
+.cmtabs button{height:44px;border:0;border-radius:999px;background:none;color:var(--ink);font:600 15px/1 Inter,sans-serif;cursor:pointer}
+.cmtabs button[aria-pressed=true]{background:var(--cmbg);box-shadow:0 1px 3px rgba(40,20,8,.18)}
+.cmr{display:grid;gap:14px;margin-bottom:20px}.cmr[hidden]{display:none}.cmr>div>b{display:block;font-size:14px;margin-bottom:2px}
+.cmap .cmp .cmh{margin:12px 0 0}.cmap .cmp .cmnote{margin:14px 0 0}
+.cml2 button{text-decoration:underline;text-underline-offset:3px}
+@container (min-width:900px){.cmg{float:left;width:53%}.cmw{margin:0 0 0 calc(53% + 32px)}.cmap::after{content:"";display:block;clear:both}}
