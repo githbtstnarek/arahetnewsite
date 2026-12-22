@@ -25,7 +25,7 @@ function vVis(m){
  const f=$('#pvf');f.onload=()=>{$('#pvl').hidden=true;hookPreview(f)};window.__ARAHET_DRAFT=draftForPreview();f.src=SITE+'index.html'+(PVHASH||'');
  if(window.ResizeObserver){VX.ro&&VX.ro.disconnect();VX.ro=new ResizeObserver(vxFit);VX.ro.observe($('#pvw'))}vxFit()}
 // На «Компьютере» сайт рисуется шириной 1280 px и уменьшается, чтобы было видно как у посетителя.
-function vxFit(){const w=$('#pvw'),f=$('#pvf');if(!w||!f)return;const W0=1280,cw=w.clientWidth,ch=w.clientHeight;
+function vxFit(){if(VIEW!=='vis'){VX.ro&&VX.ro.disconnect();return}const w=$('#pvw'),f=$('#pvf');if(!w||!f)return;const W0=1280,cw=w.clientWidth,ch=w.clientHeight;
  if(DEV==='phone'||cw>=W0||window.matchMedia('(max-width:900px)').matches){f.style.cssText='';vxSetS(1);return}
  const k=cw/W0;vxSetS(Math.min(2,1/k));f.style.cssText=`width:${W0}px;height:${ch/k}px;transform:scale(${k});transform-origin:0 0;position:absolute;left:0;top:0;transition:none`}
 
@@ -48,7 +48,7 @@ function vxScan(){const d=vxDoc();if(!d)return;const w=d.defaultView;
  VX.blocks.forEach((b,i)=>{const t=d.createElement('div');t.className='vx-tag';t.textContent=(i+1)+' · '+b.name;t.dataset.vxb=i;b.el.classList.add('vx-blk');b.el.appendChild(t)});
  vxSetS(VX.s||1);vxApplyMode();vxMark()}
 function vxPlaceTags(){}
-function vxSetS(v){VX.s=v;const d=vxDoc();if(d)d.documentElement.style.setProperty('--vxs',v)}
+function vxSetS(v){VX.s=v;const d=vxDoc();if(d&&d.documentElement)d.documentElement.style.setProperty('--vxs',v)}
 
 // Подсветка выбранного блока и элемента.
 function vxMark(){const d=vxDoc();if(!d)return;d.querySelectorAll('.vx-sel,.vx-selb').forEach(e=>e.classList.remove('vx-sel','vx-selb'));
@@ -115,7 +115,7 @@ function vxInspector(){const r=$('#vxr');if(!r)return;const s=VX.sel;const close
  if(s.kind==='text'){const t=getText(s.orig);const long=String(t.ru||s.orig).length>90;
   r.innerHTML=`${close}${vxCrumb()}<h3>Текст</h3><p class="hint">Если этот текст стоит на сайте в нескольких местах, он поменяется везде.</p>${[['ru','Русский'],['hy','Հայերեն'],['en','English']].map(([l,n])=>`<label class="l"><b>${n}</b></label><textarea class="f" data-l="${l}" rows="${long?5:2}">${esc(t[l]||(l==='ru'?s.orig:''))}</textarea>`).join('')}
   <div class="row" style="margin-top:12px"><button class="btn pri" id="vxok">Применить</button><button class="btn" data-back>К блоку</button></div>`;
-  vxBind(r);$('#vxok').onclick=()=>{$$('[data-l]',r).forEach(i=>{if((getText(s.orig)[i.dataset.l]||(i.dataset.l==='ru'?s.orig:''))!==i.value)setText(s.orig,i.dataset.l,i.value)});touch(true);toast('Текст изменён. Нажмите «Опубликовать», когда закончите')};return}
+  vxBind(r);vxTrBind(r);$('#vxok').onclick=()=>{$$('[data-l]',r).forEach(i=>{if((getText(s.orig)[i.dataset.l]||(i.dataset.l==='ru'?s.orig:''))!==i.value)setText(s.orig,i.dataset.l,i.value)});touch(true);toast('Текст изменён. Нажмите «Опубликовать», когда закончите')};return}
  if(s.kind==='ban'||s.kind==='pu'){const ban=s.kind==='ban',x=ban?W.catalog.banners[s.i]:W.catalog.purposes[s.i];if(!x){VX.sel=null;return vxInspector()}
   r.innerHTML=`${close}${vxCrumb()}<h3>${ban?'Баннер':'Карточка «Где ставим»'} ${s.i+1}</h3>
   <div class="vxph" id="vxph">${x.img?`<img src="${esc(imgUrl(x.img))}" alt="">`:'<span class="mu sm">Нет фото</span>'}<span class="chg">Заменить фото</span></div><input type="file" id="vxpf" accept="image/*" hidden>
@@ -149,3 +149,24 @@ function vxBind(r){const x=$('#vxx',r);if(x)x.onclick=()=>{r.classList.remove('o
  $$('[data-sp]',r).forEach(b=>b.onclick=()=>vxSelect({kind:'prod',id:b.dataset.sp,block:blk()}));
  $$('[data-scon]',r).forEach(b=>b.onclick=()=>vxSelect({kind:'con',block:blk()}));
  $$('[data-scl]',r).forEach(b=>b.onclick=()=>{go('ban');setTimeout(()=>{const c=$('.clients');if(c)c.scrollIntoView({block:'center'})},80)})}
+
+/* Варианты перевода: поменяли текст на одном языке — сразу предлагаем два других.
+   Перевод машинный (функция crm-translate), поэтому только предложение: «Подставить» по кнопке. */
+async function vxTranslate(text,from,to){await fresh();const r=await fetch(SB+'/functions/v1/crm-translate',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+S.t,'Content-Type':'application/json'},body:JSON.stringify({text,from,to})});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||('Ошибка '+r.status));return j.tr||{}}
+function vxTrBind(root){const F=[...root.querySelectorAll('textarea[data-l]')];if(F.length<2)return;const orig={};F.forEach(f=>orig[f.dataset.l]=f.value);
+ const N={ru:'русского',hy:'армянского',en:'английского'};let tm=null,seq=0,lastL=null;
+ const box=f=>{let b=f.nextElementSibling;if(!b||!b.classList.contains('vxsug')){b=document.createElement('div');b.className='vxsug';f.after(b)}return b};
+ const clear=()=>F.forEach(f=>{const b=f.nextElementSibling;if(b&&b.classList.contains('vxsug'))b.remove()});
+ const run=async L=>{const src=F.find(f=>f.dataset.l===L);const text=src.value.trim();if(!text)return;const others=F.filter(f=>f!==src);const my=++seq;
+  others.forEach(f=>{box(f).innerHTML='<span class="mu">Готовлю перевод…</span>'});const sb=src.nextElementSibling;if(sb&&sb.classList.contains('vxsug'))sb.remove();
+  try{const tr=await vxTranslate(text,L,others.map(f=>f.dataset.l));if(my!==seq)return;
+   others.forEach(f=>{const v=tr[f.dataset.l];const b=box(f);if(!v){b.innerHTML='<span class="mu">Перевод не получился</span>';return}
+    if(v.trim()===f.value.trim()){b.innerHTML='<span class="mu">Перевод совпадает с текущим ✓</span>';return}
+    b.innerHTML='<div class="vxsv"><small>Вариант перевода с '+N[L]+':</small><p></p></div><button type="button" class="btn">Подставить</button>';b.querySelector('p').textContent=v;
+    b.querySelector('button').onclick=()=>{f.value=v;b.innerHTML='<span class="mu">Подставлено. Проверьте и при желании поправьте.</span>'}})}
+  catch(e){if(my===seq)others.forEach(f=>{box(f).innerHTML='<span class="mu">Не удалось получить перевод: '+esc(e.message)+'</span>'})}};
+ F.forEach(f=>f.addEventListener('input',()=>{lastL=f.dataset.l;clearTimeout(tm);if(f.value.trim()===orig[f.dataset.l].trim()){clear();return}tm=setTimeout(()=>run(f.dataset.l),1200)}));
+ const row=root.querySelector('.row');if(row){const b=document.createElement('button');b.type='button';b.className='btn';b.textContent='Предложить перевод';b.title='Перевести с языка, который вы меняли (или с русского) на два других';b.onclick=()=>{clearTimeout(tm);run(lastL||'ru')};row.appendChild(b)}}
+// Окно «Изменить текст» (вкладки «Сайт» и «Тексты») тоже получает варианты перевода.
+{const _et=editText;editText=function(o){_et(o);const all=document.querySelectorAll('.md .mdb');const m=all[all.length-1];if(m)vxTrBind(m)}}
+{const st=document.createElement('style');st.textContent='.vxsug{margin:6px 0 2px;font-size:13px;display:flex;gap:8px;align-items:flex-start;background:var(--fill);border-radius:10px;padding:8px 10px}.vxsug .vxsv{flex:1;min-width:0}.vxsug small{color:var(--mu);display:block}.vxsug p{margin:2px 0 0;white-space:pre-wrap}.vxsug .btn{flex:none;padding:6px 12px;font-size:13px}';document.head.appendChild(st)}
