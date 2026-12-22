@@ -1,0 +1,86 @@
+Американо|Ամերիկանո|Americano|Эспрессо, в который долили горячей воды.|Էսպրեսո, որին տաք ջուր են ավելացրել։|Espresso with hot water added.|51
+Арабика|Արաբիկա|Arabica|Самый распространённый вид кофе. Вкус мягкий, часто с кислинкой.|Սուրճի ամենատարածված տեսակը։ Համը մեղմ է, հաճախ թեթև թթվությամբ։|The most common coffee species. Soft taste, often with a light tang.|6
+Аромат|Բույր|Aroma|То, что вы чувствуете носом, до глотка и во время него.|Այն, ինչ զգում եք քթով՝ կումից առաջ և դրա ընթացքում։|What you sense with your nose before and during a sip.|98
+Аэропресс|Աերոպրես|AeroPress|Пластиковая колба с поршнем для одной чашки.|Մխոցով պլաստիկ անոթ մեկ բաժակի համար։|A plastic tube with a plunger for one cup.|57
+Байпас|Շրջանցող ջուր|Bypass|Вода, которая прошла мимо кофе.|Ջուր, որն անցել է սուրճի կողքով։|Water that went past the coffee.|46
+Бленд|Բլենդ, սուրճի խառնուրդ|Blend|Смесь разных зёрен ради нужного вкуса.|Տարբեր հատիկների խառնուրդ՝ ցանկալի համի համար։|A mix of different beans made for a certain taste.|34
+Бойлер|Բոյլեր|Boiler|Бак внутри машины, где греется вода.|Մեքենայի ներսի բաքը, որտեղ ջուրը տաքանում է։|The tank inside a machine where water is heated.|76
+Бункер|Հատիկի տարա|Bean hopper|Ёмкость сверху кофемолки, куда засыпают зерно.|Սրճաղացի վերևի տարան, ուր լցնում են հատիկը։|The container on top of a grinder that holds beans.|38
+Вендинговый автомат|Սուրճի ավտոմատ|Vending machine|Автомат, который сам готовит и продаёт кофе.|Ավտոմատ, որն ինքն է պատրաստում և վաճառում սուրճը։|A machine that makes and sells coffee by itself.|89
+Воронка|Ձագար|Dripper|Конус с фильтром, через который вручную льют воду.|Ֆիլտրով կոն, որի միջով ձեռքով ջուր են լցնում։|A cone with a filter; you pour water by hand.|54
+Гейзерная кофеварка|Գեյզերային սրճեփ|Moka pot|Кофеварка для плиты: пар толкает воду наверх через кофе.|Սալօջախի սրճեփ. գոլորշին ջուրը սուրճի միջով մղում է վերև։|A stovetop pot where steam pushes water up through coffee.|58
+Гейша|Գեյշա|Geisha|Дорогой сорт арабики с цветочным вкусом. Прославился в Панаме.|Արաբիկայի թանկ սորտ՝ ծաղկային համով։ Հռչակվել է Պանամայում։|An expensive arabica variety with a floral taste, made famous by Panama.|11
+Горечь|Դառնություն|Bitterness|Один из основных вкусов кофе. Сильнее в тёмной обжарке.|Սուրճի հիմնական համերից մեկը։ Ավելի ուժեղ է մուգ բովման մեջ։|One of the main tastes of coffee, stronger in dark roasts.|97
+Гуща|Մրուր|Grounds|Мокрый молотый кофе, который остаётся после варки.|Թաց աղացած սուրճը, որը մնում է եփելուց հետո։|Wet ground coffee left after brewing.|100
+Давление|Ճնշում|Pressure|Сила, с которой вода проходит через кофе. Измеряют в барах.|Ուժը, որով ջուրն անցնում է սուրճի միջով։ Չափում են բարերով։|The force pushing water through coffee, measured in bars.|50
+Дегазация|Գազազատում|Degassing|Выход газа из зерна в первые дни после обжарки.|Հատիկից գազի դուրս գալը բովելուց հետո առաջին օրերին։|Gas leaving the beans in the first days after roasting.|37
+Дегустация|Համտես|Tasting|Вдумчивая проба кофе, чтобы описать его вкус.|Սուրճի ուշադիր փորձում՝ համը նկարագրելու համար։|Careful tasting to describe the coffee.|69
+Декаф|Դեկաֆ, սուրճ առանց կոֆեինի|Decaf|Кофе, из которого убрали почти весь кофеин.|Սուրճ, որից հեռացրել են գրեթե ամբողջ կոֆեինը։|Coffee with almost all caffeine removed.|35
+Дефект|Արատ|Defect|Испорченное зерно, которое портит вкус.|Փչացած հատիկ, որը փչացնում է համը։|A damaged bean that spoils the taste.|21
+Джезва|Սրճեփ, ջազվե|Jazzve, cezve|Маленький ковшик с ручкой для варки кофе.|Կոթով փոքր անոթ սուրճ եփելու համար։|A small pot with a handle for brewing coffee.|59
+Доза|Չափաբաժին|Dose|Сколько граммов кофе вы кладёте на порцию.|Քանի գրամ սուրճ եք դնում մեկ բաժնի համար։|How many grams of coffee you use per portion.|49
+Жернова|Աղացաքարեր|Burrs|Два диска или конуса, между которыми мелется зерно.|Երկու սկավառակ կամ կոն, որոնց միջև աղացվում է հատիկը։|Two discs or cones that grind the beans between them.|42
+Жёсткость воды|Ջրի կոշտություն|Water hardness|Сколько в воде кальция и магния. От жёсткой воды растёт накипь.|Որքան կալցիում և մագնեզիում կա ջրում։ Կոշտ ջրից նստվածք է գոյանում։|How much calcium and magnesium is in water. Hard water leaves scale.|40
+Жмых|Սուրճի մնացորդ|Spent coffee|Использованный кофе, который машина сбрасывает в контейнер.|Օգտագործված սուրճը, որը մեքենան գցում է տարայի մեջ։|Used coffee that the machine drops into its container.|78
+Заварочный блок|Եփման բլոկ|Brew unit|Часть автоматической машины, где кофе прессуется и заваривается.|Ավտոմատ մեքենայի մասը, որտեղ սուրճը սեղմվում և եփվում է։|The part of an automatic machine where coffee is pressed and brewed.|78
+Зелёный кофе|Կանաչ սուրճ|Green coffee|Сырое, ещё не обжаренное зерно.|Հում, դեռ չբոված հատիկ։|Raw beans that have not been roasted yet.|22
+Каппинг|Կապինգ|Cupping|Профессиональная проба: кофе заливают в чашке и пробуют ложкой.|Մասնագիտական համտես. սուրճի վրա ջուր են լցնում բաժակում և փորձում գդալով։|A professional tasting: coffee is steeped in a cup and tasted with a spoon.|71
+Капсула|Կապսուլ|Capsule|Порция молотого кофе в маленькой закрытой упаковке.|Աղացած սուրճի բաժին փոքր փակ փաթեթում։|A portion of ground coffee in a small sealed pack.|79
+Капучино|Կապուչինո|Cappuccino|Эспрессо с молоком и пышной пеной.|Էսպրեսո կաթով և փարթամ փրփուրով։|Espresso with milk and airy foam.|66
+Каскара|Կասկարա|Cascara|Напиток из сушёной мякоти кофейной ягоды.|Ըմպելիք սուրճի պտղի չորացրած պտղամսից։|A drink made from the dried pulp of the coffee cherry.|8
+Катимор|Կատիմոր|Catimor|Сорт, стойкий к болезням. Среди предков есть робуста.|Հիվանդություններին դիմացկուն սորտ։ Նախնիներից մեկը ռոբուստան է։|A disease-resistant variety with robusta among its ancestors.|10
+Кислотность|Թթվություն|Acidity|Приятная свежая кислинка, как у фруктов.|Հաճելի թարմ թթվություն, ինչպես մրգերինը։|A pleasant fresh tang, like fruit.|96
+Клапан на пачке|Տուփի փական|Pack valve|Выпускает газ из пачки и не впускает воздух.|Գազը տուփից դուրս է թողնում, իսկ օդը ներս չի թողնում։|Lets gas out of the pack and keeps air from entering.|106
+Колд-брю|Սառը թրմված սուրճ|Cold brew|Кофе, который много часов настаивали в холодной воде.|Սուրճ, որը երկար ժամեր թրմել են սառը ջրում։|Coffee steeped in cold water for many hours.|62
+Кофеин|Կոֆեին|Caffeine|Вещество в кофе, которое бодрит.|Սուրճի նյութը, որն աշխուժացնում է։|The substance in coffee that keeps you alert.|74
+Кофейная таблетка|Սեղմված սուրճ|Puck|Прижатый слой молотого кофе в холдере или в машине.|Աղացած սուրճի սեղմված շերտը հոլդերում կամ մեքենայում։|The pressed layer of ground coffee in a basket or machine.|49
+Кофейная ягода|Սուրճի պտուղ|Coffee cherry|Плод кофейного дерева. Внутри обычно два зерна.|Սրճենու պտուղը։ Ներսում սովորաբար երկու հատիկ է։|The fruit of the coffee tree, usually with two beans inside.|8
+Крема|Կրեմա, էսպրեսոյի փրփուր|Crema|Золотистая пенка на свежем эспрессо.|Թարմ էսպրեսոյի ոսկեգույն փրփուրը։|The golden foam on fresh espresso.|52
+Крепость|Թնդություն|Strength|Сколько растворённого кофе в чашке.|Որքան լուծված սուրճ կա բաժակում։|How much dissolved coffee is in the cup.|43
+Латте|Լատե|Latte|Эспрессо с большим количеством молока.|Էսպրեսո շատ կաթով։|Espresso with a lot of milk.|66
+Либерика|Լիբերիկա|Liberica|Редкий вид кофе с крупным зерном.|Սուրճի հազվագյուտ տեսակ՝ խոշոր հատիկով։|A rare coffee species with large beans.|7
+Лунго|Լունգո|Lungo|Длинный эспрессо: через кофе прошло больше воды.|Երկար էսպրեսո. սուրճի միջով ավելի շատ ջուր է անցել։|A long espresso: more water has passed through the coffee.|51
+Макиато|Մակիատո|Macchiato|Эспрессо с ложкой молочной пены.|Էսպրեսո մեկ գդալ կաթի փրփուրով։|Espresso with a spoonful of milk foam.|66
+Микропена|Մանր փրփուր|Microfoam|Гладкая молочная пена без видимых пузырьков.|Հարթ կաթի փրփուր՝ առանց տեսանելի պղպջակների։|Smooth milk foam with no visible bubbles.|64
+Моносорт|Մոնոսորտ, մեկ ծագման սուրճ|Single origin|Кофе из одной страны, района или фермы, без смешивания.|Սուրճ մեկ երկրից, շրջանից կամ ֆերմայից՝ առանց խառնելու։|Coffee from one country, region or farm, not mixed.|34
+Муссонный кофе|Մուսոնային սուրճ|Monsooned coffee|Индийский кофе, который держали во влажном морском воздухе.|Հնդկական սուրճ, որը պահել են խոնավ ծովային օդում։|Indian coffee kept in humid sea air.|18
+Мытый способ|Լվացված մշակում|Washed process|Мякоть снимают до сушки. Вкус обычно чище.|Պտղամիսը հանում են չորացնելուց առաջ։ Համը սովորաբար ավելի մաքուր է։|The pulp is removed before drying. The taste is usually cleaner.|16
+Накипь|Կրային նստվածք|Limescale|Твёрдый белый налёт из жёсткой воды внутри машины.|Մեքենայի ներսի կոշտ սպիտակ նստվածք՝ կոշտ ջրից։|A hard white deposit from hard water inside the machine.|40
+Натуральный способ|Չոր մշակում|Natural process|Ягоду сушат целиком. Вкус часто фруктовый.|Պտուղը չորացնում են ամբողջությամբ։ Համը հաճախ մրգային է։|The cherry is dried whole. The taste is often fruity.|16
+Обжарка|Բովում|Roasting|Нагрев зелёного зерна, при котором появляется вкус кофе.|Կանաչ հատիկի տաքացում, որի ընթացքում առաջանում է սուրճի համը։|Heating green beans, which creates the taste of coffee.|30
+Обжарщик|Բովող|Roaster|Человек, который жарит кофе и отвечает за вкус.|Մարդ, որը բովում է սուրճը և պատասխանատու է համի համար։|The person who roasts coffee and is responsible for taste.|105
+Паровая трубка|Գոլորշու խողովակ|Steam wand|Трубка, из которой идёт пар для взбивания молока.|Խողովակ, որից գոլորշի է գալիս կաթը հարելու համար։|The pipe that gives steam for foaming milk.|64
+Партия, или лот|Խմբաքանակ, լոտ|Lot|Кофе, который собрали и обработали вместе.|Սուրճ, որը միասին են հավաքել և մշակել։|Coffee picked and processed together.|15
+Первый крэк|Առաջին ճայթյուն|First crack|Треск зёрен при обжарке, похож на попкорн.|Հատիկների ճայթյունը բովելիս, նման է ադիբուդիի։|The popping of beans during roasting, like popcorn.|31
+Пиберри|Փիբերի|Peaberry|Круглое зерно, которое выросло в ягоде одно.|Կլոր հատիկ, որը պտղի մեջ մենակ է աճել։|A round bean that grew alone in its cherry.|8
+Питчер|Պիտչեր, կաթի սափոր|Milk jug|Металлический кувшин для взбивания молока.|Մետաղական սափոր կաթը հարելու համար։|A metal jug for steaming milk.|64
+Помол|Աղացվածք|Grind|Насколько мелко смолото зерно.|Որքան մանր է աղացված հատիկը։|How finely the beans are ground.|41
+Послевкусие|Հետհամ|Aftertaste|Вкус, который остаётся после глотка.|Համը, որը մնում է կումից հետո։|The taste that stays after a sip.|69
+Предсмачивание|Նախաթրջում|Pre-infusion|Кофе сначала слегка смачивают и только потом проливают.|Սուրճը սկզբում թեթև թրջում են և միայն հետո ջուր անցկացնում։|Coffee is wetted gently before the main pour.|50
+Рефрактометр|Ռեֆրակտոմետր|Refractometer|Прибор, который измеряет крепость по капле.|Սարք, որը մեկ կաթիլով չափում է թնդությունը։|A device that measures strength from one drop.|44
+Ржавчина листьев|Տերևների ժանգ|Leaf rust|Болезнь кофейных деревьев, от которой гибнет урожай.|Սրճենիների հիվանդություն, որից կորչում է բերքը։|A disease of coffee trees that destroys harvests.|14
+Ристретто|Ռիստրետո|Ristretto|Очень короткий и густой эспрессо.|Շատ կարճ և խիտ էսպրեսո։|A very short, thick espresso.|51
+Робуста|Ռոբուստա|Robusta|Вид кофе с крепким вкусом. Кофеина почти вдвое больше, чем в арабике.|Թունդ համով սուրճի տեսակ։ Կոֆեինը գրեթե երկու անգամ ավելի շատ է, քան արաբիկայում։|A strong-tasting species with almost twice the caffeine of arabica.|6
+Рожковая машина|Հոլդերով մեքենա|Espresso machine with portafilter|Машина, где бариста сам кладёт кофе в ручку с корзиной.|Մեքենա, որտեղ բարիստան ինքն է սուրճը դնում բռնակի մեջ։|A machine where the barista fills a handled basket by hand.|75
+Размер зерна (скрин)|Հատիկի չափ (սքրին)|Screen size|Номер сита, через которое просеяли зерно.|Մաղի համարը, որով մաղել են հատիկը։|The number of the screen used to sort the beans.|20
+Сладость|Քաղցրություն|Sweetness|Природная мягкая сладость кофе без сахара.|Սուրճի բնական մեղմ քաղցրությունը՝ առանց շաքարի։|The natural gentle sweetness of coffee without sugar.|69
+Слепая проба|Կույր համտես|Blind tasting|Пробуют, не зная бренда и цены.|Համտեսում են՝ չիմանալով բրենդն ու գինը։|Tasting without knowing brand or price.|84
+Сорт, разновидность|Սորտ, տարատեսակ|Variety|Разные «породы» одного вида, как сорта яблок.|Մեկ տեսակի տարբեր «ցեղատեսակներ», ինչպես խնձորի սորտերը։|Different types within one species, like apple varieties.|9
+Спешелти|Սփեշելթի|Specialty coffee|Кофе, который эксперты оценили на 80 баллов и выше.|Սուրճ, որը փորձագետները գնահատել են 80 և ավելի միավոր։|Coffee scored 80 points or more by experts.|70
+Сублимированный кофе|Սուբլիմացված սուրճ|Freeze-dried coffee|Растворимый кофе, высушенный замораживанием.|Լուծվող սուրճ՝ չորացրած սառեցման միջոցով։|Instant coffee dried by freezing.|36
+Тело|Խտություն, «մարմին»|Body|Насколько кофе кажется плотным во рту.|Որքան խիտ է թվում սուրճը բերանում։|How thick coffee feels in the mouth.|69
+Темпер|Տեմպեր|Tamper|Инструмент, которым прижимают кофе в холдере.|Գործիք, որով սեղմում են սուրճը հոլդերում։|A tool for pressing coffee in the basket.|49
+Терпкость|Տտիպություն|Astringency|Вяжущее ощущение, как от крепкого чая.|Կծկող զգացողություն, ինչպես թունդ թեյից։|A drying feeling, as from strong tea.|73
+Урожай|Բերք|Crop|Всё, что собрали за один сезон.|Այն ամենը, ինչ հավաքել են մեկ սեզոնում։|Everything picked in one season.|15
+Ферментация|Խմորում|Fermentation|Природный процесс перед сушкой, который меняет вкус зерна.|Բնական գործընթաց չորացնելուց առաջ, որը փոխում է հատիկի համը։|A natural process before drying that changes the taste.|17
+Фильтр-кофе|Ֆիլտր-սուրճ|Filter coffee|Кофе, который медленно проходит через бумажный фильтр.|Սուրճ, որը դանդաղ անցնում է թղթե ֆիլտրով։|Coffee that slowly passes through a paper filter.|54
+Фин|Ֆին|Phin|Вьетнамский металлический фильтр на чашку.|Վիետնամական մետաղական ֆիլտր՝ բաժակի վրա։|A Vietnamese metal filter that sits on the cup.|60
+Флэт уайт|Ֆլեթ ուայթ|Flat white|Кофе с молоком покрепче латте, с тонкой пеной.|Լատեից ավելի թունդ կաթով սուրճ՝ բարակ փրփուրով։|A milk coffee stronger than a latte, with thin foam.|66
+Френч-пресс|Ֆրենչ-պրես|French press|Колба с сеткой на поршне. Кофе настаивается, как чай.|Մխոցի վրա ցանցով անոթ։ Սուրճը թրմվում է թեյի պես։|A jug with a mesh plunger. Coffee steeps like tea.|56
+Хани|Հանի (honey)|Honey process|Зерно сушат с липким слоем ягоды. Мёда там нет.|Հատիկը չորացնում են պտղի կպչուն շերտով։ Մեղր այնտեղ չկա։|Beans are dried with the sticky layer of the cherry. There is no honey.|16
+Холдер|Հոլդեր, բռնակ|Portafilter|Ручка с корзиной, куда кладут молотый кофе.|Զամբյուղով բռնակ, որի մեջ դնում են աղացած սուրճը։|A handle with a basket that holds ground coffee.|49
+Цветение помола|Սուրճի փրփրում|Bloom|Кофе вспенивается от первой воды: выходит газ.|Սուրճը փրփրում է առաջին ջրից. գազն է դուրս գալիս։|Coffee foams with the first water as gas escapes.|54
+Чалды|Չալդներ|Coffee pods (E.S.E.)|Прессованный кофе в круглом бумажном фильтре.|Սեղմված սուրճ կլոր թղթե ֆիլտրում։|Pressed coffee in a round paper filter.|79
+Экстракция|Էքստրակցիա|Extraction|Сколько вкуса вода взяла из кофе.|Որքան համ է ջուրը վերցրել սուրճից։|How much flavour water has taken from the coffee.|43
+Эспрессо|Էսպրեսո|Espresso|Маленький крепкий кофе, приготовленный под давлением.|Փոքր թունդ սուրճ՝ պատրաստված ճնշման տակ։|A small strong coffee made under pressure.|49
+PID|PID|PID|Электроника, которая держит температуру машины ровной.|Էլեկտրոնիկա, որը մեքենայի ջերմաստիճանը հավասար է պահում։|Electronics that keep the machine's temperature steady.|77
