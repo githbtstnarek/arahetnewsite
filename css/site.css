@@ -1240,4 +1240,9 @@ html.th-dark .cmr button[aria-pressed=true],html.th-dark .cmt button[aria-presse
 .cm button:focus-visible,.cm select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 @media(max-width:900px){.cmw{grid-template-columns:1fr}.cms{height:380px}.cmp{border-left:0;border-top:1px solid var(--ln);padding:18px}}
 @media(max-width:560px){.cms{height:300px}.cmr{gap:4px 18px}.cmt{padding:4px 18px;gap:0 18px}.cma{grid-template-columns:1fr}}
-
+/* терруар: высота и влажность по странам */
+.trl{margin:10px 0 0;max-width:46em;font-size:17px;line-height:1.5;color:var(--mu)}.cqp.trx{grid-template-columns:repeat(2,minmax(0,1fr))}
+.trk,.trt button{display:grid;grid-template-columns:120px minmax(0,1fr) 116px 92px;gap:14px;align-items:center}
+.trk{margin-top:14px;font-size:14px;color:var(--mu)}.trk span:nth-child(2){grid-column:2/4}.trk span:last-child{text-align:right}
+.cma.trt{grid-template-columns:1fr}.trt b{font-weight:600;white-space:nowrap}.trt em{font-style:normal;text-align:right;white-space:nowrap}.trt u{display:none;text-decoration:none;color:var(--mu)}
+@media(max-width:760px){.cqp.trx{grid-template-columns:1fr}.trk{display:none}.trt button{grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:10px 0}.trt .cmb{grid-column:1/-1;order:3;width:100%}.trt b{order:4;text-align:left}.trt em{order:5}.trt u{display:inline}}
