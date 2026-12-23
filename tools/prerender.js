@@ -8,7 +8,7 @@ const esc=s=>String(s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(
 (async()=>{const tpl=fs.readFileSync('index.html','utf8');const b=await chromium.launch();
 const open=async()=>{const ctx=await b.newContext({viewport:{width:1366,height:900}});await ctx.route(/supabase\.co|clarity|yandex|googletag|facebook|sentry|coffee-map/,r=>r.abort());return ctx.newPage()};
 const pg=await open();await pg.goto('http://localhost:8765/index.html#home',{waitUntil:'networkidle'});await pg.waitForFunction(()=>window.__URL);
-const routes=await pg.evaluate(()=>{const r=['home','catalog','equipment','solutions','sub','install','service','smart','pick','contacts','brands','privacy','journal','coffeeblog','faq','about','coffeesub','coffeetest','shop','seg-office','seg-cafe','seg-hotel','seg-vend','seg-fuel','seg-inst','seg-retail'];
+const routes=await pg.evaluate(()=>{const r=['home','catalog','equipment','solutions','sub','install','service','smart','pick','contacts','brands','privacy','journal','faq','about','coffeesub','coffeetest','shop','seg-office','seg-cafe','seg-hotel','seg-vend','seg-fuel','seg-inst','seg-retail'];
  document.querySelectorAll('#nav a[href^="#c-"], .ft a[href^="#c-"]').forEach(a=>r.push(a.getAttribute('href').slice(1)));
  return r});
 const extra=await pg.evaluate(()=>{const out=[];location.hash='#brands';return out});
@@ -48,4 +48,6 @@ let n=0;for(const r of all)for(const L of LANGS){const d=pages[r][L];const url=S
  const f=path.join(L,d.path,'index.html');fs.mkdirSync(path.dirname(f),{recursive:true});fs.writeFileSync(f,h);n++;
  if(r==='home'&&L==='ru'){const root=fs.readFileSync('index.html','utf8').replace(/<main id="app" tabindex="-1">[\s\S]*?<\/main>/,()=>`<main id="app" tabindex="-1">${d.html}</main>`);fs.writeFileSync('index.html',root)}
  if(L==='ru'||true){sm.push(`<url><loc>${url}</loc>${LANGS.map(l=>`<xhtml:link rel="alternate" hreflang="${l}" href="${SITE}${l}/${pages[r][l].path}"/>`).join('')}</url>`)}}
+// old addresses: the coffee blog became the journal (2026-12-23)
+for(const L of LANGS)for(const [o,w] of [['kofe/blog/','journal']]){const u=SITE+L+'/'+pages[w][L].path,f=path.join(L,o,'index.html');fs.mkdirSync(path.dirname(f),{recursive:true});fs.writeFileSync(f,`<!DOCTYPE html><html lang="${L}"><head><meta charset="utf-8"><title>${esc(pages[w][L].title)}</title><link rel="canonical" href="${u}"><meta http-equiv="refresh" content="0;url=${u}"></head><body><a href="${u}">${esc(pages[w][L].h1)}</a></body></html>\n`)}
 sm.push(`<url><loc>${SITE}</loc></url>`,'</urlset>');fs.writeFileSync('sitemap.xml',sm.join('\n')+'\n');console.log('pages',n);})();

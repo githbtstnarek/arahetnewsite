@@ -22,3 +22,11 @@
 86|https://www.intracen.org/file/itccoffee4threport20210930webpagespdf
 96|https://www.baristahustle.com/coffee-compass/|https://www.nature.com/articles/s41598-018-34392-w|https://pubmed.ncbi.nlm.nih.gov/38810441/
 97|https://sciencedaily.com/releases/2007/08/070821143629.htm|https://pubmed.ncbi.nlm.nih.gov/15740032/|https://www.sciencedirect.com/science/article/pii/B9780128035207000128
+16|https://www.aboutcoffee.org/beans/processes/|https://perfectdailygrind.com/2018/01/a-producers-guide-to-choosing-a-processing-method/|https://biblioteca.cenicafe.org/handle/10778/500|https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/710966/1/foldercolheitaepreparodocafe.pdf
+42|https://www.nature.com/articles/srep24483|https://www.baristahustle.com/weiss-distribution-technique/|https://coffeeadastra.com/2021/03/04/the-four-rules-of-optimal-coffee-percolation/
+43|https://www.baristahustle.com/wp-content/uploads/2018/09/Coffee-Algebra-Cheatsheet-A5.pdf|https://sca.coffee/sca-news/25/issue-13/towards-a-new-brewing-chart-xpj8t|https://pubmed.ncbi.nlm.nih.gov/32652586/
+50|https://perfectdailygrind.com/2019/07/pressure-profiles-pulsing-the-3-phases-of-espresso-extraction/|https://gaggiaprofessional.evocagroup.com/en/technology-innovations
+57|https://aeropress.com/pages/how-to-use|https://www.baristahustle.com/wp-content/uploads/2018/09/Coffee-Algebra-Cheatsheet-A5.pdf
+60|https://vietnam.travel/things-to-do/taste-vietnam-story-behind-its-beloved-coffee-culture/|https://vkist.gov.vn/vi/ctype-service_news/ca-phe-co-mat-tai-viet-nam-nhu-the-nao-198.htm|https://www.baristahustle.com/wp-content/uploads/2018/09/Coffee-Algebra-Cheatsheet-A5.pdf
+76|https://nz.lamarzocco.com/news/blog/the-importance-of-dual-boilers/|https://gaggiaprofessional.evocagroup.com/en/technology-innovations|https://www.lamarzocco.com/it/en/where-the-heart-of-the-machine-takes-shape/
+78|https://assets.wmf-coffeemachines.com/f/267357/x/9e436971d9/wmf-950s-operating-instructions-en.pdf|https://necta.evocagroup.com/en/technology-innovations
