@@ -1246,3 +1246,10 @@ html.th-dark .cmr button[aria-pressed=true],html.th-dark .cmt button[aria-presse
 .trk{margin-top:14px;font-size:14px;color:var(--mu)}.trk span:nth-child(2){grid-column:2/4}.trk span:last-child{text-align:right}
 .cma.trt{grid-template-columns:1fr}.trt b{font-weight:600;white-space:nowrap}.trt em{font-style:normal;text-align:right;white-space:nowrap}.trt u{display:none;text-decoration:none;color:var(--mu)}
 @media(max-width:760px){.cqp.trx{grid-template-columns:1fr}.trk{display:none}.trt button{grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:10px 0}.trt .cmb{grid-column:1/-1;order:3;width:100%}.trt b{order:4;text-align:left}.trt em{order:5}.trt u{display:inline}}
+
+/* 2026-12-23 Narek: contacts strip removed from the top (phone, mail, hours stay in the footer); language switch moved into the header */
+.hd .hr .tel{display:none!important}
+.hd .lsel .lsb{color:var(--ink)!important;min-height:40px;padding:0 8px;display:flex;align-items:center;gap:4px;font:600 14px var(--sf),sans-serif;background:none;border:0;cursor:pointer}
+.hd .lsel .lsb svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.6}
+.hd .lsel .lsb .lch{width:14px;height:14px}
+.hd .lsel .lng{z-index:90}
