@@ -1210,15 +1210,14 @@ body.has-cmp .ckb{bottom:calc(148px + env(safe-area-inset-bottom))}
 .cqr a{display:block;padding:10px 0;font-size:16px;line-height:1.4;color:var(--ink);text-decoration:underline;text-decoration-color:var(--ln);text-underline-offset:4px}.cqr a:hover{color:var(--acc);text-decoration-color:currentColor}
 @media(max-width:760px){.cqx{padding:20px 16px}.cqh{font-size:22px}.cqx .pko{grid-template-columns:1fr}.cqp,.cqr{grid-template-columns:1fr;gap:20px}.pkc.cqt{grid-template-columns:96px minmax(0,1fr);gap:16px;padding:16px;align-items:start}.cqx .cqt h3{font-size:20px}}
 /* карта стран, где растёт кофе */
-.cm{--k-a:#E8702A;--k-r:#6A45A8;--k-b:#1F8F7A;--k-u:#A88F78;--cmsea:#D7EAF4}
-html.th-dark .cm{--k-a:#F08A3E;--k-r:#9C78DC;--k-b:#35B49B;--k-u:#9A8470;--cmsea:#13232E}
+.cm{--k-a:#E8702A;--k-r:#6A45A8;--k-b:#1F8F7A;--cmsea:#D7EAF4}
+html.th-dark .cm{--k-a:#F08A3E;--k-r:#9C78DC;--k-b:#35B49B;--cmsea:#13232E}
 .cmr,.cmt{display:flex;flex-wrap:wrap;align-items:center;gap:4px 22px}.cmr{margin:12px 0 10px}.cmt{padding:4px 20px;border-top:1px solid var(--ln)}
 .cmr button,.cmt button{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0;border:0;background:none;font:inherit;font-size:16px;font-weight:500;color:var(--mu);cursor:pointer}
 .cmr button:hover,.cmt button:hover{color:var(--ink)}
 .cmr button[aria-pressed=true],.cmt button[aria-pressed=true]{color:#B23A0A;font-weight:700;text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px}
 html.th-dark .cmr button[aria-pressed=true],html.th-dark .cmt button[aria-pressed=true]{color:#F5A56B}
-.cmt p{display:inline-flex;align-items:center;gap:8px;margin:0;font-size:16px;color:var(--mu)}
-.cmd{flex:0 0 auto;width:14px;height:14px;border-radius:50%}.k-a{background:var(--k-a)}.k-r{background:var(--k-r)}.k-b{background:var(--k-b)}.k-u{background:var(--k-u)}
+.cmd{flex:0 0 auto;width:14px;height:14px;border-radius:50%}.k-a{background:var(--k-a)}.k-r{background:var(--k-r)}.k-b{background:var(--k-b)}
 .cmw{display:grid;grid-template-columns:minmax(0,1fr) 320px;border:1px solid var(--ln);border-radius:24px;overflow:hidden;background:var(--card);scroll-margin-top:84px}
 .cmg{display:flex;flex-direction:column}
 .cms{position:relative;scroll-margin:84px 0 90px;flex:1 0 auto;height:480px;background:var(--cmsea)}
@@ -1233,11 +1232,12 @@ html.th-dark .cmr button[aria-pressed=true],html.th-dark .cmt button[aria-presse
 #cmc dl{margin:16px 0 0;display:grid;gap:12px}#cmc dt{font-size:15px;color:var(--mu)}#cmc dd{display:flex;align-items:baseline;gap:8px;margin:2px 0 0;font-size:16px;line-height:1.4}#cmc dd .cmd{align-self:flex-start;margin-top:4px}
 #cmc .cmo{margin-top:18px;font-weight:600}
 .cmi{display:grid;grid-template-columns:52px 1fr;gap:12px;align-items:center;margin-top:8px;color:var(--ink);text-decoration:none}.cmi .ph{height:60px;display:grid;place-items:center;overflow:hidden;border-radius:10px}.cmi .ph img,.cmi .ph svg{max-width:100%;max-height:100%;object-fit:contain}.cmi b{font-size:16px;line-height:1.3;text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--ln)}.cmi:hover b{color:var(--acc)}
-.cma{margin-top:8px}.cma summary{display:inline-flex;gap:8px;padding:12px 0;font-size:16px;font-weight:600;cursor:pointer}
-.cma li button{min-height:44px;padding:4px 0;border:0;background:none;font:inherit;font-size:16px;line-height:1.3;text-align:left;color:var(--ink);cursor:pointer}.cma li button:hover{color:var(--acc)}
-.cma ul{columns:2;column-gap:20px}.cma li{break-inside:avoid}
-.cmn{margin:8px 0 0;font-size:14px;line-height:1.45;color:var(--mu)}
-.cm button:focus-visible,.cm select:focus-visible,.cm summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.cmh{margin:26px 0 6px;font-size:20px}
+.cma{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px;margin:0;padding:0;list-style:none}
+.cma button{display:grid;grid-template-columns:112px minmax(0,1fr) 52px;gap:12px;align-items:center;width:100%;min-height:46px;padding:4px 0;border:0;background:none;font:inherit;font-size:16px;line-height:1.3;text-align:left;color:var(--ink);cursor:pointer}.cma button:hover span:first-child{color:var(--acc);text-decoration:underline;text-underline-offset:4px}.cma b{text-align:right}
+.cmb{display:block;height:8px;border-radius:4px;background:var(--ln);overflow:hidden}.cmb i{display:block;height:100%;border-radius:4px;background:#C2410C}#cmc .cmb{margin-top:6px}.cmq{font-size:22px;line-height:1.2}
+.cmn{margin:14px 0 0;font-size:14px;line-height:1.45;color:var(--mu)}
+.cm button:focus-visible,.cm select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 @media(max-width:900px){.cmw{grid-template-columns:1fr}.cms{height:380px}.cmp{border-left:0;border-top:1px solid var(--ln);padding:18px}}
-@media(max-width:560px){.cms{height:300px}.cmr{gap:4px 18px}.cmt{padding:4px 18px;gap:0 18px}.cma ul{columns:1}}
+@media(max-width:560px){.cms{height:300px}.cmr{gap:4px 18px}.cmt{padding:4px 18px;gap:0 18px}.cma{grid-template-columns:1fr}}
 

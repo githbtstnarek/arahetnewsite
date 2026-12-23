@@ -4,9 +4,9 @@ import GEO from 'map-data';
 const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches,TAU=Math.PI*2;
 const LAND=new Path2D(GEO.land),SH={};for(const id in GEO.c)SH[id]=new Path2D(GEO.c[id].d);
 // регионы в единицах карты: [x0,y0,x1,y1]
-const REG={all:[160,178,935,372],la:[158,215,415,355],af:[430,232,650,352],as:[600,200,1000,350]};
-const COL={light:{sea:'#D7EAF4',land:'#F7F3EC',edge:'#C9BFB2',a:'#E8702A',r:'#6A45A8',b:'#1F8F7A',u:'#A88F78',off:'#E3DACE',ink:'#1B120D',halo:'rgba(255,255,255,.92)',sel:'#1B120D'},
- dark:{sea:'#13232E',land:'#2B2622',edge:'#4A413A',a:'#F08A3E',r:'#9C78DC',b:'#35B49B',u:'#9A8470',off:'#3A332D',ink:'#FFFFFF',halo:'rgba(10,14,18,.88)',sel:'#FFFFFF'}};
+const REG={all:[165,190,905,365],la:[165,205,412,360],af:[575,232,660,300],as:[680,150,905,325]};
+const COL={light:{sea:'#D7EAF4',land:'#F7F3EC',edge:'#C9BFB2',a:'#E8702A',r:'#6A45A8',b:'#1F8F7A',off:'#E3DACE',ink:'#1B120D',halo:'rgba(255,255,255,.92)',sel:'#1B120D'},
+ dark:{sea:'#13232E',land:'#2B2622',edge:'#4A413A',a:'#F08A3E',r:'#9C78DC',b:'#35B49B',off:'#3A332D',ink:'#FFFFFF',halo:'rgba(10,14,18,.88)',sel:'#FFFFFF'}};
 function mount(stage,o){
  const cv=document.createElement('canvas');cv.className='cmcv';cv.setAttribute('role','img');cv.setAttribute('aria-label',o.label);
  const g=cv.getContext('2d');if(!g)return null;stage.prepend(cv);
@@ -34,7 +34,7 @@ function mount(stage,o){
   for(const c of see)if(small(c)){const [x,y]=px(c.x,c.y),r=c.id===sel?7:W<500?4:5;g.beginPath();g.arc(x,y,r,0,TAU);g.fillStyle=on(c)?C[c.t]:C.off;g.fill();g.lineWidth=c.id===sel?2.5:1.5;g.strokeStyle=c.id===sel?C.sel:C.land;g.stroke()}
   // подписи: выбранная страна, потом крупные по урожаю, без наложений
   const used=[[0,H-128,70,H]],near=V.k/base();g.textAlign='center';g.textBaseline='middle';
-  see.filter(c=>c.id===sel||c.id===hov||(on(c)&&(c.n<(near<1.5?W<500?7:16:near<3?34:99)))).sort((a,b)=>(b.id===sel)-(a.id===sel)||(b.id===hov)-(a.id===hov)||a.n-b.n).forEach(c=>{
+  see.filter(c=>c.id===sel||c.id===hov||(on(c)&&((near>1.4||W>=500||c.n<7)))).sort((a,b)=>(b.id===sel)-(a.id===sel)||(b.id===hov)-(a.id===hov)||a.n-b.n).forEach(c=>{
    const big=c.id===sel;g.font=(big?'700 15px':W<500?'600 12px':'600 13px')+' Inter,"Noto Sans Armenian",sans-serif';const w=g.measureText(c.name).width,[x,y]=px(c.x,c.y),sm=small(c),up=(c.b[3]-c.b[1])*V.k/2;
    const inside=!sm&&w<(c.b[2]-c.b[0])*V.k*.9;const spots=inside?[[x,y]]:sm?[[x,y-16],[x+w/2+12,y],[x-w/2-12,y],[x,y+17]]:c.id===sel||c.id===hov?[[x,y],[x,y-up-10],[x,y+up+11]]:[[x,y]];
    for(const [X,Y] of spots){const b=[X-w/2-4,Y-10,X+w/2+4,Y+10];if(b[0]<2||b[2]>W-2||b[1]<2||b[3]>H-2)continue;if(used.some(u=>b[0]<u[2]&&b[2]>u[0]&&b[1]<u[3]&&b[3]>u[1]))continue;used.push(b);g.strokeStyle=C.halo;g.lineWidth=4;g.strokeText(c.name,X,Y);g.fillStyle=C.ink;g.fillText(c.name,X,Y);break}});
