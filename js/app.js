@@ -899,10 +899,14 @@ addEventListener('resize',mode);new MutationObserver(mode).observe(hd,{attribute
 // на компьютере меню открывается при наведении
 const fine=matchMedia('(hover:hover) and (pointer:fine)');let tm;
 const set=(dd,o)=>{dd.classList.toggle('open',o);dd.querySelector('.nddb').setAttribute('aria-expanded',o?'true':'false')};
-dds.forEach(dd=>{dd.addEventListener('mouseenter',()=>{if(!fine.matches||R.classList.contains('mlm'))return;clearTimeout(tm);dds.forEach(x=>x!==dd&&set(x,false));set(dd,true)});
- dd.addEventListener('mouseleave',()=>{if(!fine.matches||R.classList.contains('mlm'))return;clearTimeout(tm);tm=setTimeout(()=>set(dd,false),180)})});
-nav.addEventListener('click',e=>{const b=e.target.closest('.nddb');if(b&&fine.matches&&!R.classList.contains('mlm')){e.stopPropagation();e.preventDefault();const dd=b.closest('.ndd');dds.forEach(x=>x!==dd&&set(x,false));set(dd,true);return}},true);
+dds.forEach(dd=>{dd.addEventListener('pointerenter',e=>{if(e.pointerType!=='mouse'||R.classList.contains('mlm'))return;clearTimeout(tm);dds.forEach(x=>x!==dd&&set(x,false));set(dd,true)});
+ dd.addEventListener('pointerleave',e=>{if(e.pointerType!=='mouse'||R.classList.contains('mlm'))return;clearTimeout(tm);tm=setTimeout(()=>set(dd,false),180)})});
+nav.addEventListener('click',e=>{const b=e.target.closest('.nddb');if(b&&(fine.matches||e.pointerType==='mouse')&&!R.classList.contains('mlm')){e.stopPropagation();e.preventDefault();const dd=b.closest('.ndd');dds.forEach(x=>x!==dd&&set(x,false));set(dd,true);return}},true);
 nav.addEventListener('click',e=>{const a=e.target.closest('.nddp a');if(a){dds.forEach(x=>set(x,false))}});
+// узкое окно на компьютере: бургер тоже открывается при наведении; клик сразу после наведения не закрывает меню
+if(bg){let bt,at=0;bg.addEventListener('pointerenter',e=>{if(e.pointerType!=='mouse'||nav.classList.contains('open'))return;clearTimeout(bt);bt=setTimeout(()=>{if(nav.classList.contains('open')||!R.classList.contains('mlm'))return;at=Date.now();bg.click()},120)});
+bg.addEventListener('pointerleave',()=>clearTimeout(bt));
+bg.addEventListener('click',e=>{clearTimeout(bt);if(e.isTrusted&&Date.now()-at<600){e.stopImmediatePropagation();e.preventDefault()}},true)}
 })();
 
 

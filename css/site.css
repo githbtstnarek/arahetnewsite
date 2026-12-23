@@ -1284,3 +1284,10 @@ html.th-dark .cmr button[aria-pressed=true],html.th-dark .cmt button[aria-presse
 @media(max-width:760px){.jrm{grid-template-columns:1fr}.jrs{margin-top:52px;padding-top:26px}.jrp{font-size:17px}.brh{display:none}.brw{margin-top:20px;border-top:1px solid var(--ink)}.brw li{grid-template-columns:1fr 1fr;gap:10px 18px;padding:18px 0}.brw a{grid-column:1/-1;font-size:22px}.brw small{display:block;margin-bottom:2px;font-size:14px;color:var(--mu)}.avr{grid-template-columns:1fr}.avr>div,.avr>div+div{padding:20px 0;border-left:0}.avr>div+div{border-top:1px solid var(--ln)}.jrt{grid-template-columns:1fr}.jrl{grid-template-columns:1fr;gap:28px}}
 .jr .lnews{display:block;max-width:820px;margin-top:12px}.jr .lni{display:block;margin:0;padding:12px 0;border:0;border-top:1px solid var(--ln);border-radius:0;background:none}
 .jr .lni b,.jr .lni small{display:block}.jrd .jrn article>p{margin:8px 0 0}.jrd .jrn article>.nmeta{margin:0}.jrd .jrn article>h3{margin:6px 0 0}
+/* шапка: зона наведения кнопок на всю высоту, чтобы меню не закрывалось по пути к панели (Narek 2026-12-23) */
+html:not(.mlm) .hd .nav .nddb::before{content:"";position:absolute;left:0;right:0;top:-18px;bottom:-18px}
+/* top strip moved down (Narek 2026-12-23): contacts in footer, language switch in header */
+.hd .hr .tel{display:none}
+.hd .hr .lsel .lsb{color:var(--ink);min-height:40px;padding:0 8px;font-weight:600;font-size:13px}
+.hd .hr .lsel .lsb svg{stroke:currentColor}
+.hd .hr .lsel .lng{z-index:90}
