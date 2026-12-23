@@ -1246,6 +1246,9 @@ html.th-dark .cmr button[aria-pressed=true],html.th-dark .cmt button[aria-presse
 .trk{margin-top:14px;font-size:14px;color:var(--mu)}.trk span:nth-child(2){grid-column:2/4}.trk span:last-child{text-align:right}
 .cma.trt{grid-template-columns:1fr}.trt b{font-weight:600;white-space:nowrap}.trt em{font-style:normal;text-align:right;white-space:nowrap}.trt u{display:none;text-decoration:none;color:var(--mu)}
 @media(max-width:760px){.cqp.trx{grid-template-columns:1fr}.trk{display:none}.trt button{grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:10px 0}.trt .cmb{grid-column:1/-1;order:3;width:100%}.trt b{order:4;text-align:left}.trt em{order:5}.trt u{display:inline}}
+
+/* шапка: зона наведения кнопок на всю высоту, чтобы меню не закрывалось по пути к панели (Narek 2026-12-23) */
+html:not(.mlm) .hd .nav .nddb::before{content:"";position:absolute;left:0;right:0;top:-18px;bottom:-18px}
 /* top strip moved down (Narek 2026-12-23): contacts in footer, language switch in header */
 .hd .hr .lsel .lsb{color:var(--ink);min-height:40px;padding:0 8px;font-weight:600;font-size:13px}
 .hd .hr .lsel .lsb svg{stroke:currentColor}
