@@ -1403,3 +1403,8 @@ html.isdark .cstc.on,html.isdark .sres a.spromo{background:#3A2418;border-color:
 /* один шрифт и там, где браузер или картинка подставляли свой: поля форм, служебные подписи, пачки кофе */
 input,textarea,select,button,code,.mls,svg text{font-family:var(--sf)}
 .trv dt,.cstp{text-transform:uppercase}.cstp small{font-family:var(--sf);text-transform:none}
+/* меню крупнее: нижнее на телефоне 12px (армянское узким начертанием, чтобы слова входили целиком), верхнее на широких экранах */
+@media(max-width:760px){.tabbar a,html[lang=hy] .tabbar a{font-size:12px;letter-spacing:0}html[lang=hy] .tabbar a{font-stretch:68%}}
+@media(max-width:374px){.tabbar a,html[lang=hy] .tabbar a{font-size:11px;letter-spacing:-.3px}}
+@media(min-width:1440px){html:not([lang=hy]):not(.mlm) .hd .nav>a:not(.ncta),html:not([lang=hy]):not(.mlm) .hd .nav .nddb{font-size:13.5px!important}}
+@media(max-width:339px){.tabbar a{font-size:10.5px!important}}
