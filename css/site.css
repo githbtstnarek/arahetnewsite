@@ -1400,3 +1400,6 @@ html.isdark .kpl,html.isdark .prl,html.isdark .jcard .jr,html.isdark .nmeta{colo
 html.isdark .cstc.on,html.isdark .sres a.spromo{background:#3A2418;border-color:#FF9A5C}
 .sbx .calc label{color:#665E57!important}
 @media(max-width:820px) and (max-height:760px){.sbx-steps section{padding-bottom:74px;gap:10px}.sbx-steps section:first-child h1{font-size:40px!important}html[lang=hy] .sbx-steps section:first-child h1{font-size:24px!important}}
+/* один шрифт и там, где браузер или картинка подставляли свой: поля форм, служебные подписи, пачки кофе */
+input,textarea,select,button,code,.mls,svg text{font-family:var(--sf)}
+.trv dt,.cstp{text-transform:uppercase}.cstp small{font-family:var(--sf);text-transform:none}
