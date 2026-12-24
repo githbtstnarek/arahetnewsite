@@ -88,11 +88,11 @@ function units(k){const i=LI(),w=k.match(/[А-Яа-яЁё]+/g);if(!w||!/\d/.test
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fmt=n=>{const s=Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,LANG==='en'?',':'\u00a0');return s};
 
-const CATN={coffee:'Кофе',machines:'Автоматические кофемашины',caps:'Капсульные кофемашины',super:'Суперавтоматы',pro:'Рожковые профессиональные кофемашины',vending:'Кофейные автоматы',snack:'Снековые автоматы',grinders:'Кофемолки',acc:'Аксессуары',chem:'Химия для кофемашин'};
-const CATN2={machines:['Ավտոմատ սրճեքենաներ','Automatic coffee machines'],caps:['Պատիճային սրճեքենաներ','Capsule coffee machines'],super:['Սուպերավտոմատներ','Super-automatic machines'],pro:['Մասնագիտական եղջյուրավոր սրճեքենաներ','Professional espresso machines'],vending:['Սուրճի ավտոմատներ','Coffee vending machines'],snack:['Սնեքի ավտոմատներ','Snack vending machines'],grinders:['Սրճաղացներ','Coffee grinders'],acc:['Աքսեսուարներ','Accessories'],chem:['Սրճեքենաների խնամքի միջոցներ','Cleaning products'],coffee:['Սուրճ','Coffee']};
+const CATN={coffee:'Кофе',machines:'Автоматические кофемашины',caps:'Капсульные кофемашины',super:'Суперавтоматы',smoothie:'Машины для смузи',pro:'Рожковые профессиональные кофемашины',vending:'Кофейные автоматы',snack:'Снековые автоматы',grinders:'Кофемолки',acc:'Аксессуары',chem:'Химия для кофемашин'};
+const CATN2={machines:['Ավտոմատ սրճեքենաներ','Automatic coffee machines'],caps:['Պատիճային սրճեքենաներ','Capsule coffee machines'],super:['Սուպերավտոմատներ','Super-automatic machines'],smoothie:['Սմուզիի մեքենաներ','Smoothie machines'],pro:['Մասնագիտական եղջյուրավոր սրճեքենաներ','Professional espresso machines'],vending:['Սուրճի ավտոմատներ','Coffee vending machines'],snack:['Սնեքի ավտոմատներ','Snack vending machines'],grinders:['Սրճաղացներ','Coffee grinders'],acc:['Աքսեսուարներ','Accessories'],chem:['Սրճեքենաների խնամքի միջոցներ','Cleaning products'],coffee:['Սուրճ','Coffee']};
 const catName=k=>LANG==='ru'?CATN[k]:(CATN2[k]?CATN2[k][LI()]:tr(CATN[k]));
-const EQORD=['machines','caps','super','pro','vending','snack','grinders','acc','chem'];
-const CIMG={coffee:B+'img/nb/sec-cafes.webp',equipment:B+'img/nb/hero.webp',machines:B+'img/m-royal.webp',caps:B+'img/m-smarty.webp',super:B+'img/w-1500sp.webp',pro:B+'img/lsm-2020.webp',vending:B+'img/v-concerto.webp',snack:B+'img/v-g8.webp',grinders:B+'img/lsm-sm97a.webp',acc:B+'img/sc-brita.webp',chem:B+'img/sc-tabs.webp',office:B+'img/nb/sec-offices.webp',cafe:B+'img/nb/sec-cafes.webp',hotel:B+'img/nb/sec-hotels.webp',inst:B+'img/nb/sec-institutions.webp',fuel:B+'img/nb/sec-fuel.webp',vend:B+'img/nb/sec-vending.webp',retail:B+'img/nb/sec-retail.webp'};
+const EQORD=['machines','caps','super','pro','smoothie','vending','snack','grinders','acc','chem'];
+const CIMG={coffee:B+'img/nb/sec-cafes.webp',equipment:B+'img/nb/hero.webp',machines:B+'img/m-royal.webp',caps:B+'img/m-smarty.webp',super:B+'img/w-1500sp.webp',smoothie:B+'img/s-coolmix.webp',pro:B+'img/lsm-2020.webp',vending:B+'img/v-concerto.webp',snack:B+'img/v-g8.webp',grinders:B+'img/lsm-sm97a.webp',acc:B+'img/sc-brita.webp',chem:B+'img/sc-tabs.webp',office:B+'img/nb/sec-offices.webp',cafe:B+'img/nb/sec-cafes.webp',hotel:B+'img/nb/sec-hotels.webp',inst:B+'img/nb/sec-institutions.webp',fuel:B+'img/nb/sec-fuel.webp',vend:B+'img/nb/sec-vending.webp',retail:B+'img/nb/sec-retail.webp'};
 const PUN={office:['Офис','Գրասենյակ','Office'],cafe:['Кафе или ресторан','Սրճարան կամ ռեստորան','Café or restaurant'],hotel:['Отель','Հյուրանոց','Hotel'],hospital:['Больница','Հիվանդանոց','Hospital'],gas:['АЗС','Լցակայան','Petrol station']};
 /* same ids, purposes and categories as SEGS in js/app.js: [names, purpose, categories] */
 const SEG={office:[['Офисы и бизнес-центры','Գրասենյակներ և բիզնես կենտրոններ','Offices and business centres'],'office',['machines','super']],cafe:[['Кафе, рестораны и бары','Սրճարաններ, ռեստորաններ և բարեր','Cafés, restaurants and bars'],'cafe',['pro','grinders','machines']],hotel:[['Отели','Հյուրանոցներ','Hotels'],'hotel',['machines','super','pro']],vend:[['Вендинг и самообслуживание','Վենդինգ և ինքնասպասարկում','Vending and self-service'],'',['vending','snack']],fuel:[['АЗС и магазины у дома','Լցակայաններ և խանութներ','Petrol stations and convenience stores'],'gas',['vending','super']],inst:[['Медицина, образование и производство','Բժշկություն, կրթություն և արտադրություն','Healthcare, education and industry'],'hospital',['vending','snack','super']],retail:[['Розница и дистрибуция','Մանրածախ և դիստրիբուցիա','Retail and distribution'],'',['coffee']]};
@@ -101,7 +101,8 @@ const bslug=n=>n.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 
 let ALL=[];
 function norm(SRC,EQ0,EQIMG){
- const CM={coffee:'coffee',auto:'machines',machines:'machines',super:'super',vending:'vending',acc:'acc'};
+ SRC.products.forEach(p=>{if(OVR[p.id])Object.assign(p,OVR[p.id])});
+ const CM={coffee:'coffee',smoothie:'smoothie',auto:'machines',machines:'machines',super:'super',vending:'vending',acc:'acc'};
  const it=SRC.products.map(p=>{const cat=p.type==='Профессиональная рожковая'?'pro':CM[p.cat],acc=cat==='acc',k=p.type==='Уточнить'?'Ливанский кофе':p.type;
   const o={id:p.id,cat,b:acc&&!p.fb?'Arahet':p.brand,n:p.name,k,ft:(p.specs||[]).filter(x=>!/: Уточнить$/.test(x)&&!/^Цена за/.test(x)),p:p.price||0,w:p.unit,img:p.img||'',pu:p.pu||[],cmin:p.cupsMin||0,cmax:p.cupsMax||0,milk:p.milk||'',milkNote:p.milkNote||'',card:p.card||'',cash:p.cash||'',sp:{}};
   o.t=acc?'ac':/Капсульн/.test(k)?'cp':/рожков/.test(k)?'pf':/Снеков/.test(k)?'sn':cat==='vending'?'vd':'sa';
@@ -164,34 +165,31 @@ function cover(o){
  <div class="r"><img src="${esc(o.img)}" alt=""></div>`,true);
 }
 /* full specifications: the same data and order as the table on the product page (USP, UGK, UFT, APPM in js/app.js) */
-let SPEC={},SKEYS={},SFT={},SAPP={};
-const MACH=['machines','caps','super','pro','vending','snack','grinders'];
+let SPEC={},SKEYS={},SFT={},SAPP={},OVR={},CTRY={},LOAD={},GRP={},ADDN={},WMFT={};
+const MACH=['machines','caps','super','pro','smoothie','vending','snack','grinders'];
 const MILKV={yes:'Есть',no:'Нет'},PAYV={yes:'Да',module:'Да',no:'Нет'};
 function specRows(p){
  const u=SPEC[p.id]||{},own={'Молочные напитки':p.milk==='yes'&&p.milkNote?p.milkNote:MILKV[p.milk],'Банковский терминал':PAYV[p.card],'Приём наличных':PAYV[p.cash],...p.sp};
- const r=(SKEYS[p.cat]||Object.keys({...own,...u})).filter(k=>k!=='Чашек в день'&&k!=='Обслуживание').map(k=>[k,own[k]||u[k]]);
+ const r=(SKEYS[p.cat]||Object.keys({...own,...u})).filter(k=>k!=='Чашек в день').map(k=>[k,own[k]||u[k]]);
  if(SAPP[p.id])r.push(['Приложение',SAPP[p.id]]);
- return [['Тип',p.k],...r].filter(x=>x[1]&&!/^(По запросу|Уточнить)$/.test(x[1])).map(x=>[tr(x[0]),tr(x[1])]);
+ return [['Страна производителя',CTRY[p.b]],['Тип',p.k],...r].filter(x=>x[1]&&!/^(По запросу|Уточнить)$/.test(x[1])).map(x=>[tr(x[0]),tr(x[1])]);
 }
 const specFt=p=>(SFT[p.id]&&SPEC[p.id]?SFT[p.id]:p.ft).filter(x=>!/Уточнить$|чашек в день/i.test(x)&&!(p.cat==='grinders'&&/^[^:]+: /.test(x))).map(tr);
-/* recommended load, cups a day: the catalogue figure, then LOAD (resellers' data; g-dual, m-se50, ast-st, lsm-v6 are estimates), then an estimate by the number of groups */
-const LOAD={'m-aurora':'50','m-iper':'30–50','hlf-1700':'100','hlf-2700':'150','hlf-3700':'200','hlf-5700':'250','g-dual':'250','m-se50':'20–80','ast-st':'80–300','lsm-v6':'300–600'};
-const GRP={1:[20,80],2:[80,300],3:[200,500],4:[300,600]};
+/* recommended load, cups a day: the catalogue figure, then LOADT, then an estimate by the number of groups (GRPL); consts are in js/app.js, the site has the same rules in loadV() */
 function load(p){
- if(p.cat==='snack'||p.cat==='grinders')return '';
+ if(['snack','grinders','smoothie'].includes(p.cat))return '';
  let v=p.cmax?(p.cmin>1?p.cmin+'–':'')+p.cmax:LOAD[p.id]||'',dep='';
  if(!v&&p.cat==='pro'){const g=(String((SPEC[p.id]||{})['Группы']||'').match(/\d/g)||[]).filter(x=>GRP[x]);if(g.length){v=GRP[g[0]][0]+'–'+GRP[g[g.length-1]][1];if(g.length>1)dep=t(', по числу групп')}}
  if(!v)return '';
  if(!v.includes('–'))v=t('до')+' '+v;
  return `<div class="ld"><span>${esc(t('Рекомендуемая нагрузка'))}</span><b>${esc((LANG==='ru'?`примерно ${v} чашек в день`:LANG==='hy'?`օրական մոտ ${v} բաժակ`:`about ${v} cups a day`)+dep)}</b></div>`;
 }
-/* add-ons that can go with a machine: catalogue accessories, matched by brand, model ("Совместимость" in the specs), milk and water supply */
-const ADDN={'a-cashless':'Оплата картой','wa-cardreader':'Оплата картой','a-coin':'Монетоприёмник','a-bill':'Купюроприёмник','a-fridge':'Холодильник для молока','wa-cooler35':'Холодильник для молока','wa-cooler25':'Холодильник для молока','a-filter':'Фильтр для воды','wa-filter':'Фильтр для воды','sc-brita':'Фильтр для воды','wa-cuprack-n':'Подогреватель чашек','wa-cupdisp':'Держатель стаканов','wa-syrup':'Подача сиропа','wa-station58':'Тумба под машину','wa-grounds':'Сброс жмыха под стол','wa-thermal':'Термос для кофе','sc-tabs':'Таблетки для чистки','sc-milk':'Чистка молочной системы','sc-desc':'Средство от накипи'};
-const WMFT={'w-950s':'950 S','w-1100s':'1100 S','w-1300s':'1300 S','w-1500sp':'1500 S+','w-5000sp':'5000 S+','w-9000sp':'9000 S+','w-elev10':'Elevation 10','w-peak50':'Peak 50','w-1500f':'1500 F','w-9000f':'9000 F','w-espnext':'espresso NEXT'};
+/* same rules as addonsOf() in js/app.js, change both. Add-ons that can go with a machine: catalogue accessories, matched by brand, model ("Совместимость" in the specs), milk and water supply */
 function addons(p){
- const u=SPEC[p.id]||{},fresh=p.milk!=='no'&&!/сухое|растворим/.test(p.milkNote)&&p.id!=='s-coolmix',plumb=/^Да/.test(u['Подключение к воде']||'')||!u['Бак для воды'];
+ const u=SPEC[p.id]||{},fresh=p.milk!=='no'&&!/сухое|растворим/.test(p.milkNote),plumb=/^Да/.test(u['Подключение к воде']||'')||!u['Бак для воды'];
  let l=[];
- if(p.cat==='snack'||p.cat==='vending')l=['a-cashless','a-coin','a-bill',...(p.cat==='vending'?['a-filter']:[])];
+ if(p.cat==='smoothie')l=['a-filter'];
+ else if(p.cat==='snack'||p.cat==='vending')l=['a-cashless','a-coin','a-bill',...(p.cat==='vending'?['a-filter']:[])];
  else if(WMFT[p.id]){
   const fits=id=>{const a=ALL.find(x=>x.id===id),f=a?a.ft.join(' | '):'';return !!a&&(id==='wa-filter'||/Совместимость/.test(f)?/все кофемашины/.test(f)||f.includes(WMFT[p.id]):true)};
   const one=(...ids)=>ids.find(fits)||'';
@@ -204,7 +202,7 @@ function addons(p){
 }
 const addRow=p=>{const l=addons(p);return l.length?`<div class="add"><h4>${esc(t('Можно добавить к машине'))}</h4><div${l.length===4?' class="n4"':''}>${l.map(x=>`<span><i>${x.a.img?`<img src="${B}${esc(x.a.img)}" alt="">`:'֏'}</i><span>${esc(x.n)}<small>${x.a.p?esc(t('от'))+' '+fmt(x.a.p)+' ֏':''}</small></span></span>`).join('')}</div></div>`:''};
 const specTable=r=>`<table class="spt">${r.map(x=>`<tr><td>${esc(x[0])}</td><td>${esc(x[1])}</td></tr>`).join('')}</table>`;
-const specCard=p=>`<article class="sc"><div class="top"><div class="im">${imgOf(p)}</div><div><div class="br">${esc(p.b)}</div><h3>${esc(tr(p.n))}</h3><ul>${specFt(p).slice(0,3).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${price(p)}</div></div>${load(p)}${specTable(specRows(p))}${addRow(p)}</article>`;
+const specCard=p=>`<article class="sc"><div class="top"><div class="im">${imgOf(p)}</div><div><div class="br">${esc(p.b)}</div><h3>${esc(tr(p.n))}</h3><ul>${specFt(p).slice(0,3).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${price(p)}${load(p)}</div></div>${specTable(specRows(p))}${addRow(p)}</article>`;
 /* small neighbouring groups share a slide (up to 6 cards), so a brand with one grinder does not get an almost empty page */
 const pack=gs=>gs.reduce((r,[g,a])=>{const l=r[r.length-1];if(l&&CATN[g]&&!MACH.includes(g)&&g!=='coffee'&&!MACH.includes(l[0])&&!l[0].startsWith('coffee')&&l[1].length+a.length<=6)r[r.length-1]=[l[0]+'+'+g,l[1].concat(a)];else r.push([g,a]);return r},[]);
 function grids(o){
@@ -239,7 +237,7 @@ function build(){
  fit();fitSpecs();if(document.fonts)document.fonts.ready.then(fitSpecs);
 }
 /* Latin file name: safe in every browser, mail and messenger */
-const FN={coffee:'Coffee',machines:'Automatic-coffee-machines',caps:'Capsule-machines',super:'Super-automatic-machines',pro:'Espresso-machines',vending:'Coffee-vending',snack:'Snack-vending',grinders:'Grinders',acc:'Accessories',chem:'Cleaning-products',catalog:'Coffee',equipment:'Equipment',shop:'Full-catalogue'};
+const FN={coffee:'Coffee',machines:'Automatic-coffee-machines',caps:'Capsule-machines',super:'Super-automatic-machines',smoothie:'Smoothie-machines',pro:'Espresso-machines',vending:'Coffee-vending',snack:'Snack-vending',grinders:'Grinders',acc:'Accessories',chem:'Cleaning-products',catalog:'Coffee',equipment:'Equipment',shop:'Full-catalogue'};
 function pdfName(){const s=SCOPE,i=s.indexOf('-'),r=s.slice(i+1),p=s.startsWith('p-')&&ALL.find(x=>x.id===r),b=s.startsWith('brand-')&&ALL.find(x=>bslug(x.b)===r);let n=FN[s]||(s.startsWith('c-')&&FN[r])||(p&&(LANG==='en'?tr(p.n):p.n))||(b&&b.b)||(s.startsWith('seg-')&&SEG[r]&&SEG[r][0][2])||FN.shop;
  if(FT.length&&IDS.length)n+=' '+FT.map(x=>/[^\x00-\x7f]/.test(x)&&D[x]?D[x][1]:x).join(' ');n=n.normalize('NFD').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'');return (/^Arahet/.test(n)?'':'Arahet-')+n+'-'+LANG+'.pdf'}
 let FNAME='';
@@ -314,7 +312,7 @@ Promise.all([gj(B+'content/catalog.json'),fetch(B+'js/app.js').then(r=>r.text())
  try{const a=js.indexOf('const EQ0=['),b=js.indexOf('].map(r=>({id:r[0]',a);if(a>=0&&b>a)EQ0=JSON.parse(js.slice(a+10,b+1).replace(/'/g,'"'))}catch(e){EQ0=[]}
  try{const m=js.match(/const EQIMG=(\{[^}]*\})/);if(m)EQIMG=JSON.parse(m[1].replace(/'/g,'"'))}catch(e){}
  const obj=n=>{try{const i=js.indexOf('const '+n+'={');if(i<0)return {};const a=i+n.length+7;let d=0,q=0,j=a;for(;j<js.length;j++){const c=js[j];if(q){if(c==='\\')j++;else if(c==='"')q=0}else if(c==='"')q=1;else if(c==='{')d++;else if(c==='}'&&!--d)break}return JSON.parse(js.slice(a,j+1))}catch(e){return {}}};
- SPEC=obj('USP');SKEYS=obj('UGK');SFT=obj('UFT');SAPP={};
+ SPEC=obj('USP');SKEYS=obj('UGK');SFT=obj('UFT');OVR=obj('OVR');CTRY=obj('CTRY');LOAD=obj('LOADT');GRP=obj('GRPL');ADDN=obj('ADDN');WMFT=obj('WMFT');SAPP={};
  {const g={};js.slice(js.indexOf('const APPG={'),js.indexOf('const APPM={')).replace(/^\s*(\w+):\{n:'([^']+)'/gm,(m,k,n)=>{g[k]=n});((js.match(/const APPM=\{([^}]*)\}/)||[])[1]||'').replace(/(\w+):\[([^\]]*)\]/g,(m,k,ids)=>{(ids.match(/[\w-]+/g)||[]).forEach(id=>{if(g[k])SAPP[id]=g[k]})})}
  norm(cat,EQ0,EQIMG);build();scopes();if(Q.get('dl')&&!window.KP_PREVIEW)makePdf();
 }).catch(()=>{document.getElementById('deck').innerHTML=`<p class="load">${esc(t('Не удалось загрузить каталог. Обновите страницу.'))}</p>`});
