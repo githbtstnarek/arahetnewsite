@@ -1388,3 +1388,4 @@ html:not(.mlm) .hd .nav>a.nsub:not(.ncta){font-weight:900!important;background:c
 html[lang=hy]:not(.mlm) .hd .nav>a.nsub:not(.ncta){padding:8px 9px!important}html.mlm .hd .nav.open>a.nsub{font-weight:900!important}
 .hd .nav .mlk small{text-transform:none}.hd .nav .ngh{text-transform:uppercase!important}
 .specs span,.specs b{min-width:0;overflow-wrap:anywhere}
+@media(max-width:820px){.sbx-steps section:not(:first-child)>p{padding-right:58px}}
