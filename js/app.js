@@ -653,7 +653,7 @@ const cmPick=(id,move)=>{CMS=id;const e=$('#cmc');if(!e)return;e.innerHTML=cmCar
  const c=CMC.find(x=>x[0]===id);if(c&&CMT&&c[1]!==CMT)cmType('');if(CMAP)CMAP.select(id,move);if(c)try{ev('coffee_map_country',{country:c[3]})}catch(_){}};
 const cmType=t=>{CMT=t;document.querySelectorAll('[data-cmt]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.cmt===t));if(CMAP)CMAP.type(t)};
 /* Страница подписки: сцена с кофемашиной грузится только здесь */
-const SSV='ab0cf385';const slMount=()=>{const c=$('#slgl');if(!c)return;const go=()=>{const x=$('#slgl');if(x)window.subScene(x,$('#slst'))};if(window.subScene)return go();if(!document.getElementById('slsc')){const s=document.createElement('script');s.id='slsc';s.src='js/sub-scene.js?v='+SSV;s.onload=go;document.head.appendChild(s)}};
+const SSV='669e434b';const slMount=()=>{const c=$('#slgl');if(!c)return;const go=()=>{const x=$('#slgl');if(x)window.subScene(x,$('#slst'))};if(window.subScene)return go();if(!document.getElementById('slsc')){const s=document.createElement('script');s.id='slsc';s.src='js/sub-scene.js?v='+SSV;s.onload=go;document.head.appendChild(s)}};
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-spb]');if(!b)return;const s=b.closest('[data-sph]');s.dataset.sph=b.dataset.spb;s.querySelectorAll('[data-spb]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.spb===b.dataset.spb))});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-slgo]');if(!b)return;const t=document.getElementById(b.dataset.slgo);if(t)t.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'center'})});
 const cmMount=()=>{CMAP=null;CMS='';CMT='';const st=$('.cms');if(!st)return;

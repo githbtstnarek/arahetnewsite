@@ -14,6 +14,10 @@ window.subScene = function (canvas, stage) {
 
   // Координаты в пикселях исходного фото 656×1192
   const PW = 656, PH = 1192;
+  // На телефоне машина стоит над заголовком: F — нижний край в первом и последнем шаге
+  const S = stage.querySelectorAll('.sbx-steps section'), ends = [S[0], S[S.length - 1]];
+  let F = [0, 0];
+  const fit = () => { F = ends.map(e => Math.min(80 + .4 * H, e ? e.firstElementChild.getBoundingClientRect().top - e.getBoundingClientRect().top - 10 : 1e4)); };
   const frames = (W, H) => W >= 820 ? [
     { s: .8 * H / PH, px: 328, x: .725 * W, py: PH, y: .93 * H, b: 1, o: 0 },
     { s: H / 500, px: 36, x: .5 * W, py: 135, y: .5 * H, b: 1, o: 0 },
@@ -21,11 +25,11 @@ window.subScene = function (canvas, stage) {
     { s: H / 540, px: 36, x: .5 * W, py: 925, y: .53 * H, b: 0, o: 0 },
     { s: .8 * H / PH, px: 328, x: .725 * W, py: PH, y: .93 * H, b: .7, o: 1 }
   ] : [
-    { s: .4 * H / PH, px: 328, x: .5 * W, py: PH, y: 80 + .4 * H, b: 1, o: 0 },
+    { s: (F[0] - 76) / PH, px: 328, x: .5 * W, py: PH, y: F[0], b: 1, o: 0 },
     { s: W / 350, px: 182, x: .5 * W, py: 140, y: .34 * H, b: 1, o: 0 },
     { s: W / 400, px: 328, x: .5 * W, py: 480, y: .35 * H, b: 0, o: 0 },
     { s: Math.min(W / 370, H / 760), px: 328, x: .5 * W, py: 940, y: .36 * H, b: 0, o: 0 },
-    { s: .4 * H / PH, px: 328, x: .5 * W, py: PH, y: 80 + .4 * H, b: .7, o: 1 }
+    { s: (F[1] - 76) / PH, px: 328, x: .5 * W, py: PH, y: F[1], b: .7, o: 1 }
   ];
   // Названия напитков на экране машины: на языке сайта, на фото они стёрты
   const MENU = {
@@ -44,8 +48,8 @@ window.subScene = function (canvas, stage) {
   };
   const ease = (t) => t * t * (3 - 2 * t);
   let W = 0, H = 0, D = 1, seen = true, cur = null, pour = 0, last = 0, mx = 0, my = 0, sx = 0, sy = 0;
-  const size = () => { W = canvas.clientWidth; H = canvas.clientHeight; D = Math.min(devicePixelRatio || 1, 2); canvas.width = W * D; canvas.height = H * D; cur = null; };
-  const ro = new ResizeObserver(size); ro.observe(canvas); size();
+  const size = () => { W = canvas.clientWidth; H = canvas.clientHeight; D = Math.min(devicePixelRatio || 1, 2); canvas.width = W * D; canvas.height = H * D; cur = null; fit(); };
+  const ro = new ResizeObserver(size); ro.observe(canvas); ends.forEach(e => e && [...e.children].forEach(n => ro.observe(n))); size();
   const io = new IntersectionObserver((e) => { seen = e[0].isIntersecting; }); io.observe(canvas);
   const move = (e) => { if (e.pointerType === 'mouse') { mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; } };
   if (!still) addEventListener('pointermove', move);
