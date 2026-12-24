@@ -8,7 +8,7 @@ When the site moves to its own domain, change SITE here and in tools/prerender.j
 import hashlib,re,json
 SITE='https://githbtstnarek.github.io/arahetnewsite/'
 h=lambda f:hashlib.md5(open(f,'rb').read()).hexdigest()[:8]
-a=open('js/app.js').read();a=re.sub(r"const SITE='[^']*';","const SITE='%s';"%SITE,a,count=1);a=re.sub(r"const CMV='[^']*';","const CMV='%s';"%h('js/coffee-map.js'),a,count=1);a=re.sub(r"const ENV='[^']*';","const ENV='%s';"%hashlib.md5(b''.join(open('content/encyclopedia/%s.json'%l,'rb').read() for l in ['ru','hy','en'])).hexdigest()[:8],a,count=1);open('js/app.js','w').write(a)
+a=open('js/app.js').read();a=re.sub(r"const SITE='[^']*';","const SITE='%s';"%SITE,a,count=1);a=re.sub(r"const CMV='[^']*';","const CMV='%s';"%h('js/coffee-map.js'),a,count=1);a=re.sub(r"const ENV='[^']*';","const ENV='%s';"%hashlib.md5(b''.join(open('content/encyclopedia/%s.json'%l,'rb').read() for l in ['ru','hy','en'])).hexdigest()[:8],a,count=1);a=re.sub(r"const SSV='[^']*';","const SSV='%s';"%h('js/sub-scene.js'),a,count=1);open('js/app.js','w').write(a)
 s=open('index.html').read()
 s=re.sub(r'href="css/site\.css(\?v=[^"]*)?"','href="css/site.css?v=%s"'%h('css/site.css'),s)
 s=re.sub(r"js/app\.js\?v=[^'\"\s]*'","js/app.js?v=%s'"%h('js/app.js'),s)
