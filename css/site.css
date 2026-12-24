@@ -1408,3 +1408,12 @@ input,textarea,select,button,code,.mls,svg text{font-family:var(--sf)}
 @media(max-width:374px){.tabbar a,html[lang=hy] .tabbar a{font-size:11px;letter-spacing:-.3px}}
 @media(min-width:1440px){html:not([lang=hy]):not(.mlm) .hd .nav>a:not(.ncta),html:not([lang=hy]):not(.mlm) .hd .nav .nddb{font-size:13.5px!important}}
 @media(max-width:339px){.tabbar a{font-size:10.5px!important}}
+/* подбор, шаг 4: «Подписаться на кофе» выделена до нажатия, выбранная залита целиком */
+.pkopt[data-pk="mode|rent"]{background:#FFF0E8;border:2px solid #C2410C;color:#C2410C;font-weight:800}
+.pkopt[data-pk="mode|rent"] i{border-color:#C2410C;background:#fff}
+.pkopt[data-pk="mode|rent"][aria-checked=true]{background:#C2410C;color:#fff}
+.pkopt[data-pk="mode|rent"][aria-checked=true] i{background:#fff;border-color:#fff;color:#C2410C}
+html.isdark .pkopt[data-pk="mode|rent"]:not([aria-checked=true]){background:#3A2418;border-color:#FF9A5C;color:#FF9A5C}
+html.isdark .pkopt[data-pk="mode|rent"]:not([aria-checked=true]) i{background:none;border-color:#FF9A5C}
+.pko:has([aria-checked=true]) .pkopt[data-pk="mode|rent"]:not([aria-checked=true]),html.isdark .pko:has([aria-checked=true]) .pkopt[data-pk="mode|rent"]:not([aria-checked=true]){background:var(--card);border:1px solid var(--ln)}
+@media(max-width:1100px){.pkb~p.sm{padding-right:72px}}
