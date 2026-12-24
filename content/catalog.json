@@ -1,47 +1,6 @@
 {
  "products": [
   {
-   "id": "c-tusker",
-   "cat": "coffee",
-   "brand": "Arahet",
-   "name": "Arahet Tusker",
-   "type": "Зерно",
-   "specs": [
-    "Состав: купаж 80/20",
-    "Производитель: Arahet National Coffee Company"
-   ],
-   "price": 9500,
-   "unit": "кг",
-   "img": "",
-   "pu": [
-    "office",
-    "cafe",
-    "hotel",
-    "hospital",
-    "gas"
-   ]
-  },
-  {
-   "id": "c-ivory",
-   "cat": "coffee",
-   "brand": "Arahet",
-   "name": "Arahet Ivory",
-   "type": "Зерно",
-   "specs": [
-    "Состав: 100% арабика",
-    "Производитель: Arahet National Coffee Company"
-   ],
-   "price": 10000,
-   "unit": "кг",
-   "img": "",
-   "pu": [
-    "office",
-    "cafe",
-    "hotel",
-    "hospital"
-   ]
-  },
-  {
    "id": "c-pellini-assoluto",
    "cat": "coffee",
    "brand": "Pellini",
@@ -105,25 +64,6 @@
     "hotel",
     "hospital",
     "gas"
-   ]
-  },
-  {
-   "id": "c-milano-silver",
-   "cat": "coffee",
-   "brand": "Caffè Milano",
-   "name": "Caffè Milano Silver Label",
-   "type": "Зерно",
-   "specs": [
-    "Состав: 100% арабика (Бразилия, Гватемала, Индия, Мексика)",
-    "Формат: кофе в зёрнах"
-   ],
-   "price": 11000,
-   "unit": "кг",
-   "img": "img/c-milano-silver.webp",
-   "pu": [
-    "office",
-    "cafe",
-    "hotel"
    ]
   },
   {
@@ -277,44 +217,6 @@
    "img": "img/c-najjar-caps.webp",
    "pu": [
     "office",
-    "hotel"
-   ]
-  },
-  {
-   "id": "c-pellini-virtuosa",
-   "cat": "coffee",
-   "brand": "Pellini",
-   "name": "Pellini Virtuosa",
-   "type": "Зерно",
-   "specs": [
-    "Кофе в зёрнах",
-    "Цена за 1 кг"
-   ],
-   "price": 13000,
-   "unit": "кг",
-   "img": "img/c-pellini-virtuosa.webp",
-   "pu": [
-    "office",
-    "cafe",
-    "hotel"
-   ]
-  },
-  {
-   "id": "c-pellini-intrepida",
-   "cat": "coffee",
-   "brand": "Pellini",
-   "name": "Pellini Intrepida",
-   "type": "Зерно",
-   "specs": [
-    "Кофе в зёрнах",
-    "Цена за 1 кг"
-   ],
-   "price": 12500,
-   "unit": "кг",
-   "img": "img/c-pellini-intrepida.webp",
-   "pu": [
-    "office",
-    "cafe",
     "hotel"
    ]
   },
@@ -4115,9 +4017,7 @@
   "VMware",
   "Yandex",
   "P&G",
-  "Bana",
   "Shell",
-  "Freedom24",
   "VOLO"
  ]
 }

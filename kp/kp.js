@@ -98,7 +98,7 @@ const T={
  'Не удалось загрузить каталог. Обновите страницу.':['Չհաջողվեց բեռնել կատալոգը։ Թարմացրեք էջը։','Could not load the catalogue. Please reload the page.']
 };
 const t=s=>LANG==='ru'?s:(T[s]?T[s][LI()]:tr(s));
-function tr(s){if(!s||LANG==='ru')return s;const k=String(s).replace(/\u00a0/g,' ').trim();if(T[k])return T[k][LI()];const v=D[k];return v&&v[LI()]?v[LI()]:s}
+function tr(s){if(!s||LANG==='ru')return s;const k=String(s).replace(/\u00a0/g,' ').trim();const m=k.match(/^(до|от) (.+֏)$/);if(m)return LI()?(m[1]==='до'?'up to ':'from ')+m[2]:m[1]==='до'?'մինչև '+m[2]:m[2]+'-ից';if(T[k])return T[k][LI()];const v=D[k];return v&&v[LI()]?v[LI()]:s}
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fmt=n=>{const s=Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,LANG==='en'?',':'\u00a0');return s};
 
@@ -122,7 +122,7 @@ function norm(SRC,EQ0,EQIMG){
   o.t=acc?'ac':/Капсульн/.test(k)?'cp':/рожков/.test(k)?'pf':/Снеков/.test(k)?'sn':cat==='vending'?'vd':'sa';
   if(o.t==='sn')o.cat='snack';if(o.t==='cp'&&o.cat==='machines')o.cat='caps';if(o.cat==='acc'&&/Средство для ухода/.test(k))o.cat='chem';
   if(o.b==='Gaggia Milano')o.b='Gaggia';return o});
- const gr=(EQ0||[]).filter(r=>r[1]==='grinders').map(r=>({id:r[0],cat:'grinders',b:r[2]==='Gaggia Milano'?'Gaggia':r[2],n:(r[3].startsWith(r[2])?'':r[2]+' ')+r[3],k:r[4],ft:[r[7]].concat((r[8]||[]).map(x=>x[0]+': '+x[1])),p:0,w:'',img:EQIMG&&EQIMG[r[0]]||'',pu:['cafe','hotel']}));
+ const gr=(EQ0||[]).filter(r=>r[1]==='grinders').map(r=>({id:r[0],cat:'grinders',b:r[2]==='Gaggia Milano'?'Gaggia':r[2],n:(r[3].startsWith(r[2])?'':r[2]+' ')+r[3],k:r[4],ft:[r[7]].concat((r[8]||[]).map(x=>x[0]+': '+x[1])),p:r[9]||0,w:'',img:EQIMG&&EQIMG[r[0]]||'',pu:['cafe','hotel']}));
  ALL=it.concat(gr);
 }
 const SUBC='Итальянский и собственный кофе Arahet с доставкой по Еревану. Подберём сорт под ваших гостей и вашу машину.',SUBE='Кофемашины, суперавтоматы и вендинг. Поставим, настроим, обучим и будем обслуживать.';
