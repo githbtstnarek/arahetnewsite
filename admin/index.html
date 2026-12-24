@@ -178,7 +178,11 @@ let REPO={},PUB={},W=null,VIEW='site',LOADED=false;
 const keyOf=k=>JSON.stringify(k==='texts'?{items:Object.values(W.texts).sort((a,b)=>a.orig<b.orig?-1:1)}:W[k]);
 function pubOf(k){if(k==='catalog')return PUB.catalog||REPO.catalog;if(k==='texts'){const o={};((PUB.texts&&PUB.texts.items)||[]).forEach(t=>o[t.orig]=t);return o}return Object.assign({contacts:clone(DEF_CONTACTS)},PUB.settings||{})}
 function changed(){return ['catalog','texts','settings'].filter(k=>JSON.stringify(k==='texts'?{items:Object.values(pubOf('texts')).sort((a,b)=>a.orig<b.orig?-1:1)}:pubOf(k))!==keyOf(k))}
-function saveDraft(){try{localStorage.setItem('arahet-editor-draft',JSON.stringify({at:Date.now(),W}))}catch(e){}}
+// BASE: fingerprint of the live version each part of W was made from. A draft made from an older version never replaces a newer one silently.
+let BASE={},STALE=null;const KEYS=['catalog','texts','settings'],KN={catalog:'товары и баннеры',texts:'тексты',settings:'контакты'};
+const sig=k=>{const t=JSON.stringify(pubOf(k))||'';let h=5381;for(let i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))>>>0;return h+'.'+t.length};
+const setBase=()=>KEYS.forEach(k=>BASE[k]=sig(k));
+function saveDraft(){try{localStorage.setItem('arahet-editor-draft',JSON.stringify({at:Date.now(),W,B:BASE}))}catch(e){}}
 let refreshT=0;function touch(full){saveDraft();updStatus();clearTimeout(refreshT);refreshT=setTimeout(()=>refreshPreview(),full?50:700)}
 
 async function load(){
@@ -189,10 +193,17 @@ async function load(){
  W={catalog:clone(pubOf('catalog')),texts:clone(pubOf('texts')),settings:clone(pubOf('settings'))};
  if(!W.settings.contacts)W.settings.contacts=clone(DEF_CONTACTS);
  let d=null;try{d=JSON.parse(localStorage.getItem('arahet-editor-draft'))}catch(e){}
- if(d&&d.W&&d.W.catalog){const keep=W;W=d.W;if(changed().length){toast('Восстановлены ваши неопубликованные изменения',3500)}else W=keep}
+ setBase();STALE=null;
+ if(d&&d.W&&d.W.catalog){const live=W;W=Object.assign({},live,d.W);const c=changed(),old=c.filter(k=>!d.B||d.B[k]!==BASE[k]);
+  KEYS.forEach(k=>{if(!c.includes(k)||old.includes(k))W[k]=live[k]});
+  if(old.length){STALE={at:d.at,W:d.W,B:d.B||{},keys:old};try{localStorage.setItem('arahet-editor-draft-old',JSON.stringify(d))}catch(e){}if(c.length>old.length)saveDraft();else localStorage.removeItem('arahet-editor-draft')}
+  if(c.length>old.length)toast('Восстановлены ваши неопубликованные изменения',3500)}
  LOADED=true}
 function allTexts(){const ix={},out=REPO.texts.map((t,i)=>{ix[t.orig]=i;return t});Object.values(W.texts).forEach(t=>{if(ix[t.orig]!==undefined)out[ix[t.orig]]=t;else out.push(t)});return out}
 function draftForPreview(){const st=clone(REPO.settings||{});st.tracking={};st.contacts=W.settings.contacts;return{catalog:W.catalog,texts:allTexts(),settings:st}}
+
+function staleAsk(){if(!STALE)return;const d=STALE;STALE=null;const when=d.at?' от '+new Date(d.at).toLocaleDateString('ru-RU',{day:'numeric',month:'long'}):'';
+ ask('Найден старый черновик'+when,'В нём '+d.keys.map(k=>KN[k]).join(', ')+'. После него сайт уже обновили. Если опубликовать черновик, новые цены, фото и тексты могут пропасть.','Работать с версией сайта',()=>{},'Открыть черновик',()=>{d.keys.forEach(k=>{W[k]=d.W[k];BASE[k]=d.B[k]||'old'});saveDraft();updStatus();go(VIEW);toast('Открыт старый черновик. Сайт пока не изменился',4000)})}
 
 /* ---------- shell ---------- */
 const IC={vis:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 9v11"/>',price:'<path d="M20 12l-8 8-8-8V4h8z"/><circle cx="8.5" cy="8.5" r="1.5"/>',site:'<path d="M3 5h18v12H3zM8 21h8M12 17v4"/>',prod:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',ban:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 15l5-5 4 4 3-3 6 6"/>',txt:'<path d="M5 6h14M5 12h14M5 18h9"/>',con:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z"/>',his:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2"/>'};
@@ -202,8 +213,8 @@ function shell(){
  <button class="btn sm" id="undo" hidden>Отменить</button><a class="btn sm" href="${SITE}" target="_blank" rel="noopener">Открыть сайт</a><button class="btn pri" id="pub" disabled>Опубликовать</button></header>
  <div class="app"><nav class="side" aria-label="Разделы">${NAV.map(([k,n])=>`<button class="nv" data-v="${k}"><svg viewBox="0 0 24 24">${IC[k]}</svg>${n}</button>`).join('')}<div class="foot">${esc(S&&S.email||'')}<br><a href="#" id="out">Выйти</a></div></nav><main id="main"></main></div>`;
  $$('.nv').forEach(b=>b.onclick=()=>go(b.dataset.v));$('#out').onclick=e=>{e.preventDefault();logout()};
- $('#pub').onclick=publish;$('#undo').onclick=()=>ask('Отменить все изменения?','Всё, что вы поменяли и ещё не опубликовали, вернётся как на сайте сейчас.','Отменить изменения',()=>{W={catalog:clone(pubOf('catalog')),texts:clone(pubOf('texts')),settings:clone(pubOf('settings'))};localStorage.removeItem('arahet-editor-draft');updStatus();go(VIEW);toast('Изменения отменены')});
- go('site');updStatus()}
+ $('#pub').onclick=()=>publish();$('#undo').onclick=()=>ask('Отменить все изменения?','Всё, что вы поменяли и ещё не опубликовали, вернётся как на сайте сейчас.','Отменить изменения',()=>{W={catalog:clone(pubOf('catalog')),texts:clone(pubOf('texts')),settings:clone(pubOf('settings'))};setBase();localStorage.removeItem('arahet-editor-draft');updStatus();go(VIEW);toast('Изменения отменены')});
+ go('site');updStatus();staleAsk()}
 function updStatus(){const c=changed(),n=c.length;const p=$('#pub'),s=$('#status'),u=$('#undo');if(!p)return;p.disabled=!n;u.hidden=!n;
  const last=['catalog','texts','settings'].map(k=>PUB['_'+k]).filter(Boolean).sort((a,b)=>a.updated_at<b.updated_at?1:-1)[0];
  s.innerHTML=n?`<b>Есть изменения, которые ещё не на сайте</b>`:last?`Всё опубликовано · ${new Date(last.updated_at).toLocaleString('ru-RU',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}`:'Всё как на сайте'}
@@ -412,18 +423,20 @@ async function vHis(m){m.innerHTML=`<div class="pg"><h1>История публ�
  catch(e){$('#hl').innerHTML='<span class="err">Не удалось загрузить историю</span>'}}
 
 /* ---------- publish ---------- */
-async function publish(){const c=changed();if(!c.length)return;const b=$('#pub');b.disabled=true;b.textContent='Публикую…';
+async function publish(force){const c=changed();if(!c.length)return;const b=$('#pub');b.disabled=true;b.textContent='Публикую…';
  const body=c.map(k=>({key:k,data:k==='texts'?{items:Object.values(W.texts)}:W[k]}));
- try{const rows=await api('/rest/v1/site_content?on_conflict=key',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=representation'},body:JSON.stringify(body)});
+ try{if(force!==true){const now=await api('/rest/v1/site_content?select=key,updated_at')||[],ua=k=>(now.find(r=>r.key===k)||{}).updated_at||'',old=c.filter(k=>BASE[k]!==sig(k)||ua(k)!==((PUB['_'+k]||{}).updated_at||''));
+   if(old.length){b.textContent='Опубликовать';b.disabled=false;ask('На сайте уже более новая версия','Пока вы редактировали, на сайте изменились '+old.map(k=>KN[k]).join(', ')+'. Если опубликовать сейчас, ваша версия заменит новую целиком. Чтобы начать с новой версии, нажмите «Отменить» вверху и обновите страницу.','Не публиковать',()=>{},'Всё равно заменить',()=>publish(true));return}}
+  const rows=await api('/rest/v1/site_content?on_conflict=key',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=representation'},body:JSON.stringify(body)});
   if(!rows||rows.length!==body.length)throw new Error('Сервер не подтвердил сохранение');
-  rows.forEach(r=>{PUB[r.key]=r.data;PUB['_'+r.key]=r});localStorage.removeItem('arahet-editor-draft');
+  rows.forEach(r=>{PUB[r.key]=r.data;PUB['_'+r.key]=r});c.forEach(k=>BASE[k]=sig(k));localStorage.removeItem('arahet-editor-draft');
   b.textContent='Опубликовать';updStatus();toast('Готово! Изменения уже на сайте',3500)}
  catch(e){console.error(e);b.textContent='Опубликовать';b.disabled=false;
   ask('Не получилось опубликовать',e.status===401||e.status===403?'Похоже, вход устарел или у этой учётной записи нет прав. Выйдите и войдите снова.':'Проверьте интернет и попробуйте ещё раз. Ваши изменения сохранены в черновике.','Понятно',null)}}
 
 /* ---------- confirm dialog ---------- */
-function ask(t,txt,okL,ok){const md=document.createElement('div');md.className='md';md.innerHTML=`<div class="mdb" role="alertdialog" aria-modal="true" style="max-width:420px"><h3>${esc(t)}</h3><p class="mu">${txt}</p><div class="row" style="margin-top:16px"><button class="btn pri" data-ok>${esc(okL)}</button>${ok?'<button class="btn" data-no>Отмена</button>':''}</div></div>`;document.body.appendChild(md);
- const cl=()=>md.remove();$('[data-ok]',md).onclick=()=>{cl();ok&&ok()};const n=$('[data-no]',md);if(n)n.onclick=cl;md.onclick=e=>{if(e.target===md)cl()};$('[data-ok]',md).focus()}
+function ask(t,txt,okL,ok,noL,no){const md=document.createElement('div');md.className='md';md.innerHTML=`<div class="mdb" role="alertdialog" aria-modal="true" style="max-width:420px"><h3>${esc(t)}</h3><p class="mu">${txt}</p><div class="row" style="margin-top:16px"><button class="btn pri" data-ok>${esc(okL)}</button>${ok?'<button class="btn" data-no>'+esc(noL||'Отмена')+'</button>':''}</div></div>`;document.body.appendChild(md);
+ const cl=()=>md.remove();$('[data-ok]',md).onclick=()=>{cl();ok&&ok()};const n=$('[data-no]',md);if(n)n.onclick=()=>{cl();no&&no()};md.onclick=e=>{if(e.target===md)cl()};$('[data-ok]',md).focus()}
 
 /* ---------- login + boot ---------- */
 function login(msg){$('#root').innerHTML=`<form class="card login" id="lf"><h1>Редактор сайта</h1><p class="mu sm" style="margin:-2px 0 18px">Arahet · вход тем же паролем, что и в CRM</p><input class="f" name="e" type="email" autocomplete="username" placeholder="Почта" required><input class="f" name="p" type="password" autocomplete="current-password" placeholder="Пароль" required><button class="btn pri" style="width:100%;margin-top:6px">Войти</button><p id="le" class="err sm" role="alert">${esc(msg||'')}</p></form>`;
