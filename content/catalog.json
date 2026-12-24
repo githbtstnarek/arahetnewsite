@@ -3079,7 +3079,7 @@
    "service": "staff",
    "card": "no",
    "cash": "no",
-   "img": "",
+   "img": "img/m-se50.webp",
    "pu": [
     "cafe",
     "hotel"
@@ -3723,7 +3723,8 @@
    "pu": [
     "cafe",
     "hotel"
-   ]
+   ],
+   "img": "img/ast-ab200.webp"
   },
   {
    "id": "ast-plus4you",
@@ -3764,7 +3765,8 @@
    "pu": [
     "cafe",
     "hotel"
-   ]
+   ],
+   "img": "img/ast-hollywood.webp"
   },
   {
    "id": "ast-core600",
@@ -3847,7 +3849,8 @@
    "pu": [
     "cafe",
     "hotel"
-   ]
+   ],
+   "img": "img/ast-mira.webp"
   },
   {
    "id": "ast-tanya",

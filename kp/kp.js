@@ -42,55 +42,38 @@ const T={
  'Как выбрать кофе':['Ինչպես ընտրել սուրճը','How to choose coffee'],
  'Простыми словами: что подходит именно вам':['Պարզ բառերով՝ ինչն է հարմար հենց ձեզ','In plain words: what suits you'],
  'Кофе в зёрнах':['Սուրճ հատիկով','Coffee beans'],'Молотый кофе':['Աղացած սուրճ','Ground coffee'],'Кофе в капсулах':['Սուրճ պատիճներով','Coffee capsules'],
- 'Машина сама мелет зёрна перед каждой чашкой. Самый свежий вкус и самая низкая цена за чашку.':['Մեքենան ինքն է աղում հատիկները յուրաքանչյուր բաժակից առաջ։ Ամենաթարմ համը և բաժակի ամենացածր գինը։','The machine grinds the beans right before each cup. The freshest taste and the lowest price per cup.'],
- 'Уже смолот. Для рожковой машины, турки или гейзерной кофеварки.':['Արդեն աղացած է։ Եղջյուրավոր մեքենայի, ջեզվեի կամ մոկա սրճեփի համար։','Already ground. For espresso machines with a portafilter, a cezve or a moka pot.'],
- 'Порция кофе в капсуле: вставили, нажали кнопку. Ничего не нужно настраивать и чистить.':['Սուրճի չափաբաժինը պատիճում է՝ տեղադրեցիք, սեղմեցիք կոճակը։ Ոչինչ կարգավորել կամ մաքրել պետք չէ։','A portion of coffee in a capsule: insert it and press the button. Nothing to adjust or clean.'],
- 'Для автоматической кофемашины':['Ավտոմատ սրճեքենայի համար','For an automatic machine'],'Для рожковой машины и турки':['Եղջյուրավոր մեքենայի և ջեզվեի համար','For espresso machines and cezve'],'Для капсульной машины':['Պատիճային մեքենայի համար','For a capsule machine'],
+ 
+ 
+ 
+ 
  'Арабика':['Արաբիկա','Arabica'],'Робуста':['Ռոբուստա','Robusta'],
- '<b>Арабика</b> — мягкий, ароматный вкус с лёгкой кислинкой. <b>Робуста</b> — крепче, горчит сильнее, даёт густую пенку. Купаж смешивает их: так получают и аромат, и крепость.':['<b>Արաբիկա</b>՝ մեղմ, բուրավետ համ թեթև թթվությամբ։ <b>Ռոբուստա</b>՝ ավելի թունդ, ավելի դառը, տալիս է խիտ փրփուր։ Կուպաժը խառնում է դրանք՝ ստանալով և՛ բույր, և՛ թնդություն։','<b>Arabica</b> tastes soft and aromatic with a light acidity. <b>Robusta</b> is stronger and more bitter and gives a thick crema. A blend mixes both for aroma and strength.'],
+ 
  'Какое оборудование бывает':['Ինչ սարքավորումներ կան','Types of equipment'],
  'Простыми словами: чем отличаются машины':['Պարզ բառերով՝ ինչով են տարբերվում մեքենաները','In plain words: how the machines differ'],
  'Автоматическая кофемашина':['Ավտոմատ սրճեքենա','Automatic coffee machine'],
- 'Мелет зёрна и готовит кофе одной кнопкой. Подходит для офиса.':['Աղում է հատիկները և պատրաստում սուրճը մեկ կոճակով։ Հարմար է գրասենյակի համար։','Grinds beans and makes coffee at one touch. Good for offices.'],
- 'Суперавтомат и вендинг':['Սուպերավտոմատ և վենդինգ','Super-automatic and vending'],
- 'Большой экран, много напитков, свежее молоко. Гость платит картой у аппарата.':['Մեծ էկրան, շատ ըմպելիքներ, թարմ կաթ։ Հյուրը վճարում է քարտով սարքի մոտ։','Big touch screen, many drinks, fresh milk. Guests pay by card at the machine.'],
+ 
+ 
+ 
  'Рожковая машина':['Եղջյուրավոր մեքենա','Espresso machine'],
- 'Классическая машина для кафе. За ней работает бариста.':['Դասական մեքենա սրճարանի համար։ Դրա հետ աշխատում է բարիստան։','The classic café machine. A barista operates it.'],
+ 
  'Капсульная машина':['Պատիճային մեքենա','Capsule machine'],
- 'Маленькая и простая: капсула, кнопка, чашка.':['Փոքր և պարզ՝ պատիճ, կոճակ, բաժակ։','Small and simple: capsule, button, cup.'],
- 'Офис до 60 человек':['Գրասենյակ մինչև 60 հոգի','Office up to 60 people'],'Холл, АЗС, больница, офис':['Սրահ, լցակայան, հիվանդանոց, գրասենյակ','Lobby, petrol station, hospital, office'],'Кафе, ресторан, отель':['Սրճարան, ռեստորան, հյուրանոց','Café, restaurant, hotel'],'Кабинет, переговорная':['Աշխատասենյակ, բանակցությունների սենյակ','Private office, meeting room'],
- 'Не знаете, что выбрать? Скажите, сколько людей пьют кофе в день, и мы подберём машину и кофе под этот объём.':['Չգիտե՞ք ինչ ընտրել։ Ասեք, թե օրական քանի մարդ է սուրճ խմում, և մենք կընտրենք մեքենան ու սուրճը այդ ծավալի համար։','Not sure what to choose? Tell us how many people drink coffee per day and we will match the machine and coffee to that volume.'],
- 'Каталог':['Կատալոգ','Catalogue'],
+ 
+ 
+ 
+ 'Приложение':['Հավելված','App'],'Каталог':['Կատալոգ','Catalogue'],
  'Цена по запросу':['Գինը՝ հարցումով','Price on request'],'от':['սկսած','from'],'за кг':['1 կգ','per kg'],'за упаковку':['տուփը','per pack'],
- 'Кофемашина у вас — вы платите только за кофе':['Սրճեքենան ձեզ մոտ է՝ վճարում եք միայն սուրճի համար','The machine stays with you, you pay only for coffee'],
- 'Подписка на кофе':['Սուրճի բաժանորդագրություն','Coffee subscription'],
- 'кг кофе в месяц':['կգ սուրճ ամսական','kg of coffee per month'],
- 'Заказываете кофе от 3 кг в месяц — мы ставим кофемашину уровня Saeco Lirika, привозим кофе и обслуживаем машину.':['Պատվիրում եք ամսական 3 կգ-ից սուրճ՝ մենք տեղադրում ենք Saeco Lirika մակարդակի սրճեքենա, բերում ենք սուրճը և սպասարկում մեքենան։','Order from 3 kg of coffee a month and we install a Saeco Lirika-class machine, deliver the coffee and service the machine.'],
- 'Цена кофе по подписке':['Սուրճի գինը բաժանորդագրությամբ','Coffee price on subscription'],
- 'Пример: 3 кг × 14 000 ֏ = <b>42 000 ֏ в месяц</b>. Это около 420 чашек эспрессо (7 г на чашку), то есть примерно 20 чашек в рабочий день.':['Օրինակ՝ 3 կգ × 14 000 ֏ = <b>42 000 ֏ ամսական</b>։ Դա մոտ 420 բաժակ էսպրեսո է (7 գ մեկ բաժակին), այսինքն՝ մոտ 20 բաժակ աշխատանքային օրում։','Example: 3 kg × 14,000 ֏ = <b>42,000 ֏ a month</b>. That is about 420 espressos (7 g per cup), roughly 20 cups per working day.'],
- 'Чем больше машина, тем больше минимальный заказ':['Որքան մեծ է մեքենան, այնքան մեծ է նվազագույն պատվերը','The bigger the machine, the higher the minimum order'],
- 'Минимум кофе в месяц':['Նվազագույն սուրճ ամսական','Minimum coffee per month'],
- 'Ориентир. Точный объём, модель и график доставки менеджер фиксирует в договоре.':['Ուղենիշ է։ Ճշգրիտ ծավալը, մոդելը և առաքման գրաֆիկը մենեջերը ամրագրում է պայմանագրում։','Guide only. The manager fixes the exact volume, model and delivery schedule in the contract.'],
  'кг':['կգ','kg'],
- 'Как мы работаем':['Ինչպես ենք աշխատում','How we work'],
- 'От первой чашки на дегустации до регулярной доставки':['Համտեսի առաջին բաժակից մինչև կանոնավոր առաքում','From the first tasting cup to regular delivery'],
- 'Дегустация':['Համտես','Tasting'],'Подбор':['Ընտրություն','Selection'],'Установка':['Տեղադրում','Installation'],'Сервис':['Սպասարկում','Service'],
- 'Приходите в шоурум: попробуйте кофе и посмотрите машины вживую.':['Եկեք ցուցասրահ՝ փորձեք սուրճը և տեսեք մեքենաները կենդանի։','Visit the showroom: taste the coffee and see the machines in person.'],
- 'Считаем, сколько чашек в день вам нужно, и подбираем машину и кофе.':['Հաշվում ենք, թե օրական քանի բաժակ է ձեզ պետք, և ընտրում մեքենան ու սուրճը։','We count how many cups a day you need and match the machine and coffee.'],
- 'Привозим, подключаем, настраиваем вкус и обучаем сотрудников.':['Բերում ենք, միացնում, կարգավորում համը և ուսուցանում աշխատակիցներին։','We deliver, connect, tune the taste and train your staff.'],
- 'Привозим кофе по графику, чистим и ремонтируем машины.':['Բերում ենք սուրճը գրաֆիկով, մաքրում և վերանորոգում մեքենաները։','We deliver coffee on schedule, clean and repair the machines.'],
- 'Доставка по Еревану':['Առաքում Երևանում','Delivery in Yerevan'],'Официальный сервис':['Պաշտոնական սպասարկում','Official service'],'Шоурум':['Ցուցասրահ','Showroom'],
- 'Привозим кофе и расходники по графику, без отдельных заявок.':['Բերում ենք սուրճն ու ծախսանյութերը գրաֆիկով՝ առանց առանձին հայտերի։','We bring coffee and supplies on a schedule, without separate orders.'],
- 'Мы официальный представитель Gaggia, WMF, Saeco и Necta и ремонтируем машины этих брендов.':['Մենք Gaggia, WMF, Saeco և Necta բրենդների պաշտոնական ներկայացուցիչն ենք և վերանորոգում ենք այդ բրենդների մեքենաները։','We are the official representative of Gaggia, WMF, Saeco and Necta and repair machines of these brands.'],
- 'ул. Грачья Кочара 13, Пн–Пт 09:00–18:00. Покупка кофе и оборудования — в шоуруме.':['Հր. Քոչարի 13, Երկ–Ուրբ 09:00–18:00։ Սուրճի և սարքավորումների գնումը՝ ցուցասրահում։','13 H. Kochar St, Mon–Fri 09:00–18:00. Coffee and equipment are sold in the showroom.'],
  'Спасибо!':['Շնորհակալություն','Thank you!'],
  'Ответим на вопросы и подготовим точный расчёт под ваш объём.':['Կպատասխանենք հարցերին և կպատրաստենք ճշգրիտ հաշվարկ ձեր ծավալի համար։','We will answer your questions and prepare an exact quote for your volume.'],
  'Телефон':['Հեռախոս','Phone'],'Почта и сайт':['Էլ. փոստ և կայք','Email and website'],'Адрес':['Հասցե','Address'],
  'Ереван, ул. Грачья Кочара 13':['Երևան, Հր. Քոչարի 13','13 H. Kochar St, Yerevan'],'Пн–Пт 09:00–18:00':['Երկ–Ուրբ 09:00–18:00','Mon–Fri 09:00–18:00'],
  'Цены в драмах на дату презентации. Где цены нет, назовём её по запросу.':['Գները դրամով են՝ ներկայացման ամսաթվով։ Որտեղ գին չկա, կասենք հարցումով։','Prices in AMD as of the presentation date. Where no price is shown, we quote on request.'],
  'Кофе':['Սուրճ','Coffee'],'Оборудование':['Սարքավորումներ','Equipment'],
- 'Остальное':['Այլ','Other'],'стр.':['էջ','p.'],
- 'Подходит для':['Հարմար է','Suits'],'Характеристики':['Բնութագրեր','Specifications'],
+ 'стр.':['էջ','p.'],
+ 'Рекомендуемая нагрузка':['Առաջարկվող ծանրաբեռնվածություն','Recommended load'],', по числу групп':['՝ կախված խմբերի քանակից',', by number of groups'],
+ 'Можно добавить к машине':['Կարելի է ավելացնել մեքենային','Optional add-ons'],
+ 'Оплата картой':['Վճարում քարտով','Card payment'],'Монетоприёмник':['Մետաղադրամի ընդունիչ','Coin acceptor'],'Купюроприёмник':['Թղթադրամի ընդունիչ','Banknote reader'],'Холодильник для молока':['Կաթի սառնարան','Milk cooler'],'Фильтр для воды':['Ջրի ֆիլտր','Water filter'],'Подогреватель чашек':['Բաժակների տաքացուցիչ','Cup warmer'],'Держатель стаканов':['Բաժակների պահիչ','Paper cup holder'],'Подача сиропа':['Օշարակի մատուցում','Syrup station'],'Тумба под машину':['Պահարան մեքենայի տակ','Machine cabinet'],'Сброс жмыха под стол':['Մնացորդի հեռացում սեղանի տակ','Under-counter grounds bin'],'Термос для кофе':['Սուրճի թերմոս','Thermal container'],'Таблетки для чистки':['Մաքրող հաբեր','Cleaning tablets'],'Чистка молочной системы':['Կաթի համակարգի մաքրում','Milk system cleaner'],'Средство от накипи':['Նստվածքի դեմ միջոց','Descaler'],'Кофемолка':['Սրճաղաց','Grinder'],
+ 'Характеристики':['Բնութագրեր','Specifications'],
  'Чашек в день':['Բաժակ օրական','Cups per day'],'до':['մինչև','up to'],
  'Под ваш бизнес':['Ձեր բիզնեսի համար','For your business'],
  'В превью печать отключена. На сайте эта кнопка сохраняет PDF.':['Նախադիտման մեջ տպումն անջատված է։ Կայքում այս կոճակը պահպանում է PDF։','Printing is off in this preview. On the website this button saves a PDF.'],'Раздел':['Բաժին','Section'],'Весь кофе':['Ամբողջ սուրճը','All coffee'],'Всё оборудование':['Բոլոր սարքավորումները','All equipment'],'Весь каталог':['Ամբողջ կատալոգը','Whole catalogue'],'Для бизнеса':['Բիզնեսի համար','For business'],'Товар':['Ապրանք','Product'],
@@ -98,31 +81,34 @@ const T={
  'Не удалось загрузить каталог. Обновите страницу.':['Չհաջողվեց բեռնել կատալոգը։ Թարմացրեք էջը։','Could not load the catalogue. Please reload the page.']
 };
 const t=s=>LANG==='ru'?s:(T[s]?T[s][LI()]:tr(s));
-function tr(s){if(!s||LANG==='ru')return s;const k=String(s).replace(/\u00a0/g,' ').trim();const m=k.match(/^(до|от) (.+֏)$/);if(m)return LI()?(m[1]==='до'?'up to ':'from ')+m[2]:m[1]==='до'?'մինչև '+m[2]:m[2]+'-ից';if(T[k])return T[k][LI()];const v=D[k];return v&&v[LI()]?v[LI()]:s}
+function tr(s){if(!s||LANG==='ru')return s;const k=String(s).replace(/\u00a0/g,' ').trim();const m=k.match(/^(до|от) (.+֏)$/);if(m)return LI()?(m[1]==='до'?'up to ':'from ')+m[2]:m[1]==='до'?'մինչև '+m[2]:m[2]+'-ից';if(T[k])return T[k][LI()];const v=D[k];return v&&v[LI()]?v[LI()]:units(k)}
+/* "до 445 продуктов", "890×793×1830 мм": figures are translated by rule, as in js/app.js */
+const UNITS={'мм':['մմ','mm'],'мл':['մլ','ml'],'кг':['կգ','kg'],'г':['գ','g'],'кВт':['կՎտ','kW'],'Вт':['Վտ','W'],'В':['Վ','V'],'л':['լ','l'],'или':['կամ','or'],'продуктов':['ապրանք','items'],'до':['մինչև','up to'],'высота':['բարձրություն','height']};
+function units(k){const i=LI(),w=k.match(/[А-Яа-яЁё]+/g);if(!w||!/\d/.test(k)||w.some(x=>!UNITS[x]))return k;const r=k.replace(/[А-Яа-яЁё]+/g,x=>UNITS[x][i]);return i?r.replace(/(\d),(\d)/g,'$1.$2'):r}
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fmt=n=>{const s=Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,LANG==='en'?',':'\u00a0');return s};
 
-const CATN={coffee:'Кофе',machines:'Автоматические кофемашины',caps:'Капсульные кофемашины',super:'Суперавтоматы',pro:'Рожковые профессиональные кофемашины',vending:'Кофейные автоматы',snack:'Снековые автоматы',grinders:'Кофемолки',acc:'Аксессуары',chem:'Химия для кофемашин'};
-const CATN2={machines:['Ավտոմատ սրճեքենաներ','Automatic coffee machines'],caps:['Պատիճային սրճեքենաներ','Capsule coffee machines'],super:['Սուպերավտոմատներ','Super-automatic machines'],pro:['Մասնագիտական եղջյուրավոր սրճեքենաներ','Professional espresso machines'],vending:['Սուրճի ավտոմատներ','Coffee vending machines'],snack:['Սնեքի ավտոմատներ','Snack vending machines'],grinders:['Սրճաղացներ','Coffee grinders'],acc:['Աքսեսուարներ','Accessories'],chem:['Սրճեքենաների խնամքի միջոցներ','Cleaning products'],coffee:['Սուրճ','Coffee']};
+const CATN={coffee:'Кофе',machines:'Автоматические кофемашины',caps:'Капсульные кофемашины',super:'Суперавтоматы',smoothie:'Машины для смузи',pro:'Рожковые профессиональные кофемашины',vending:'Кофейные автоматы',snack:'Снековые автоматы',grinders:'Кофемолки',acc:'Аксессуары',chem:'Химия для кофемашин'};
+const CATN2={machines:['Ավտոմատ սրճեքենաներ','Automatic coffee machines'],caps:['Պատիճային սրճեքենաներ','Capsule coffee machines'],super:['Սուպերավտոմատներ','Super-automatic machines'],smoothie:['Սմուզիի մեքենաներ','Smoothie machines'],pro:['Մասնագիտական եղջյուրավոր սրճեքենաներ','Professional espresso machines'],vending:['Սուրճի ավտոմատներ','Coffee vending machines'],snack:['Սնեքի ավտոմատներ','Snack vending machines'],grinders:['Սրճաղացներ','Coffee grinders'],acc:['Աքսեսուարներ','Accessories'],chem:['Սրճեքենաների խնամքի միջոցներ','Cleaning products'],coffee:['Սուրճ','Coffee']};
 const catName=k=>LANG==='ru'?CATN[k]:(CATN2[k]?CATN2[k][LI()]:tr(CATN[k]));
-const EQORD=['machines','caps','super','pro','vending','snack','grinders','acc','chem'];
-const CIMG={coffee:B+'img/nb/sec-cafes.webp',equipment:B+'img/nb/hero.webp',machines:B+'img/m-royal.webp',caps:B+'img/m-smarty.webp',super:B+'img/w-1500sp.webp',pro:B+'img/lsm-2020.webp',vending:B+'img/v-concerto.webp',snack:B+'img/v-g8.webp',grinders:B+'img/lsm-sm97a.webp',acc:B+'img/sc-brita.webp',chem:B+'img/sc-tabs.webp',office:B+'img/nb/sec-offices.webp',cafe:B+'img/nb/sec-cafes.webp',hotel:B+'img/nb/sec-hotels.webp',inst:B+'img/nb/sec-institutions.webp',fuel:B+'img/nb/sec-fuel.webp',vend:B+'img/nb/sec-vending.webp',retail:B+'img/nb/sec-retail.webp'};
+const EQORD=['machines','caps','super','pro','smoothie','vending','snack','grinders','acc','chem'];
+const CIMG={coffee:B+'img/nb/sec-cafes.webp',equipment:B+'img/nb/hero.webp',machines:B+'img/m-royal.webp',caps:B+'img/m-smarty.webp',super:B+'img/w-1500sp.webp',smoothie:B+'img/s-coolmix.webp',pro:B+'img/lsm-2020.webp',vending:B+'img/v-concerto.webp',snack:B+'img/v-g8.webp',grinders:B+'img/lsm-sm97a.webp',acc:B+'img/sc-brita.webp',chem:B+'img/sc-tabs.webp',office:B+'img/nb/sec-offices.webp',cafe:B+'img/nb/sec-cafes.webp',hotel:B+'img/nb/sec-hotels.webp',inst:B+'img/nb/sec-institutions.webp',fuel:B+'img/nb/sec-fuel.webp',vend:B+'img/nb/sec-vending.webp',retail:B+'img/nb/sec-retail.webp'};
 const PUN={office:['Офис','Գրասենյակ','Office'],cafe:['Кафе или ресторан','Սրճարան կամ ռեստորան','Café or restaurant'],hotel:['Отель','Հյուրանոց','Hotel'],hospital:['Больница','Հիվանդանոց','Hospital'],gas:['АЗС','Լցակայան','Petrol station']};
 /* same ids, purposes and categories as SEGS in js/app.js: [names, purpose, categories] */
 const SEG={office:[['Офисы и бизнес-центры','Գրասենյակներ և բիզնես կենտրոններ','Offices and business centres'],'office',['machines','super']],cafe:[['Кафе, рестораны и бары','Սրճարաններ, ռեստորաններ և բարեր','Cafés, restaurants and bars'],'cafe',['pro','grinders','machines']],hotel:[['Отели','Հյուրանոցներ','Hotels'],'hotel',['machines','super','pro']],vend:[['Вендинг и самообслуживание','Վենդինգ և ինքնասպասարկում','Vending and self-service'],'',['vending','snack']],fuel:[['АЗС и магазины у дома','Լցակայաններ և խանութներ','Petrol stations and convenience stores'],'gas',['vending','super']],inst:[['Медицина, образование и производство','Բժշկություն, կրթություն և արտադրություն','Healthcare, education and industry'],'hospital',['vending','snack','super']],retail:[['Розница и дистрибуция','Մանրածախ և դիստրիբուցիա','Retail and distribution'],'',['coffee']]};
 const L3=()=>LANG==='ru'?0:LANG==='hy'?1:2;
 const bslug=n=>n.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
-const segN=k=>PUN[k]?PUN[k][L3()]:k;
 
 let ALL=[];
 function norm(SRC,EQ0,EQIMG){
- const CM={coffee:'coffee',auto:'machines',machines:'machines',super:'super',vending:'vending',acc:'acc'};
+ SRC.products.forEach(p=>{if(OVR[p.id])Object.assign(p,OVR[p.id])});
+ const CM={coffee:'coffee',smoothie:'smoothie',auto:'machines',machines:'machines',super:'super',vending:'vending',acc:'acc'};
  const it=SRC.products.map(p=>{const cat=p.type==='Профессиональная рожковая'?'pro':CM[p.cat],acc=cat==='acc',k=p.type==='Уточнить'?'Ливанский кофе':p.type;
-  const o={id:p.id,cat,b:acc&&!p.fb?'Arahet':p.brand,n:p.name,k,ft:(p.specs||[]).filter(x=>!/: Уточнить$/.test(x)&&!/^Цена за/.test(x)),p:p.price||0,w:p.unit,img:p.img||'',pu:p.pu||[],cmin:p.cupsMin||0,cmax:p.cupsMax||0,milk:p.milk||'',milkNote:p.milkNote||''};
+  const o={id:p.id,cat,b:acc&&!p.fb?'Arahet':p.brand,n:p.name,k,ft:(p.specs||[]).filter(x=>!/: Уточнить$/.test(x)&&!/^Цена за/.test(x)),p:p.price||0,w:p.unit,img:p.img||'',pu:p.pu||[],cmin:p.cupsMin||0,cmax:p.cupsMax||0,milk:p.milk||'',milkNote:p.milkNote||'',card:p.card||'',cash:p.cash||'',sp:{}};
   o.t=acc?'ac':/Капсульн/.test(k)?'cp':/рожков/.test(k)?'pf':/Снеков/.test(k)?'sn':cat==='vending'?'vd':'sa';
   if(o.t==='sn')o.cat='snack';if(o.t==='cp'&&o.cat==='machines')o.cat='caps';if(o.cat==='acc'&&/Средство для ухода/.test(k))o.cat='chem';
   if(o.b==='Gaggia Milano')o.b='Gaggia';return o});
- const gr=(EQ0||[]).filter(r=>r[1]==='grinders').map(r=>({id:r[0],cat:'grinders',b:r[2]==='Gaggia Milano'?'Gaggia':r[2],n:(r[3].startsWith(r[2])?'':r[2]+' ')+r[3],k:r[4],ft:[r[7]].concat((r[8]||[]).map(x=>x[0]+': '+x[1])),p:r[9]||0,w:'',img:EQIMG&&EQIMG[r[0]]||'',pu:['cafe','hotel']}));
+ const gr=(EQ0||[]).filter(r=>r[1]==='grinders').map(r=>({id:r[0],cat:'grinders',b:r[2]==='Gaggia Milano'?'Gaggia':r[2],n:(r[3].startsWith(r[2])?'':r[2]+' ')+r[3],k:r[4],ft:[r[7]].concat((r[8]||[]).map(x=>x[0]+': '+x[1])),p:r[9]||0,w:'',img:EQIMG&&EQIMG[r[0]]||'',pu:['cafe','hotel'],sp:Object.fromEntries(r[8]||[])}));
  ALL=it.concat(gr);
 }
 const SUBC='Итальянский и собственный кофе Arahet с доставкой по Еревану. Подберём сорт под ваших гостей и вашу машину.',SUBE='Кофемашины, суперавтоматы и вендинг. Поставим, настроим, обучим и будем обслуживать.';
@@ -162,93 +148,102 @@ const imgOf=p=>p.img?`<img src="${B}${esc(p.img)}" alt="" loading="eager">`:`<sp
 function feats(p,n){let f=p.ft.slice();if(p.cmax&&!f.some(x=>/чаш/i.test(x)))f.push(t('Чашек в день')+': '+(p.cmin?p.cmin+'–'+p.cmax:t('до')+' '+p.cmax));return f.slice(0,n).map(tr)}
 const card=(p,n)=>(n=(p.cat==='acc'||p.cat==='chem'||p.n.length>26)&&n<4?2:n,`<article class="pc"><div class="im">${imgOf(p)}</div><div class="tx"><div class="br">${esc(p.b)}</div><h3>${esc(tr(p.n))}</h3><div class="k">${esc(tr(p.k))}</div><ul>${feats(p,n).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${price(p)}</div></article>`);
 
+/* first page: title and the company facts together */
 function cover(o){
  const segline=FT.length&&IDS.length?`<div class="kpl" style="color:var(--mu)">${esc(t('Выбрано'))}: ${FT.map(x=>esc(tr(x))).join(' · ')}</div>`:'';
+ const own=o.kind==='one'||o.kind==='brand'||o.kind==='seg',h=own?o.title:o.kind==='coffee'||o.kind==='eq'||o.kind==='all'?t(o.title):catName(o.kind);
+ const yrs=new Date().getFullYear()-2003,num=(b,x)=>`<div class="num"><b>${b}</b><span>${esc(t(x))}</span></div>`;
+ const lg=['wmf.svg','saeco.png','gaggia.svg','necta.svg','lasanmarco.png','pellini.svg','kimbo.svg','caffemilano.svg','najjar.png'].map(f=>`<span><img src="${B}img/logos/${f}" alt=""></span>`).join('');
+ const cl=['vmware.svg','yandex.svg','pg.webp','shell.svg','freedom24.webp'].map(f=>`<span><img src="${B}img/clients/${f}" alt=""></span>`).join('');
  return slide('cov'+(o.kind==='one'||o.kind==='brand'||(CATN[o.kind]&&o.kind!=='coffee')?' prod':''),`<div class="l"><div class="logo"><img src="${B}img/kp-logo.webp" alt="Arahet"><span>ARAHET<small>Business Coffee Solutions</small></span></div>
- <div class="kpl" style="margin-top:auto">${esc(t('Презентация'))}</div>${segline}<h1 style="margin-top:0">${esc(o.kind==='one'||o.kind==='brand'||o.kind==='seg'?o.title:o.kind==='coffee'||o.kind==='eq'||o.kind==='all'?t(o.title):catName(o.kind))}</h1><p class="sub">${esc(t(o.sub))}</p>
+ <div class="kpl">${esc(t('Презентация'))}</div>${segline}<h1${h.length>26?' class="lng"':''}>${esc(h)}</h1><p class="sub">${esc(t(o.sub))}</p>
+ <div class="abt"><h3>${esc(t('Arahet — кофе и кофемашины для бизнеса с 2003 года'))}</h3>
+ <div class="nums">${num(yrs+'+','года на рынке Армении')}${num(4,'официальных бренда: Gaggia, WMF, Saeco, Necta')}${num(ALL.length,'товаров в каталоге: кофе, машины, аксессуары')}</div>
+ <div class="cap">${esc(t('Бренды, которые мы привозим'))}</div><div class="logos">${lg}</div>
+ <div class="cap">${esc(t('Нам доверяют'))}</div><div class="logos">${cl}</div></div>
  <div class="meta">${CO?`<div>${esc(t('Для'))}<b>${esc(CO)}</b></div>`:''}<div>${esc(t('Дата'))}<b>${esc(today())}</b></div><div>${esc(t('Контакт'))}<b>+374 94 26 41 65</b></div></div></div>
  <div class="r"><img src="${esc(o.img)}" alt=""></div>`,true);
 }
-function about(){
- const n=ALL.length;const yrs=new Date().getFullYear()-2003;
- const lg=['wmf.svg','saeco.png','gaggia.svg','necta.svg','lasanmarco.png','pellini.svg','kimbo.svg','caffemilano.svg','najjar.png'].map(f=>`<span><img src="${B}img/logos/${f}" alt=""></span>`).join('');
- const cl=['vmware.svg','yandex.svg','pg.webp','shell.svg','freedom24.webp'].map(f=>`<span><img src="${B}img/clients/${f}" alt=""></span>`).join('');
- return slide('',mark()+head(t('О компании'),esc(t('Arahet — кофе и кофемашины для бизнеса с 2003 года')),'')+`<div class="ab"><div><p class="lead">${esc(t('Мы привозим кофе и оборудование из Италии и Европы, ставим машины в офисах, кафе, отелях и на АЗС и сами их обслуживаем.'))}</p>
- <div class="nums"><div class="num"><b>${yrs}+</b><span>${esc(t('года на рынке Армении'))}</span></div><div class="num"><b>4</b><span>${esc(t('официальных бренда: Gaggia, WMF, Saeco, Necta'))}</span></div><div class="num"><b>${n}</b><span>${esc(t('товаров в каталоге: кофе, машины, аксессуары'))}</span></div><div class="num"><b>1</b><span>${esc(t('шоурум в Ереване: приходите на дегустацию'))}</span></div></div>
- <div class="cap">${esc(t('Бренды, которые мы привозим'))}</div><div class="logos">${lg}</div>
- <div class="cap">${esc(t('Нам доверяют'))}</div><div class="logos">${cl}</div></div>
- <div class="ph"><img src="${B}img/showroom/sr1.webp" alt=""></div></div>`);
+/* full specifications: the same data and order as the table on the product page (USP, UGK, UFT, APPM in js/app.js) */
+let SPEC={},SKEYS={},SFT={},SAPP={},OVR={},CTRY={},LOAD={},GRP={},ADDN={},WMFT={};
+const MACH=['machines','caps','super','pro','smoothie','vending','snack','grinders'];
+const MILKV={yes:'Есть',no:'Нет'},PAYV={yes:'Да',module:'Да',no:'Нет'};
+function specRows(p){
+ const u=SPEC[p.id]||{},own={'Молочные напитки':p.milk==='yes'&&p.milkNote?p.milkNote:MILKV[p.milk],'Банковский терминал':PAYV[p.card],'Приём наличных':PAYV[p.cash],...p.sp};
+ const r=(SKEYS[p.cat]||Object.keys({...own,...u})).filter(k=>k!=='Чашек в день').map(k=>[k,own[k]||u[k]]);
+ if(SAPP[p.id])r.push(['Приложение',SAPP[p.id]]);
+ return [['Страна производителя',CTRY[p.b]],['Тип',p.k],...r].filter(x=>x[1]&&!/^(По запросу|Уточнить)$/.test(x[1])).map(x=>[tr(x[0]),tr(x[1])]);
 }
-function coffeeHow(){
- const c=(i,h,p,w)=>`<div class="exc"><div class="i">${i}</div><h3>${esc(t(h))}</h3><p>${esc(t(p))}</p><div class="w">${esc(t(w))}</div></div>`;
- return slide('',mark()+head(t('Как выбрать кофе'),esc(t('Простыми словами: что подходит именно вам')),'')+`<div class="ex ex3">${c('1','Кофе в зёрнах','Машина сама мелет зёрна перед каждой чашкой. Самый свежий вкус и самая низкая цена за чашку.','Для автоматической кофемашины')}${c('2','Молотый кофе','Уже смолот. Для рожковой машины, турки или гейзерной кофеварки.','Для рожковой машины и турки')}${c('3','Кофе в капсулах','Порция кофе в капсуле: вставили, нажали кнопку. Ничего не нужно настраивать и чистить.','Для капсульной машины')}</div>
- <div class="tip">${t('<b>Арабика</b> — мягкий, ароматный вкус с лёгкой кислинкой. <b>Робуста</b> — крепче, горчит сильнее, даёт густую пенку. Купаж смешивает их: так получают и аромат, и крепость.')}</div>`);
+const specFt=p=>(SFT[p.id]&&SPEC[p.id]?SFT[p.id]:p.ft).filter(x=>!/Уточнить$|чашек в день/i.test(x)&&!(p.cat==='grinders'&&/^[^:]+: /.test(x))).map(tr);
+/* recommended load, cups a day: the catalogue figure, then LOADT, then an estimate by the number of groups (GRPL); consts are in js/app.js, the site has the same rules in loadV() */
+function load(p){
+ if(['snack','grinders','smoothie'].includes(p.cat))return '';
+ let v=p.cmax?(p.cmin>1?p.cmin+'–':'')+p.cmax:LOAD[p.id]||'',dep='';
+ if(!v&&p.cat==='pro'){const g=(String((SPEC[p.id]||{})['Группы']||'').match(/\d/g)||[]).filter(x=>GRP[x]);if(g.length){v=GRP[g[0]][0]+'–'+GRP[g[g.length-1]][1];if(g.length>1)dep=t(', по числу групп')}}
+ if(!v)return '';
+ if(!v.includes('–'))v=t('до')+' '+v;
+ return `<div class="ld"><span>${esc(t('Рекомендуемая нагрузка'))}</span><b>${esc((LANG==='ru'?`примерно ${v} чашек в день`:LANG==='hy'?`օրական մոտ ${v} բաժակ`:`about ${v} cups a day`)+dep)}</b></div>`;
 }
-function eqHow(){
- const c=(i,h,p,w)=>`<div class="exc"><div class="i">${i}</div><h3>${esc(t(h))}</h3><p>${esc(t(p))}</p><div class="w">${esc(t(w))}</div></div>`;
- return slide('',mark()+head(t('Какое оборудование бывает'),esc(t('Простыми словами: чем отличаются машины')),'')+`<div class="ex ex4">${c('1','Автоматическая кофемашина','Мелет зёрна и готовит кофе одной кнопкой. Подходит для офиса.','Офис до 60 человек')}${c('2','Суперавтомат и вендинг','Большой экран, много напитков, свежее молоко. Гость платит картой у аппарата.','Холл, АЗС, больница, офис')}${c('3','Рожковая машина','Классическая машина для кафе. За ней работает бариста.','Кафе, ресторан, отель')}${c('4','Капсульная машина','Маленькая и простая: капсула, кнопка, чашка.','Кабинет, переговорная')}</div>
- <div class="tip">${esc(t('Не знаете, что выбрать? Скажите, сколько людей пьют кофе в день, и мы подберём машину и кофе под этот объём.'))}</div>`);
+/* same rules as addonsOf() in js/app.js, change both. Add-ons that can go with a machine: catalogue accessories, matched by brand, model ("Совместимость" in the specs), milk and water supply */
+function addons(p){
+ const u=SPEC[p.id]||{},fresh=p.milk!=='no'&&!/сухое|растворим/.test(p.milkNote),plumb=/^Да/.test(u['Подключение к воде']||'')||!u['Бак для воды'];
+ let l=[];
+ if(p.cat==='smoothie')l=['a-filter'];
+ else if(p.cat==='snack'||p.cat==='vending')l=['a-cashless','a-coin','a-bill',...(p.cat==='vending'?['a-filter']:[])];
+ else if(WMFT[p.id]){
+  const fits=id=>{const a=ALL.find(x=>x.id===id),f=a?a.ft.join(' | '):'';return !!a&&(id==='wa-filter'||/Совместимость/.test(f)?/все кофемашины/.test(f)||f.includes(WMFT[p.id]):true)};
+  const one=(...ids)=>ids.find(fits)||'';
+  l=p.cat==='pro'?[one('wa-filter'),'wa-cuprack-n']:[fresh?one('wa-cooler35','wa-cooler25'):'',one('wa-cardreader')||'a-cashless',one('wa-filter')||'a-filter',one('wa-grounds'),one('wa-thermal'),one('wa-syrup'),'wa-cuprack-n','wa-cupdisp','wa-station58'];
+ }else if(p.cat==='pro')l=['GR','a-filter','a-fridge'];
+ else if(p.cat==='super'||p.cat==='machines')l=p.b==='Saeco'?[p.cat==='super'&&fresh?'a-fridge':'',p.cat==='super'?'a-cashless':'',u['Бак для воды']?'sc-brita':'a-filter','sc-tabs',fresh?'sc-milk':'','sc-desc']:[fresh?'a-fridge':'','a-cashless','a-coin','a-bill',plumb?'a-filter':''];
+ return l.filter(Boolean).slice(0,6).map(id=>{
+  if(id==='GR'){const g=ALL.filter(x=>x.cat==='grinders'&&x.p).sort((a,b)=>(b.b===p.b)-(a.b===p.b)||a.p-b.p)[0];return g&&{n:t('Кофемолка'),a:g}}
+  const a=ALL.find(x=>x.id===id);return a&&{n:t(ADDN[id]),a}}).filter(Boolean);
 }
+const addRow=p=>{const l=addons(p);return l.length?`<div class="add"><h4>${esc(t('Можно добавить к машине'))}</h4><div${l.length===4?' class="n4"':''}>${l.map(x=>`<span><i>${x.a.img?`<img src="${B}${esc(x.a.img)}" alt="">`:'֏'}</i><span>${esc(x.n)}<small>${x.a.p?esc(t('от'))+' '+fmt(x.a.p)+' ֏':''}</small></span></span>`).join('')}</div></div>`:''};
+const specTable=r=>`<table class="spt">${r.map(x=>`<tr><td>${esc(x[0])}</td><td>${esc(x[1])}</td></tr>`).join('')}</table>`;
+const specCard=p=>`<article class="sc"><div class="top"><div class="im">${imgOf(p)}</div><div><div class="br">${esc(p.b)}</div><h3>${esc(tr(p.n))}</h3><ul>${specFt(p).slice(0,3).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${price(p)}${load(p)}</div></div>${specTable(specRows(p))}${addRow(p)}</article>`;
 /* small neighbouring groups share a slide (up to 6 cards), so a brand with one grinder does not get an almost empty page */
-const pack=gs=>gs.reduce((r,[g,a])=>{const l=r[r.length-1];if(l&&CATN[g]&&g!=='coffee'&&!l[0].startsWith('coffee')&&l[1].length+a.length<=6)r[r.length-1]=[l[0]+'+'+g,l[1].concat(a)];else r.push([g,a]);return r},[]);
+const pack=gs=>gs.reduce((r,[g,a])=>{const l=r[r.length-1];if(l&&CATN[g]&&!MACH.includes(g)&&g!=='coffee'&&!MACH.includes(l[0])&&!l[0].startsWith('coffee')&&l[1].length+a.length<=6)r[r.length-1]=[l[0]+'+'+g,l[1].concat(a)];else r.push([g,a]);return r},[]);
 function grids(o){
  let h='';
  pack(o.groups).forEach(([g,a])=>{
   if(g==='one'){const p=a[0];
-   h+=slide('',mark()+`<div class="one"><div class="im">${p.img?`<img src="${B}${esc(p.img)}" alt="">`:`<span class="ini" style="font-size:80px">${esc((p.b||'A')[0])}</span>`}</div><div><div class="eb">${esc(p.b)} · ${esc(catName(p.cat))}</div><h2>${esc(tr(p.n))}</h2><p class="lead">${esc(tr(p.k))}</p><ul>${feats(p,8).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${p.pu.length?`<p class="note">${esc(t('Подходит для'))}: ${p.pu.map(segN).map(esc).join(', ')}</p>`:''}${price(p).replace('class="pr','class="pr')}</div></div>`);
+   h+=slide('',mark()+`<div class="one${MACH.includes(p.cat)?' sp':''}"><div class="im">${p.img?`<img src="${B}${esc(p.img)}" alt="">`:`<span class="ini" style="font-size:80px">${esc((p.b||'A')[0])}</span>`}</div><div><div class="eb">${esc(p.b)} · ${esc(catName(p.cat))}</div><h2>${esc(tr(p.n))}</h2>${MACH.includes(p.cat)?'':`<p class="lead">${esc(tr(p.k))}</p>`}${MACH.includes(p.cat)?`<ul class="tight">${specFt(p).slice(0,4).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${load(p)}${specTable(specRows(p))}${addRow(p)}`:`<ul>${feats(p,8).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`}${price(p)}</div></div>`);
    return}
-  const per=6;const pages=Math.ceil(a.length/per);
+  const sp=MACH.includes(g),per=sp?2:6;const pages=Math.ceil(a.length/per);
   for(let i=0;i<pages;i++){const part=a.slice(i*per,i*per+per);const n=part.length;const cls=a.length<=3?' n'+n:'';
    const name=g.split('+').every(x=>CATN[x])?g.split('+').map(catName).join(' · '):g.split(' · ').map(t).join(' · ');
-   h+=slide('',mark()+head(o.kind==='coffee'?t('Кофе'):CATN[g.split('+')[0]]&&g!=='coffee'?t('Оборудование'):t('Каталог'),(name.length>44?`<span style="font-size:30px">${esc(name)}</span>`:esc(name))+(pages>1?` <span style="color:var(--mu);font-weight:600;font-size:24px">${i+1}/${pages}</span>`:''),'')+`<div class="pg${cls}">${part.map(p=>card(p,a.length<=3?5:3)).join('')}</div>`);
+   h+=slide('',mark()+head(o.kind==='coffee'?t('Кофе'):CATN[g.split('+')[0]]&&g!=='coffee'?t('Оборудование'):t('Каталог'),(name.length>44?`<span style="font-size:30px">${esc(name)}</span>`:esc(name))+(pages>1?` <span style="color:var(--mu);font-weight:600;font-size:24px">${i+1}/${pages}</span>`:''),'')+(sp?`<div class="spg">${part.map(specCard).join('')}</div>`:`<div class="pg${cls}">${part.map(p=>card(p,a.length<=3?5:3)).join('')}</div>`));
   }
  });
  return h;
-}
-const MOQ=[['Saeco Lirika',3,'m-lirika'],['Saeco Royal',5,'m-royal'],['Saeco Aurora · WMF 950 S · WMF Elevation 10',6,'m-aurora w-950s w-elev10'],['Saeco Magic M2+',8,'m-magic'],['Gaggia G 50 · WMF 1100 S · WMF Peak 50',10,'g-g50 w-1100s w-peak50'],['Saeco Phedra',12,'m-phedra'],['Gaggia G 100',13,'g-g100'],['Gaggia G 300',15,'g-g300'],['WMF 1300 S',19,'w-1300s']];
-function subs(o){
- const hl=o.kind==='one'||o.kind==='brand'?new Set(o.groups.flatMap(g=>g[1].map(x=>x.id))):new Set();
- return slide('',mark()+head(t('Подписка на кофе'),esc(t('Кофемашина у вас — вы платите только за кофе')),'')+`<div class="sub2"><div class="hero"><div class="big">3–20 <small>${esc(t('кг кофе в месяц'))}</small></div><p>${esc(t('Заказываете кофе от 3 кг в месяц — мы ставим кофемашину уровня Saeco Lirika, привозим кофе и обслуживаем машину.'))}</p>
- <p style="margin-top:18px;font-size:15px;color:var(--bdi)">${esc(t('Цена кофе по подписке'))}</p><div class="big" style="font-size:44px">14${LANG==='en'?',':'\u00a0'}000 ֏ <small>/ ${esc(t('кг'))}</small></div>
- <div class="calc">${t('Пример: 3 кг × 14 000 ֏ = <b>42 000 ֏ в месяц</b>. Это около 420 чашек эспрессо (7 г на чашку), то есть примерно 20 чашек в рабочий день.')}</div></div>
- <div class="moq"><h3>${esc(t('Чем больше машина, тем больше минимальный заказ'))}</h3><table>${MOQ.map(r=>`<tr${r[2].split(' ').some(x=>hl.has(x))?' style="color:var(--ac)"':''}><td>${esc(r[0])}</td><td>${r[1]} ${esc(t('кг'))}</td></tr>`).join('')}</table><p class="note">${esc(t('Ориентир. Точный объём, модель и график доставки менеджер фиксирует в договоре.'))}</p></div></div>`);
-}
-function how(){
- const s=(n,h,p)=>`<div class="st"><b>0${n}</b><h3>${esc(t(h))}</h3><p>${esc(t(p))}</p></div>`;
- const v=(h,p)=>`<div class="exc"><h3 style="margin-top:0">${esc(t(h))}</h3><p>${esc(t(p))}</p></div>`;
- return slide('',mark()+head(t('Как мы работаем'),esc(t('От первой чашки на дегустации до регулярной доставки')),'')+`<div class="steps">${s(1,'Дегустация','Приходите в шоурум: попробуйте кофе и посмотрите машины вживую.')}${s(2,'Подбор','Считаем, сколько чашек в день вам нужно, и подбираем машину и кофе.')}${s(3,'Установка','Привозим, подключаем, настраиваем вкус и обучаем сотрудников.')}${s(4,'Сервис','Привозим кофе по графику, чистим и ремонтируем машины.')}</div>
- <div class="svc">${v('Доставка по Еревану','Привозим кофе и расходники по графику, без отдельных заявок.')}${v('Официальный сервис','Мы официальный представитель Gaggia, WMF, Saeco и Necta и ремонтируем машины этих брендов.')}${v('Шоурум','ул. Грачья Кочара 13, Пн–Пт 09:00–18:00. Покупка кофе и оборудования — в шоуруме.')}</div><div class="gal"><div><img src="${B}img/showroom/sr2.webp" alt=""></div><div><img src="${B}img/showroom/sr3.webp" alt=""></div><div><img src="${B}img/showroom/sr4.webp" alt=""></div></div>`);
 }
 function bye(){
  return slide('',`<div style="display:flex;gap:40px;align-items:center;margin:auto 0"><img src="${B}img/kp-logo.webp" alt="" style="width:170px;height:170px;filter:var(--lg)"><div><h2 style="font-size:64px">${esc(t('Спасибо!'))}</h2><p class="lead">${esc(t('Ответим на вопросы и подготовим точный расчёт под ваш объём.'))}</p></div></div>
  <div class="ct"><div><h4>${esc(t('Телефон'))}</h4><p><a href="tel:+37494264165">+374 94 26 41 65</a><br><a href="tel:+37410264165">+374 10 26 41 65</a><br><span>WhatsApp: +374 94 26 41 65</span></p></div><div><h4>${esc(t('Почта и сайт'))}</h4><p><a href="mailto:sales@arahet.com">sales@arahet.com</a><br><a href="https://arahet.com">arahet.com</a><br><span>Instagram · Facebook · LinkedIn</span></p></div><div><h4>${esc(t('Адрес'))}</h4><p>${esc(t('Ереван, ул. Грачья Кочара 13'))}<br><span>${esc(t('Пн–Пт 09:00–18:00'))}</span></p></div></div>
  <p class="note" style="margin-top:-8px">${esc(t('Цены в драмах на дату презентации. Где цены нет, назовём её по запросу.'))}</p>`);
 }
-const SUBCATS=['coffee','machines','caps','super'];
 /* contacts edited in the site editor (settings.json / Supabase) replace the defaults, as on the site */
 let CT={};const sw=h=>{[['+374 94 26 41 65',CT.phone],['sales@arahet.com',CT.email]].forEach(([a,b])=>{if(b&&b!==a)h=h.split(a).join(esc(b))});return h};
 function build(){
  PN=0;const o=pick();
- const k=o.kind;const one=k==='one'?o.groups[0][1][0]:null;
  let h=cover(o);
- if(k!=='one')h+=about();
- const cs=new Set(o.groups.flatMap(g=>g[1].map(x=>x.cat))),mach=['machines','caps','super','pro','vending'].filter(c=>cs.has(c));
- if(cs.has('coffee'))h+=coffeeHow();
- if(!one&&mach.length>1)h+=eqHow();
  h+=grids(o);
- if(SUBCATS.some(c=>cs.has(c)))h+=subs(o);
- h+=how();h+=bye();
+ h+=bye();
  document.getElementById('deck').innerHTML=sw(h);
  document.documentElement.lang=LANG;
  document.title='Arahet — '+(FNAME=fname(o));note('');
- fit();
+ fit();fitSpecs();if(document.fonts)document.fonts.ready.then(fitSpecs);
 }
 /* Latin file name: safe in every browser, mail and messenger */
-const FN={coffee:'Coffee',machines:'Automatic-coffee-machines',caps:'Capsule-machines',super:'Super-automatic-machines',pro:'Espresso-machines',vending:'Coffee-vending',snack:'Snack-vending',grinders:'Grinders',acc:'Accessories',chem:'Cleaning-products',catalog:'Coffee',equipment:'Equipment',shop:'Full-catalogue'};
+const FN={coffee:'Coffee',machines:'Automatic-coffee-machines',caps:'Capsule-machines',super:'Super-automatic-machines',smoothie:'Smoothie-machines',pro:'Espresso-machines',vending:'Coffee-vending',snack:'Snack-vending',grinders:'Grinders',acc:'Accessories',chem:'Cleaning-products',catalog:'Coffee',equipment:'Equipment',shop:'Full-catalogue'};
 function pdfName(){const s=SCOPE,i=s.indexOf('-'),r=s.slice(i+1),p=s.startsWith('p-')&&ALL.find(x=>x.id===r),b=s.startsWith('brand-')&&ALL.find(x=>bslug(x.b)===r);let n=FN[s]||(s.startsWith('c-')&&FN[r])||(p&&(LANG==='en'?tr(p.n):p.n))||(b&&b.b)||(s.startsWith('seg-')&&SEG[r]&&SEG[r][0][2])||FN.shop;
  if(FT.length&&IDS.length)n+=' '+FT.map(x=>/[^\x00-\x7f]/.test(x)&&D[x]?D[x][1]:x).join(' ');n=n.normalize('NFD').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'');return (/^Arahet/.test(n)?'':'Arahet-')+n+'-'+LANG+'.pdf'}
 let FNAME='';
 const fname=o=>o.kind==='one'||o.kind==='brand'||o.kind==='seg'?o.title:o.kind==='coffee'||CATN[o.kind]?catName(o.kind)+(FT.length&&IDS.length?' '+FT.map(tr).join(' '):CF?' '+tr(CF):''):o.kind==='eq'?t('Оборудование'):t('Кофе и оборудование');
+/* long tables step down in size, then the card drops extra feature lines (.tight), until the whole specification fits its card */
+function fitSpecs(){document.querySelectorAll('.sc,.one.sp').forEach(c=>{const x=c.querySelector('.spt');if(!x)return;const b=c.matches('.sc')?c:x.parentNode;for(const k of ['','sm','xs','sm tight','xs tight','xxs tight']){const [z,g]=k.split(' ');x.className='spt '+z;c.classList.toggle('tight',!!g);if(b.scrollHeight<=b.clientHeight+1)break}})}
 function fit(){const w=Math.min(document.documentElement.clientWidth-24,1280);document.documentElement.style.setProperty('--s',(w/1280).toFixed(4))}
 function ui(){
  document.body.className='th-'+TH;
@@ -316,6 +311,9 @@ Promise.all([gj(B+'content/catalog.json'),fetch(B+'js/app.js').then(r=>r.text())
  let EQ0=[],EQIMG={};
  try{const a=js.indexOf('const EQ0=['),b=js.indexOf('].map(r=>({id:r[0]',a);if(a>=0&&b>a)EQ0=JSON.parse(js.slice(a+10,b+1).replace(/'/g,'"'))}catch(e){EQ0=[]}
  try{const m=js.match(/const EQIMG=(\{[^}]*\})/);if(m)EQIMG=JSON.parse(m[1].replace(/'/g,'"'))}catch(e){}
+ const obj=n=>{try{const i=js.indexOf('const '+n+'={');if(i<0)return {};const a=i+n.length+7;let d=0,q=0,j=a;for(;j<js.length;j++){const c=js[j];if(q){if(c==='\\')j++;else if(c==='"')q=0}else if(c==='"')q=1;else if(c==='{')d++;else if(c==='}'&&!--d)break}return JSON.parse(js.slice(a,j+1))}catch(e){return {}}};
+ SPEC=obj('USP');SKEYS=obj('UGK');SFT=obj('UFT');OVR=obj('OVR');CTRY=obj('CTRY');LOAD=obj('LOADT');GRP=obj('GRPL');ADDN=obj('ADDN');WMFT=obj('WMFT');SAPP={};
+ {const g={};js.slice(js.indexOf('const APPG={'),js.indexOf('const APPM={')).replace(/^\s*(\w+):\{n:'([^']+)'/gm,(m,k,n)=>{g[k]=n});((js.match(/const APPM=\{([^}]*)\}/)||[])[1]||'').replace(/(\w+):\[([^\]]*)\]/g,(m,k,ids)=>{(ids.match(/[\w-]+/g)||[]).forEach(id=>{if(g[k])SAPP[id]=g[k]})})}
  norm(cat,EQ0,EQIMG);build();scopes();if(Q.get('dl')&&!window.KP_PREVIEW)makePdf();
 }).catch(()=>{document.getElementById('deck').innerHTML=`<p class="load">${esc(t('Не удалось загрузить каталог. Обновите страницу.'))}</p>`});
 })();
