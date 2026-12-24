@@ -1387,3 +1387,4 @@ html .hd#hd .nav>a.nsub,html .hd #nav.nav>a.nsub{color:#B83A08!important}html[da
 html:not(.mlm) .hd .nav>a.nsub:not(.ncta){font-weight:900!important;background:color-mix(in srgb,#FF6A1F 15%,transparent)!important;border-radius:99px!important;padding:8px 13px!important;margin-right:4px}html:not(.mlm) .hd .nav>a.nsub:hover{background:color-mix(in srgb,#FF6A1F 26%,transparent)!important}html:not(.mlm) .hd .nav>a.nsub::after{display:none}
 html[lang=hy]:not(.mlm) .hd .nav>a.nsub:not(.ncta){padding:8px 9px!important}html.mlm .hd .nav.open>a.nsub{font-weight:900!important}
 .hd .nav .mlk small{text-transform:none}.hd .nav .ngh{text-transform:uppercase!important}
+.specs span,.specs b{min-width:0;overflow-wrap:anywhere}
