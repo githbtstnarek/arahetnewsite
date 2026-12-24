@@ -86,7 +86,7 @@ body.th-espresso .hint{color:#B9AA9E}
 .sc .br{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ac)}
 .sc h3{font-size:20px;line-height:1.12;margin:2px 0 3px}
 .sc ul{list-style:none;font-size:12px;line-height:1.32;color:var(--mu)}
-.sc li{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:390px}
+.sc li{overflow-wrap:break-word}
 .sc .pr{margin-top:5px;font:700 17px "Inter Tight",sans-serif}
 .sc .pr small{font:500 12px Inter,sans-serif;color:var(--mu)}
 .sc .pr.q{font:600 13px Inter,sans-serif;color:var(--mu)}
