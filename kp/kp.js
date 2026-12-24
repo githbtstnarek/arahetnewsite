@@ -103,7 +103,7 @@ let ALL=[];
 function norm(SRC,EQ0,EQIMG){
  const CM={coffee:'coffee',auto:'machines',machines:'machines',super:'super',vending:'vending',acc:'acc'};
  const it=SRC.products.map(p=>{const cat=p.type==='Профессиональная рожковая'?'pro':CM[p.cat],acc=cat==='acc',k=p.type==='Уточнить'?'Ливанский кофе':p.type;
-  const o={id:p.id,cat,b:acc&&!p.fb?'Arahet':p.brand,n:p.name,k,ft:(p.specs||[]).filter(x=>!/: Уточнить$/.test(x)&&!/^Цена за/.test(x)),p:p.price||0,w:p.unit,img:p.img||'',pu:p.pu||[],cmin:p.cupsMin||0,cmax:p.cupsMax||0,milk:p.milk||'',milkNote:p.milkNote||'',svc:p.service||'',card:p.card||'',cash:p.cash||'',sp:{}};
+  const o={id:p.id,cat,b:acc&&!p.fb?'Arahet':p.brand,n:p.name,k,ft:(p.specs||[]).filter(x=>!/: Уточнить$/.test(x)&&!/^Цена за/.test(x)),p:p.price||0,w:p.unit,img:p.img||'',pu:p.pu||[],cmin:p.cupsMin||0,cmax:p.cupsMax||0,milk:p.milk||'',milkNote:p.milkNote||'',card:p.card||'',cash:p.cash||'',sp:{}};
   o.t=acc?'ac':/Капсульн/.test(k)?'cp':/рожков/.test(k)?'pf':/Снеков/.test(k)?'sn':cat==='vending'?'vd':'sa';
   if(o.t==='sn')o.cat='snack';if(o.t==='cp'&&o.cat==='machines')o.cat='caps';if(o.cat==='acc'&&/Средство для ухода/.test(k))o.cat='chem';
   if(o.b==='Gaggia Milano')o.b='Gaggia';return o});
@@ -166,10 +166,10 @@ function cover(o){
 /* full specifications: the same data and order as the table on the product page (USP, UGK, UFT, APPM in js/app.js) */
 let SPEC={},SKEYS={},SFT={},SAPP={};
 const MACH=['machines','caps','super','pro','vending','snack','grinders'];
-const MILKV={yes:'Есть',no:'Нет'},SERVV={staff:'Сотрудник за стойкой',self:'Самообслуживание',both:'Сотрудник или самообслуживание'},PAYV={yes:'Да',module:'Да',no:'Нет'};
+const MILKV={yes:'Есть',no:'Нет'},PAYV={yes:'Да',module:'Да',no:'Нет'};
 function specRows(p){
- const u=SPEC[p.id]||{},own={'Молочные напитки':p.milk==='yes'&&p.milkNote?p.milkNote:MILKV[p.milk],'Обслуживание':SERVV[p.svc],'Банковский терминал':PAYV[p.card],'Приём наличных':PAYV[p.cash],...p.sp};
- const r=(SKEYS[p.cat]||Object.keys({...own,...u})).filter(k=>k!=='Чашек в день').map(k=>[k,own[k]||u[k]]);
+ const u=SPEC[p.id]||{},own={'Молочные напитки':p.milk==='yes'&&p.milkNote?p.milkNote:MILKV[p.milk],'Банковский терминал':PAYV[p.card],'Приём наличных':PAYV[p.cash],...p.sp};
+ const r=(SKEYS[p.cat]||Object.keys({...own,...u})).filter(k=>k!=='Чашек в день'&&k!=='Обслуживание').map(k=>[k,own[k]||u[k]]);
  if(SAPP[p.id])r.push(['Приложение',SAPP[p.id]]);
  return [['Тип',p.k],...r].filter(x=>x[1]&&!/^(По запросу|Уточнить)$/.test(x[1])).map(x=>[tr(x[0]),tr(x[1])]);
 }
