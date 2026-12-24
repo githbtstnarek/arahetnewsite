@@ -4,69 +4,69 @@ name: Arahet
 description: Тёплый «кофейный» минимализм для B2B-кофейной компании из Еревана. Фото кофе и машин, эспрессо-тёмные полосы, один оранжевый акцент для действий.
 colors:
   primary: "#C2410C"
-  primary-hover: "#9C4A0C"
+  primary-hover: "#9A3412"
   ink: "#26221F"
   muted: "#665E57"
   line: "#E7E0D8"
-  paper: "#FBF8F4"
+  paper: "#FFFFFF"
   surface: "#FFFFFF"
   soft: "#F7F5F2"
   espresso: "#1B120D"
-  on-espresso: "#E6DCD3"
-  crema: "#F08A3E"
-  badge: "#F4A261"
+  on-espresso: "#D6C8BC"
+  crema: "#FF9A5C"
+  badge: "#FF6A1F"
   success: "#1D6B36"
-  dark-bg: "#110B08"
+  dark-bg: "#16100C"
   dark-ink: "#F3ECE6"
   dark-muted: "#B9AA9E"
   dark-line: "#33261E"
 typography:
   display:
-    fontFamily: Inter Tight
+    fontFamily: Sofia Sans Extra Condensed
     fontSize: 68px
     fontWeight: 700
     lineHeight: 1.02
     letterSpacing: "-0.02em"
   h2:
-    fontFamily: Inter Tight
+    fontFamily: Sofia Sans Extra Condensed
     fontSize: 36px
     fontWeight: 700
     lineHeight: 1.1
     letterSpacing: "-0.02em"
   h3:
-    fontFamily: Inter Tight
+    fontFamily: Sofia Sans Extra Condensed
     fontSize: 22px
     fontWeight: 600
     lineHeight: 1.08
     letterSpacing: "-0.02em"
   body:
-    fontFamily: Inter
+    fontFamily: Onest
     fontSize: 17px
     fontWeight: 400
     lineHeight: 1.5
     letterSpacing: "-0.006em"
   body-sm:
-    fontFamily: Inter
+    fontFamily: Onest
     fontSize: 15px
     fontWeight: 400
     lineHeight: 1.5
   eyebrow:
-    fontFamily: Inter
+    fontFamily: Onest
     fontSize: 14px
     fontWeight: 600
     lineHeight: 1.5
   nav:
-    fontFamily: Inter
+    fontFamily: Onest
     fontSize: 14px
     fontWeight: 400
     lineHeight: 1.4
   button:
-    fontFamily: Inter
+    fontFamily: Onest
     fontSize: 15px
     fontWeight: 600
     lineHeight: 1
   badge:
-    fontFamily: Inter
+    fontFamily: Onest
     fontSize: 12px
     fontWeight: 800
     lineHeight: 1.5
@@ -170,7 +170,7 @@ components:
 
 Arahet продаёт кофе, кофемашины, вендинг и сервис бизнесу в Армении с 2003 года. Сайт работает как витрина с ценами и ведёт к трём действиям: заявка, визит в шоурум, звонок или мессенджер. Онлайн-покупки и корзины нет.
 
-Стиль: светлые страницы, крупные фотографии кофе и машин, тёмные «эспрессо» полосы для Smart Coffee, сервиса и шоурума. Один оранжевый цвет отвечает за все действия. Текст простой: сайт должен понять человек, который ничего не знает о кофе.
+Стиль: светлые страницы, крупные фотографии кофе и машин, тёмные «эспрессо» полосы для CoffeeTech, сервиса и шоурума. Один оранжевый цвет отвечает за все действия. Текст простой: сайт должен понять человек, который ничего не знает о кофе.
 
 Это описание уже работающего сайта (утверждён 15.12.2026). Новые блоки и правки делаются в этой системе. Расположение блоков и кнопок не меняется.
 
@@ -178,18 +178,18 @@ Arahet продаёт кофе, кофемашины, вендинг и серв
 
 - **Primary (#C2410C):** все главные кнопки («Получить предложение», «Решения для бизнеса»), текстовые ссылки со стрелкой, активные состояния. Больше нигде.
 - **Ink (#26221F) и Muted (#665E57):** заголовки и основной текст. Серый текст абзацев на белом проходит WCAG AA.
-- **Paper (#FBF8F4), Soft (#F7F5F2), Surface (#FFFFFF):** фоны страниц, светлых полос и карточек.
+- **Paper (#FFFFFF), Soft (#F7F5F2), Surface (#FFFFFF):** фоны страниц, светлых полос и карточек.
 - **Espresso (#1B120D):** тёмные полосы, блок шоурума, подвал, полоса меню сверху.
-- **Crema (#F08A3E):** только надзаголовки на тёмном фоне. На светлом фоне не использовать, контраст слабый.
-- **Badge (#F4A261):** метка «Новинка».
-- **Тёмная тема:** фон #110B08, текст #F3ECE6, вторичный #B9AA9E, линии #33261E. Акцент тот же.
+- **Crema (#FF9A5C):** только надзаголовки на тёмном фоне. На светлом фоне не использовать, контраст слабый.
+- **Badge (#FF6A1F):** метка «Новинка».
+- **Тёмная тема:** фон #16100C, текст #F3ECE6, вторичный #B9AA9E, линии #33261E. Кнопки #C2410C, ссылки и иконки #FF9A5C.
 
 ## Typography
 
-Два шрифта из Google Fonts и Noto Sans Armenian для армянского.
+Два шрифта с 2026-12-24 на всём сайте, как в «Подписке»: заголовки Sofia Sans Extra Condensed 800, текст Onest, армянский Noto Sans Armenian. Файлы лежат в fonts/. Заголовки, меню и кнопки набраны в верхнем регистре, длинные тексты и характеристики обычным.
 
-- **Inter Tight 700:** заголовки. H1 68px на компьютере, H2 36px, H3 22px, межбуквенный −0.02em. Заголовки разделов заканчиваются точкой («Кофе для любого бизнеса.»).
-- **Inter:** основной текст 17px, мелкий текст 15px, меню 14px, кнопки 15px/600.
+- **Sofia Sans Extra Condensed 800, верхний регистр:** заголовки. H1 68px на компьютере, внутренние страницы H1 56px, H2 36px, H3 22px; на телефоне H1 34px (главная 40px), H2 28px, H3 20px, межбуквенный −0.005em. Заголовки разделов заканчиваются точкой («Кофе для любого бизнеса.»).
+- **Onest:** основной текст 17px, мелкий текст 15px, меню 12.5px/700 (пункт «Подписка» 900 на светло-оранжевой плашке), кнопки 15px/600.
 - Мельче 11px текст не ставить (подписи нижнего меню на телефоне 11px).
 - Армянский текст длиннее: меню на армянском идёт 13px с меньшими отступами, это заложено в CSS.
 

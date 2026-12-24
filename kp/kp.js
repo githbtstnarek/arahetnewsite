@@ -234,6 +234,8 @@ function build(){
  document.getElementById('deck').innerHTML=sw(h);
  document.documentElement.lang=LANG;
  document.title='Arahet — '+(FNAME=fname(o));note('');
+ // «և» заглавными пишется ԵՎ, браузер по умолчанию даёт ԵՒ
+ if(LANG==='hy')document.querySelectorAll('.sl h1,.sl h2,.sl h3,.sl h4,.eb,.cap,.kpl,.br').forEach(e=>{const w=document.createTreeWalker(e,4);while(w.nextNode())w.currentNode.data=w.currentNode.data.replace(/և/g,'եվ')});
  fit();fitSpecs();if(document.fonts)document.fonts.ready.then(fitSpecs);
 }
 /* Latin file name: safe in every browser, mail and messenger */

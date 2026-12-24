@@ -3,7 +3,7 @@ window.subScene = function (canvas, stage) {
   const c = canvas.getContext('2d'), still = matchMedia('(prefers-reduced-motion:reduce)').matches;
   const load = (s) => { const i = new Image(); i.decoding = 'async'; i.src = s; return i; }, ok = (i) => i && i.complete && i.naturalWidth;
   const small = innerWidth < 820, N = 22;
-  const low = load('img/sub/wmf9000-s.webp'), big = load('img/sub/wmf9000.webp');
+  const low = load('img/sub/wmf9000-ns.webp'), big = load('img/sub/wmf9000-n.webp');
   const cups = []; low.onload = () => { for (let i = 0; i < N; i++) cups[i] = load(`img/sub/cup/${String(i).padStart(2, '0')}.webp`); };
   const beans = [0, 1, 2, 3, 4, 5].map(i => load(`img/sub/bean${i}.webp`)), soft = [];
   beans.forEach((b, i) => { b.onload = () => { // размытые копии для глубины резкости
@@ -14,6 +14,10 @@ window.subScene = function (canvas, stage) {
 
   // Координаты в пикселях исходного фото 656×1192
   const PW = 656, PH = 1192;
+  // На телефоне машина стоит над заголовком: F — нижний край в первом и последнем шаге
+  const S = stage.querySelectorAll('.sbx-steps section'), ends = [S[0], S[S.length - 1]];
+  let F = [0, 0];
+  const fit = () => { F = ends.map(e => Math.min(80 + .4 * H, e ? e.firstElementChild.getBoundingClientRect().top - e.getBoundingClientRect().top - 10 : 1e4)); };
   const frames = (W, H) => W >= 820 ? [
     { s: .8 * H / PH, px: 328, x: .725 * W, py: PH, y: .93 * H, b: 1, o: 0 },
     { s: H / 500, px: 36, x: .5 * W, py: 135, y: .5 * H, b: 1, o: 0 },
@@ -21,16 +25,31 @@ window.subScene = function (canvas, stage) {
     { s: H / 540, px: 36, x: .5 * W, py: 925, y: .53 * H, b: 0, o: 0 },
     { s: .8 * H / PH, px: 328, x: .725 * W, py: PH, y: .93 * H, b: .7, o: 1 }
   ] : [
-    { s: .4 * H / PH, px: 328, x: .5 * W, py: PH, y: 80 + .4 * H, b: 1, o: 0 },
+    { s: (F[0] - 76) / PH, px: 328, x: .5 * W, py: PH, y: F[0], b: 1, o: 0 },
     { s: W / 350, px: 182, x: .5 * W, py: 140, y: .34 * H, b: 1, o: 0 },
     { s: W / 400, px: 328, x: .5 * W, py: 480, y: .35 * H, b: 0, o: 0 },
     { s: Math.min(W / 370, H / 760), px: 328, x: .5 * W, py: 940, y: .36 * H, b: 0, o: 0 },
-    { s: .4 * H / PH, px: 328, x: .5 * W, py: PH, y: 80 + .4 * H, b: .7, o: 1 }
+    { s: (F[1] - 76) / PH, px: 328, x: .5 * W, py: PH, y: F[1], b: .7, o: 1 }
   ];
+  // Названия напитков на экране машины: на языке сайта, на фото они стёрты
+  const MENU = {
+    ru: ['Эспрессо', 'Кафе крем', 'Кофе с молоком', 'Молоко', 'Какао', 'Капучино', 'Латте макиато', 'Молочная пена'],
+    hy: ['Էսպրեսո', 'Կաֆե կրեմ', 'Կաթով սուրճ', 'Կաթ', 'Կակաո', 'Կապուչինո', 'Լատե մակիատո', 'Կաթի փրփուր'],
+    en: ['Espresso', 'Café crème', 'Coffee with milk', 'Milk', 'Cocoa', 'Cappuccino', 'Latte macchiato', 'Milk foam']
+  }, MX = [189, 277, 374, 470];
+  const labels = (X, Y, s) => {
+    c.save(); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = 'rgba(255,255,255,.9)';
+    (MENU[document.documentElement.lang] || MENU.ru).forEach((w, i) => {
+      const n = i % 4, font = (z) => { c.font = `500 ${z * s}px Onest,"Noto Sans Armenian",sans-serif`; }; font(8.4);
+      const m = c.measureText(w).width / s, max = n % 3 ? 82 : 66; if (m > max) font(8.4 * max / m);
+      c.fillText(w, X + MX[n] * s, Y + (i < 4 ? 468.6 : 566.2) * s);
+    });
+    c.restore();
+  };
   const ease = (t) => t * t * (3 - 2 * t);
   let W = 0, H = 0, D = 1, seen = true, cur = null, pour = 0, last = 0, mx = 0, my = 0, sx = 0, sy = 0;
-  const size = () => { W = canvas.clientWidth; H = canvas.clientHeight; D = Math.min(devicePixelRatio || 1, 2); canvas.width = W * D; canvas.height = H * D; cur = null; };
-  const ro = new ResizeObserver(size); ro.observe(canvas); size();
+  const size = () => { W = canvas.clientWidth; H = canvas.clientHeight; D = Math.min(devicePixelRatio || 1, 2); canvas.width = W * D; canvas.height = H * D; cur = null; fit(); };
+  const ro = new ResizeObserver(size); ro.observe(canvas); ends.forEach(e => e && [...e.children].forEach(n => ro.observe(n))); size();
   const io = new IntersectionObserver((e) => { seen = e[0].isIntersecting; }); io.observe(canvas);
   const move = (e) => { if (e.pointerType === 'mouse') { mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; } };
   if (!still) addEventListener('pointermove', move);
@@ -69,7 +88,7 @@ window.subScene = function (canvas, stage) {
     drawBeans(false, t, p, cur.b);
     c.save(); c.translate(cx, Y + (PH - 6) * s); c.scale(1, .085); const q = 470 * s, sh = c.createRadialGradient(0, 0, q * .3, 0, 0, q);
     sh.addColorStop(0, 'rgba(22,10,4,.75)'); sh.addColorStop(.6, 'rgba(22,10,4,.28)'); sh.addColorStop(1, 'rgba(22,10,4,0)'); c.fillStyle = sh; c.fillRect(-q, -q, q * 2, q * 2); c.restore();
-    const im = s * D > 1.2 && ok(big) ? big : ok(low) ? low : big; if (ok(im)) c.drawImage(im, X, Y, PW * s, PH * s);
+    const im = s * D > 1.2 && ok(big) ? big : ok(low) ? low : big; if (ok(im)) { c.drawImage(im, X, Y, PW * s, PH * s); labels(X, Y, s); }
     // Стакан стоит на поддоне, струя начинается от носика
     const v = pour * (N - 1), n = Math.floor(v), e = v - n, Z = 425, L = X + (328 - Z / 2 + 2) * s, U = Y + (1100 - Z * .9527) * s;
     const near = Math.min(1, Math.max(0, (p - 2.05) / .35));
