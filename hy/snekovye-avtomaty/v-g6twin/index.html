@@ -19,7 +19,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Inter+Tight:wght@500;600;700&amp;family=Noto+Sans+Armenian:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/site.css?v=89a46bf2">
+<<<<<<< HEAD
 <link rel="preload" as="script" href="js/app.js?v=579d7d58">
+=======
+<link rel="preload" as="script" href="js/app.js?v=1da248a7">
+>>>>>>> origin/main
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Գլխավոր","item":"https://githbtstnarek.github.io/arahetnewsite/hy/"},{"@type":"ListItem","position":2,"name":"Նախուտեստի ավտոմատներ","item":"https://githbtstnarek.github.io/arahetnewsite/hy/snekovye-avtomaty/"},{"@type":"ListItem","position":3,"name":"Necta Gusto 6 M Twin","item":"https://githbtstnarek.github.io/arahetnewsite/hy/snekovye-avtomaty/v-g6twin/"}]}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"Product","name":"Necta Gusto 6 M Twin","description":"Նախուտեստի վենդինգ ավտոմատ. Կոնֆիգուրացիա: Food 6-30։","url":"https://githbtstnarek.github.io/arahetnewsite/hy/snekovye-avtomaty/v-g6twin/","brand":{"@type":"Brand","name":"Necta"},"image":"https://githbtstnarek.github.io/arahetnewsite/img/v-g6twin.webp","sku":"v-g6twin","offers":{"@type":"Offer","price":2287000,"priceCurrency":"AMD","url":"https://githbtstnarek.github.io/arahetnewsite/hy/snekovye-avtomaty/v-g6twin/","seller":{"@id":"https://githbtstnarek.github.io/arahetnewsite/#org"}}}</script>
 </head>
 <body><a class="skip" href="#app" data-skip="" data-ru="Перейти к содержимому">Անցնել բովանդակությանը</a>
@@ -61,7 +65,11 @@
    2026-12-15: requests run in parallel (async) and the app (js/app.js) starts when they are done; before, five synchronous requests ran one after another. */
 (function(){var SB='https://gjpzofjgrmqxtsppjdpo.supabase.co',K='sb_publishable_-eJR4l9VLD8qhDlb5PpOUA_tUVCrPh0';
 var ROOT=window.__ROOT||'';
+<<<<<<< HEAD
 function boot(){try{__contacts()}catch(e){}var sc=document.createElement('script');sc.src=ROOT+'js/app.js?v=579d7d58';document.body.appendChild(sc)}
+=======
+function boot(){try{__contacts()}catch(e){}var sc=document.createElement('script');sc.src=ROOT+'js/app.js?v=1da248a7';document.body.appendChild(sc)}
+>>>>>>> origin/main
 var draft=null;try{if(window.parent!==window&&window.parent.__ARAHET_DRAFT)draft=window.parent.__ARAHET_DRAFT}catch(e){}
 function norm(c){if(!c||!c.products)return null;c.products.forEach(function(p){Object.keys(p).forEach(function(k){var v=p[k];if(k==='price'){if(v===''||v===0||v===undefined)p[k]=null}else if(k==='img'){if(v==null)p[k]=''}else if(v===null||v===''||(Array.isArray(v)&&!v.length&&k!=='specs'&&k!=='pu'))delete p[k]});if(!p.specs)p.specs=[];if(!p.pu)p.pu=[];if(!('img' in p))p.img=''});['purposes','banners','clients'].forEach(function(k){if(!c[k])c[k]=[]});return c}
 if(draft){window.__EDITOR_PREVIEW=1;var dc=norm(JSON.parse(JSON.stringify(draft.catalog)));if(dc)window.__SRC=dc;if(draft.texts)window.__TXT=draft.texts;if(draft.settings)window.__SET=draft.settings;return boot()}
