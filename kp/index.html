@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Презентация — Arahet</title>
+<link rel="icon" href="../img/kp-logo.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@600;700&family=Noto+Sans+Armenian:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kp.css">
+</head>
+<body class="th-light">
+<div class="bar" id="bar">
+ <a class="back" id="back" href="../">← <span data-t="На сайт">На сайт</span></a>
+ <label class="co"><span data-t="Раздел">Раздел</span><select id="sc" aria-label="Раздел"></select></label>
+ <div class="grp" id="lng" role="group" aria-label="Язык">
+  <button type="button" data-l="ru">RU</button><button type="button" data-l="hy">HY</button><button type="button" data-l="en">EN</button>
+ </div>
+ <label class="co"><span data-t="Для компании">Для компании</span><input id="co" type="text" maxlength="60" autocomplete="organization"></label>
+ <button type="button" class="pdf" id="pdf" data-t="Скачать PDF">Скачать PDF</button>
+</div>
+<p class="hint" id="hint" role="status"></p>
+<main id="deck" aria-live="polite"><p class="load">Готовим презентацию…</p></main>
+<script src="kp.js"></script>
+</body>
+</html>

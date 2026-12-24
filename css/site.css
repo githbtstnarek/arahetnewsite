@@ -1313,3 +1313,9 @@ html:not(.mlm) .hd .nav .nddb::before{content:"";position:absolute;left:0;right:
 .hd .hr .lsel .lng{z-index:90}
 /* QA 2026-12-24: Armenian tab labels fit on narrow phones */
 @media(max-width:400px){html[lang=hy] .tabbar a{font-size:10px;letter-spacing:-.2px}}
+/* «Скачать презентацию» small link on product and solution pages */
+.kpl{display:inline-flex;align-items:center;gap:6px;min-height:44px;font-size:15px;font-weight:600;color:#C2410C;text-decoration:none}
+html[data-theme=dark] .kpl{color:#F5A56B}
+.kpl svg{width:16px;height:16px}
+.kpl:hover span{text-decoration:underline}
+.kpp{margin-top:6px}
