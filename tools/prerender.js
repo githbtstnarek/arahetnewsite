@@ -6,7 +6,7 @@ const SITE='https://githbtstnarek.github.io/arahetnewsite/';const BASE=new URL(S
 const LOC={ru:'ru_RU',hy:'hy_AM',en:'en_US'};const HOME={ru:'Главная',hy:'Գլխավոր',en:'Home'};
 const esc=s=>String(s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
 (async()=>{const tpl=fs.readFileSync('index.html','utf8');const b=await chromium.launch();
-const open=async()=>{const ctx=await b.newContext({viewport:{width:1366,height:900}});await ctx.route(/supabase\.co|clarity|yandex|googletag|facebook|sentry|coffee-map/,r=>r.abort());return ctx.newPage()};
+const open=async()=>{const ctx=await b.newContext({viewport:{width:1366,height:900}});await ctx.route(/supabase\.co|clarity|yandex|googletag|facebook|sentry|coffee-map|coffeetech\.js/,r=>r.abort());return ctx.newPage()};
 const pg=await open();await pg.goto('http://localhost:8765/index.html#home',{waitUntil:'networkidle'});await pg.waitForFunction(()=>window.__URL);
 const routes=await pg.evaluate(()=>{const r=['home','catalog','equipment','solutions','sub','install','service','smart','pick','contacts','brands','privacy','journal','faq','about','coffeesub','coffeetest','shop','seg-office','seg-cafe','seg-hotel','seg-vend','seg-fuel','seg-inst','seg-retail'];
  document.querySelectorAll('#nav a[href^="#c-"], .ft a[href^="#c-"]').forEach(a=>r.push(a.getAttribute('href').slice(1)));
