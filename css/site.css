@@ -1612,3 +1612,10 @@ html:not(.mlm) .hd .nddp .mll a.nhl{background:#FFF0E8!important;color:#C2410C!i
 html.mlm .hd .nav.open .ml3 .mll a.nhl{color:#C2410C!important;font-weight:800!important;opacity:1!important}
 html.th-dark:not(.mlm) .hd .nddp .mll a.nhl{background:#3A2418!important;color:#FF9A5C!important}html.th-dark.mlm .hd .nav.open .ml3 .mll a.nhl{color:#FF9A5C!important}
 html.mlm .hd .nav.open .ndd.ml1{cursor:pointer}
+
+/* «Оборудование»: ссылки на разделы над полным списком */
+.eqs{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.eqs a{flex:none;display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 15px;border:1px solid var(--ln);border-radius:999px;color:var(--ink);font-size:14px;font-weight:600;white-space:nowrap;text-decoration:none}
+.eqs small{color:var(--mu);font-size:12px;font-weight:500}
+.eqs a:hover{border-color:var(--nbt);color:var(--nbt)}
+@media(max-width:760px){.eqs{flex-wrap:nowrap;overflow-x:auto;margin-inline:-16px;padding-inline:16px;scrollbar-width:none}.eqs::-webkit-scrollbar{display:none}}
