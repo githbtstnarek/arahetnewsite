@@ -3029,6 +3029,7 @@
    "price": 1300000,
    "milk": "check",
    "milkNote": "молочные напитки в версиях M1 и M2",
+   "cupsMax": 50,
    "service": "both",
    "card": "check",
    "cash": "check",
