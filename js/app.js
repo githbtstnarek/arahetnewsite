@@ -988,7 +988,12 @@ const fine=matchMedia('(hover:hover) and (pointer:fine)');let tm;
 const set=(dd,o)=>{dd.classList.toggle('open',o);dd.querySelector('.nddb').setAttribute('aria-expanded',o?'true':'false')};
 dds.forEach(dd=>{dd.addEventListener('pointerenter',e=>{if(e.pointerType!=='mouse'||R.classList.contains('mlm'))return;clearTimeout(tm);dds.forEach(x=>x!==dd&&set(x,false));set(dd,true)});
  dd.addEventListener('pointerleave',e=>{if(e.pointerType!=='mouse'||R.classList.contains('mlm'))return;clearTimeout(tm);tm=setTimeout(()=>set(dd,false),180)})});
-nav.addEventListener('click',e=>{const b=e.target.closest('.nddb');if(b&&(fine.matches||e.pointerType==='mouse')&&!R.classList.contains('mlm')){e.stopPropagation();e.preventDefault();const dd=b.closest('.ndd');dds.forEach(x=>x!==dd&&set(x,false));set(dd,true);return}},true);
+nav.addEventListener('click',e=>{const b=e.target.closest('.nddb');if(b&&(fine.matches||e.pointerType==='mouse')&&!R.classList.contains('mlm')){e.stopPropagation();e.preventDefault();const dd=b.closest('.ndd');dds.forEach(x=>x!==dd&&set(x,false));if(e.detail)goAll(dd);else set(dd,true);return}
+ // касание: первое открывает список, второе ведёт в раздел; в мобильном меню весь блок «Кофе» нажимается
+ const d=e.target.closest('.ndd');if(b&&!R.classList.contains('mlm')&&d.classList.contains('open')){e.stopPropagation();e.preventDefault();goAll(d)}
+ else if(d&&d.classList.contains('ml1')&&R.classList.contains('mlm')&&!e.target.closest('a')){e.stopPropagation();goAll(d)}},true);
+// клик по названию раздела открывает его целиком: «Весь кофе», «Всё оборудование»...
+function goAll(dd){const a=dd.querySelector('.ngh');if(a)a.click();set(dd,false)}
 nav.addEventListener('click',e=>{const a=e.target.closest('.nddp a');if(a){dds.forEach(x=>set(x,false))}});
 // узкое окно на компьютере: бургер тоже открывается при наведении; клик сразу после наведения не закрывает меню
 if(bg){let bt,at=0;bg.addEventListener('pointerenter',e=>{if(e.pointerType!=='mouse'||nav.classList.contains('open'))return;clearTimeout(bt);bt=setTimeout(()=>{if(nav.classList.contains('open')||!R.classList.contains('mlm'))return;at=Date.now();bg.click()},120)});

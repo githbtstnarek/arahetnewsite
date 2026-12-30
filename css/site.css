@@ -1607,3 +1607,8 @@ main#app .grid>.pc>.bd>h3:not(.sbx *,.ofr *){grid-row:2;padding:0;margin-top:4px
 }
 /* армянское меню чуть уже, чтобы «Журнал» помещался, как в русском и английском */
 html[lang=hy]:not(.mlm) .hd .nav>a,html[lang=hy]:not(.mlm) .hd .nav .nddb{font-stretch:76%}
+/* «Решения»: CoffeeTech первым и выделен */
+html:not(.mlm) .hd .nddp .mll a.nhl{background:#FFF0E8!important;color:#C2410C!important;font-weight:800!important;border-radius:99px!important;padding:8px 14px!important;margin:0 0 6px -14px!important;width:max-content!important;opacity:1!important}
+html.mlm .hd .nav.open .ml3 .mll a.nhl{color:#C2410C!important;font-weight:800!important;opacity:1!important}
+html.th-dark:not(.mlm) .hd .nddp .mll a.nhl{background:#3A2418!important;color:#FF9A5C!important}html.th-dark.mlm .hd .nav.open .ml3 .mll a.nhl{color:#FF9A5C!important}
+html.mlm .hd .nav.open .ndd.ml1{cursor:pointer}
