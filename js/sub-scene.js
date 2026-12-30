@@ -16,8 +16,9 @@ window.subScene = function (canvas, stage) {
   const PW = 656, PH = 1192;
   // На телефоне машина стоит над заголовком: F — нижний край в первом и последнем шаге
   const S = stage.querySelectorAll('.sbx-steps section'), ends = [S[0], S[S.length - 1]];
-  let F = [0, 0];
-  const fit = () => { F = ends.map(e => Math.min(80 + .4 * H, e ? e.firstElementChild.getBoundingClientRect().top - e.getBoundingClientRect().top - 10 : 1e4)); };
+  let F = [0, 0], T = 0; // T — правый край самого длинного заголовка: зёрна летят правее
+  const fit = () => { F = ends.map(e => Math.min(80 + .4 * H, e ? e.firstElementChild.getBoundingClientRect().top - e.getBoundingClientRect().top - 10 : 1e4));
+    const o = canvas.getBoundingClientRect().left; T = Math.max(0, ...[...stage.querySelectorAll('.sbx-steps :is(h1,h2)')].map(h => { const q = document.createRange(); q.selectNodeContents(h); return q.getBoundingClientRect().right - o; })); };
   const frames = (W, H) => W >= 820 ? [
     { s: .8 * H / PH, px: 328, x: .725 * W, py: PH, y: .93 * H, b: 1, o: 0 },
     { s: H / 500, px: 36, x: .5 * W, py: 135, y: .5 * H, b: 1, o: 0 },
@@ -57,10 +58,10 @@ window.subScene = function (canvas, stage) {
   const drawBeans = (front, t, p, a) => {
     if (a < .01) return;
     for (const b of B) {
-      if ((b.z === 2) !== front || !soft[b.k]) continue;
+      if ((b.z === 2 && (small || b.x >= .5)) !== front || !soft[b.k]) continue;
       const u = (((b.y + t * b.v + p * (.14 + b.z * .16)) % 1) + 1) % 1, S = b.s * Math.min(H, W * 1.3) * 1.5;
       const side = b.z === 2, bx = side ? (b.x < .5 ? b.x * .2 : .9 + (b.x - .5) * .2) : b.x; // крупные зёрна не закрывают машину
-      const x = (small ? bx : .43 + bx * .57) * W + sx * (b.z + 1) * -26, y = (u * 1.3 - .15) * H + sy * (b.z + 1) * -20;
+      const lo = small ? 0 : Math.max(.43 * W, T + S / 2 + 16 * (b.z + 1)), x = lo + (side && b.x < .5 ? bx * .3 : bx) * (W - lo) + sx * (b.z + 1) * -26, y = (u * 1.3 - .15) * H + sy * (b.z + 1) * -20;
       c.save(); c.globalAlpha = a; c.translate(x, y); c.rotate(b.r + t * b.w + p * b.w * 3);
       c.drawImage(b.z === 1 ? beans[b.k] : soft[b.k][b.z === 2 ? 1 : 0], -S / 2, -S / 2, S, S); c.restore();
     }
@@ -68,7 +69,7 @@ window.subScene = function (canvas, stage) {
   const frame = (ms) => {
     if (!canvas.isConnected) { ro.disconnect(); io.disconnect(); removeEventListener('pointermove', move); return; } // ушли на другую страницу
     if (!window.HOLD) requestAnimationFrame(frame);
-    if (!seen || !W) return;
+    if (!seen || !W || !H) return;
     const t = still ? 0 : ms / 1000, dt = Math.min(.05, t - last); last = t;
     const K = frames(W, H), p = Math.min(3.999, Math.max(0, -stage.getBoundingClientRect().top / H));
     const i = Math.floor(p), f = ease(Math.min(1, Math.max(0, (p - i - .1) / .8))), a = K[i], b = K[i + 1], g = {};
