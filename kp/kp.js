@@ -88,11 +88,11 @@ function units(k){const i=LI(),w=k.match(/[А-Яа-яЁё]+/g);if(!w||!/\d/.test
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fmt=n=>{const s=Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,LANG==='en'?',':'\u00a0');return s};
 
-const CATN={coffee:'Кофе',machines:'Автоматические кофемашины',caps:'Капсульные кофемашины',super:'Суперавтоматы',smoothie:'Машины для смузи',pro:'Рожковые профессиональные кофемашины',vending:'Кофейные автоматы',snack:'Снековые автоматы',grinders:'Кофемолки',acc:'Аксессуары',chem:'Химия для кофемашин'};
-const CATN2={machines:['Ավտոմատ սրճեքենաներ','Automatic coffee machines'],caps:['Պատիճային սրճեքենաներ','Capsule coffee machines'],super:['Սուպերավտոմատներ','Super-automatic machines'],smoothie:['Սմուզիի մեքենաներ','Smoothie machines'],pro:['Մասնագիտական եղջյուրավոր սրճեքենաներ','Professional espresso machines'],vending:['Սուրճի ավտոմատներ','Coffee vending machines'],snack:['Սնեքի ավտոմատներ','Snack vending machines'],grinders:['Սրճաղացներ','Coffee grinders'],acc:['Աքսեսուարներ','Accessories'],chem:['Սրճեքենաների խնամքի միջոցներ','Cleaning products'],coffee:['Սուրճ','Coffee']};
+const CATN={coffee:'Кофе',machines:'Автоматические кофемашины',caps:'Капсульные кофемашины',super:'Суперавтоматы',smoothie:'Машины для смузи',crema:'Машины для крема-кофе',pro:'Рожковые профессиональные кофемашины',vending:'Кофейные автоматы',snack:'Снековые автоматы',grinders:'Кофемолки',acc:'Аксессуары',chem:'Химия для кофемашин'};
+const CATN2={machines:['Ավտոմատ սրճեքենաներ','Automatic coffee machines'],caps:['Պատիճային սրճեքենաներ','Capsule coffee machines'],super:['Սուպերավտոմատներ','Super-automatic machines'],smoothie:['Սմուզիի մեքենաներ','Smoothie machines'],crema:['Սուրճի կրեմի մեքենաներ','Coffee cream machines'],pro:['Մասնագիտական եղջյուրավոր սրճեքենաներ','Professional espresso machines'],vending:['Սուրճի ավտոմատներ','Coffee vending machines'],snack:['Սնեքի ավտոմատներ','Snack vending machines'],grinders:['Սրճաղացներ','Coffee grinders'],acc:['Աքսեսուարներ','Accessories'],chem:['Սրճեքենաների խնամքի միջոցներ','Cleaning products'],coffee:['Սուրճ','Coffee']};
 const catName=k=>LANG==='ru'?CATN[k]:(CATN2[k]?CATN2[k][LI()]:tr(CATN[k]));
-const EQORD=['machines','caps','super','pro','smoothie','vending','snack','grinders','acc','chem'];
-const CIMG={coffee:B+'img/nb/sec-cafes.webp',equipment:B+'img/nb/hero.webp',machines:B+'img/m-royal.webp',caps:B+'img/m-smarty.webp',super:B+'img/w-1500sp.webp',smoothie:B+'img/s-coolmix.webp',pro:B+'img/lsm-2020.webp',vending:B+'img/v-concerto.webp',snack:B+'img/v-g8.webp',grinders:B+'img/lsm-sm97a.webp',acc:B+'img/sc-brita.webp',chem:B+'img/sc-tabs.webp',office:B+'img/nb/sec-offices.webp',cafe:B+'img/nb/sec-cafes.webp',hotel:B+'img/nb/sec-hotels.webp',inst:B+'img/nb/sec-institutions.webp',fuel:B+'img/nb/sec-fuel.webp',vend:B+'img/nb/sec-vending.webp',retail:B+'img/nb/sec-retail.webp'};
+const EQORD=['machines','caps','super','pro','smoothie','crema','vending','snack','grinders','acc','chem'];
+const CIMG={coffee:B+'img/nb/sec-cafes.webp',equipment:B+'img/nb/hero.webp',machines:B+'img/m-royal.webp',caps:B+'img/m-smarty.webp',super:B+'img/w-1500sp.webp',smoothie:B+'img/s-coolmix.webp',crema:B+'img/kimbo-crema.webp',pro:B+'img/lsm-2020.webp',vending:B+'img/v-concerto.webp',snack:B+'img/v-g8.webp',grinders:B+'img/lsm-sm97a.webp',acc:B+'img/sc-brita.webp',chem:B+'img/sc-tabs.webp',office:B+'img/nb/sec-offices.webp',cafe:B+'img/nb/sec-cafes.webp',hotel:B+'img/nb/sec-hotels.webp',inst:B+'img/nb/sec-institutions.webp',fuel:B+'img/nb/sec-fuel.webp',vend:B+'img/nb/sec-vending.webp',retail:B+'img/nb/sec-retail.webp'};
 const PUN={office:['Офис','Գրասենյակ','Office'],cafe:['Кафе или ресторан','Սրճարան կամ ռեստորան','Café or restaurant'],hotel:['Отель','Հյուրանոց','Hotel'],hospital:['Больница','Հիվանդանոց','Hospital'],gas:['АЗС','Լցակայան','Petrol station']};
 /* same ids, purposes and categories as SEGS in js/app.js: [names, purpose, categories] */
 const SEG={office:[['Офисы и бизнес-центры','Գրասենյակներ և բիզնես կենտրոններ','Offices and business centres'],'office',['machines','super']],cafe:[['Кафе, рестораны и бары','Սրճարաններ, ռեստորաններ և բարեր','Cafés, restaurants and bars'],'cafe',['pro','grinders','machines']],hotel:[['Отели','Հյուրանոցներ','Hotels'],'hotel',['machines','super','pro']],vend:[['Вендинг и самообслуживание','Վենդինգ և ինքնասպասարկում','Vending and self-service'],'',['vending','snack']],fuel:[['АЗС и магазины у дома','Լցակայաններ և խանութներ','Petrol stations and convenience stores'],'gas',['vending','super']],inst:[['Медицина, образование и производство','Բժշկություն, կրթություն և արտադրություն','Healthcare, education and industry'],'hospital',['vending','snack','super']],retail:[['Розница и дистрибуция','Մանրածախ և դիստրիբուցիա','Retail and distribution'],'',['coffee']]};
@@ -102,7 +102,7 @@ const bslug=n=>n.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 let ALL=[];
 function norm(SRC,EQ0,EQIMG){
  SRC.products.forEach(p=>{if(OVR[p.id])Object.assign(p,OVR[p.id])});
- const CM={coffee:'coffee',smoothie:'smoothie',auto:'machines',machines:'machines',super:'super',vending:'vending',acc:'acc'};
+ const CM={coffee:'coffee',smoothie:'smoothie',crema:'crema',auto:'machines',machines:'machines',super:'super',vending:'vending',acc:'acc'};
  const it=SRC.products.map(p=>{const cat=p.type==='Профессиональная рожковая'?'pro':CM[p.cat],acc=cat==='acc',k=p.type==='Уточнить'?'Ливанский кофе':p.type;
   const o={id:p.id,cat,b:acc&&!p.fb?'Arahet':p.brand,n:p.name,k,ft:(p.specs||[]).filter(x=>!/: Уточнить$/.test(x)&&!/^Цена за/.test(x)),p:p.price||0,w:p.unit,img:p.img||'',pu:p.pu||[],cmin:p.cupsMin||0,cmax:p.cupsMax||0,milk:p.milk||'',milkNote:p.milkNote||'',card:p.card||'',cash:p.cash||'',sp:{}};
   o.t=acc?'ac':/Капсульн/.test(k)?'cp':/рожков/.test(k)?'pf':/Снеков/.test(k)?'sn':cat==='vending'?'vd':'sa';
@@ -166,7 +166,7 @@ function cover(o){
 }
 /* full specifications: the same data and order as the table on the product page (USP, UGK, UFT, APPM in js/app.js) */
 let SPEC={},SKEYS={},SFT={},SAPP={},OVR={},CTRY={},LOAD={},GRP={},ADDN={},WMFT={};
-const MACH=['machines','caps','super','pro','smoothie','vending','snack','grinders'];
+const MACH=['machines','caps','super','pro','smoothie','crema','vending','snack','grinders'];
 const MILKV={yes:'Есть',no:'Нет'},PAYV={yes:'Да',module:'Да',no:'Нет'};
 function specRows(p){
  const u=SPEC[p.id]||{},own={'Молочные напитки':p.milk==='yes'&&p.milkNote?p.milkNote:MILKV[p.milk],'Банковский терминал':PAYV[p.card],'Приём наличных':PAYV[p.cash],...p.sp};
@@ -177,7 +177,7 @@ function specRows(p){
 const specFt=p=>(SFT[p.id]&&SPEC[p.id]?SFT[p.id]:p.ft).filter(x=>!/Уточнить$|чашек в день/i.test(x)&&!(p.cat==='grinders'&&/^[^:]+: /.test(x))).map(tr);
 /* recommended load, cups a day: the catalogue figure, then LOADT, then an estimate by the number of groups (GRPL); consts are in js/app.js, the site has the same rules in loadV() */
 function load(p){
- if(['snack','grinders','smoothie'].includes(p.cat))return '';
+ if(['snack','grinders','smoothie','crema'].includes(p.cat))return '';
  let v=p.cmax?(p.cmin>1?p.cmin+'–':'')+p.cmax:LOAD[p.id]||'',dep='';
  if(!v&&p.cat==='pro'){const g=(String((SPEC[p.id]||{})['Группы']||'').match(/\d/g)||[]).filter(x=>GRP[x]);if(g.length){v=GRP[g[0]][0]+'–'+GRP[g[g.length-1]][1];if(g.length>1)dep=t(', по числу групп')}}
  if(!v)return '';
@@ -239,7 +239,7 @@ function build(){
  fit();fitSpecs();if(document.fonts)document.fonts.ready.then(fitSpecs);
 }
 /* Latin file name: safe in every browser, mail and messenger */
-const FN={coffee:'Coffee',machines:'Automatic-coffee-machines',caps:'Capsule-machines',super:'Super-automatic-machines',smoothie:'Smoothie-machines',pro:'Espresso-machines',vending:'Coffee-vending',snack:'Snack-vending',grinders:'Grinders',acc:'Accessories',chem:'Cleaning-products',catalog:'Coffee',equipment:'Equipment',shop:'Full-catalogue'};
+const FN={coffee:'Coffee',machines:'Automatic-coffee-machines',caps:'Capsule-machines',super:'Super-automatic-machines',smoothie:'Smoothie-machines',crema:'Coffee-cream-machines',pro:'Espresso-machines',vending:'Coffee-vending',snack:'Snack-vending',grinders:'Grinders',acc:'Accessories',chem:'Cleaning-products',catalog:'Coffee',equipment:'Equipment',shop:'Full-catalogue'};
 function pdfName(){const s=SCOPE,i=s.indexOf('-'),r=s.slice(i+1),p=s.startsWith('p-')&&ALL.find(x=>x.id===r),b=s.startsWith('brand-')&&ALL.find(x=>bslug(x.b)===r);let n=FN[s]||(s.startsWith('c-')&&FN[r])||(p&&(LANG==='en'?tr(p.n):p.n))||(b&&b.b)||(s.startsWith('seg-')&&SEG[r]&&SEG[r][0][2])||FN.shop;
  if(FT.length&&IDS.length)n+=' '+FT.map(x=>/[^\x00-\x7f]/.test(x)&&D[x]?D[x][1]:x).join(' ');n=n.normalize('NFD').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'');return (/^Arahet/.test(n)?'':'Arahet-')+n+'-'+LANG+'.pdf'}
 let FNAME='';

@@ -151,7 +151,7 @@ const fmt=n=>n==null||n===''?'Цена по запросу':Number(n).toLocaleSt
 function toast(m,ms=2600){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),ms)}
 
 /* ---------- dictionaries in plain words ---------- */
-const CATS=[['coffee','Кофе'],['auto','Кофемашины для офиса'],['machines','Профессиональные кофемашины'],['super','Суперавтоматы'],['vending','Вендинговые автоматы'],['acc','Аксессуары']];
+const CATS=[['coffee','Кофе'],['auto','Кофемашины для офиса'],['machines','Профессиональные кофемашины'],['super','Суперавтоматы'],['crema','Машины для крема-кофе'],['vending','Вендинговые автоматы'],['acc','Аксессуары']];
 const CATN=Object.fromEntries(CATS);const MACH=['auto','machines','super','vending'];
 const YN=[['yes','Да'],['no','Нет'],['check','Уточняется']];
 const PAY=[['yes','Да'],['no','Нет'],['module','С доп. модулем'],['check','Уточняется']];
