@@ -216,7 +216,7 @@ cvs.onpointerdown = (e) => { drag = { x: e.clientX, y: e.clientY, m: 0 }; cvs.se
 cvs.onpointermove = (e) => { if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.m += Math.abs(dx) + Math.abs(dy); yaw = yawT = yawT - dx * .008; if (e.pointerType === 'mouse') pit = Math.max(-.05, Math.min(.7, pit + dy * .004)); drag.x = e.clientX; drag.y = e.clientY; };
 cvs.onpointerup = (e) => { if (drag && drag.m < 6 && !sale) { const r = cvs.getBoundingClientRect(); ray.setFromCamera({ x: (e.clientX - r.left) / r.width * 2 - 1, y: 1 - (e.clientY - r.top) / r.height * 2 }, cam); const h = ray.intersectObjects(A[mode].r.children, true).filter(q => q.object.material !== K.pane).map(q => { let o = q.object; while (o && !o.userData.n) o = o.parent; return o && o.userData.n; }).find(n => n); if (A[mode].P[h]) pick(h); } drag = null; }; cvs.onpointercancel = () => { drag = null; };
 
-let W = 0, Hh = 0; const size = () => { W = stage.clientWidth; Hh = stage.clientHeight; rn.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); rn.setSize(W, Hh, false); cam.aspect = W / Hh; cam.updateProjectionMatrix(); }; const ro = new ResizeObserver(size); ro.observe(stage); size();
+let W = 0, Hh = 0, free = 0; const size = () => { W = stage.clientWidth; Hh = stage.clientHeight; rn.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); rn.setSize(W, Hh, false); cam.aspect = W / Hh; const q = getComputedStyle(stage.parentElement), g = parseFloat(q.paddingLeft), r = parseFloat(q.paddingRight); free = W > 1080 ? W - g - r - 658 : W; cam.setViewOffset(W, Hh, W > 1080 ? W / 2 - (g + 304 + free / 2) : 0, 0, W, Hh); }; const ro = new ResizeObserver(size); ro.observe(stage); size();
 let vis = true; const io = new IntersectionObserver(e => { vis = e[0].isIntersecting; }); io.observe(stage);
 const v3 = new T.Vector3(), CUP = new T.Vector3(-.32, 1.98, .36); let acc = 0, last = 0, real = 0; // real: настоящее время кадра, чтобы на слабом телефоне покупка не тянулась
 const act = (dt) => { // что движется в этот момент покупки
@@ -233,7 +233,7 @@ const act = (dt) => { // что движется в этот момент пок
   if (s) { s.t += real * (STILL ? 3 : 1); if (s.t >= st[0]) step(); } };
 const draw = (dt) => { const k = STILL ? 1 : 1 - Math.exp(-dt * 4.5); ex += (exT - ex) * k; if (!drag) yaw += (yawT - yaw) * k;
   const Q = A[mode], g = mode === 'g'; for (const n in Q.G) Q.G[n].position.copy(Q.G[n].userData.ex).multiplyScalar(ex); faceF.forEach(o => { o.rotation.y = ex * H; }); act(dt); const sk = mode + ex.toFixed(3); if (sale || sk !== shK) { shK = sale ? '' : sk; rn.shadowMap.needsUpdate = true; }
-  const wide = W > 1080, need = 6.5 + ex * .9, nw = (g ? 3.7 : 3.1) + ex * (g ? 4.9 : 4.1), free = wide ? W - 700 : W, tn = Math.tan(cam.fov * Math.PI / 360); // автомат помещается между колонками
+  const wide = W > 1080, need = 6.5 + ex * .9, nw = (g ? 3.7 : 3.1) + ex * (g ? 4.9 : 4.1), tn = Math.tan(cam.fov * Math.PI / 360); // автомат помещается между колонками
   const dT = Math.max(need / (2 * tn) * (wide ? 1.12 : 1.04), nw / (2 * tn) * Hh / Math.max(free, 200)) + 1.2; dist += (dT - dist) * (STILL || dist === 18 ? 1 : k);
   const cy = 2.65 + ex * .2, ox = -ex * (g ? 1.15 : .8), cxx = ox * Math.cos(yaw), czz = -ox * Math.sin(yaw); cam.position.set(cxx + Math.sin(yaw) * Math.cos(pit) * dist, cy + Math.sin(pit) * dist, czz + Math.cos(yaw) * Math.cos(pit) * dist); cam.lookAt(cxx, cy, czz);
   rn.render(sc, cam); place(); };
